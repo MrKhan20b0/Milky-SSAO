@@ -1,7 +1,9 @@
 # Milky-SSAO
 A stylized shader with screen space ambient occlusion for Unity
 
+<p align="center">
 <img src="./Showcase/Showcase_2k.png" alt="NH-01 Rendering" width="512"/>
+</p>
 
 # Instalation
 
@@ -22,7 +24,6 @@ A stylized shader with screen space ambient occlusion for Unity
 ## Mat Cap
 ## Emission
 
-
-
+---
 # License
 [MIT](./LICENSE)
