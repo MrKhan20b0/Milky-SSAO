@@ -7,6 +7,11 @@ A stylized shader with screen space ambient occlusion for Unity
 
 # Instalation
 
+### Unity package
+
+### Unity package manager
+
+### VRC CC
 
 
 # features
