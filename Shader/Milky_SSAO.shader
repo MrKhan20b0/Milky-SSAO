@@ -120,7 +120,7 @@ Shader "_equanimity/Milky_SSAO"
         Pass
         {   // Write our mesh to the depth buffer
             Name "MilkyDepth"
-            Tags {"LightMode"="ShadowCaster" "Queue" = "ShadowCaster"}
+            Tags {"LightMode"="ShadowCaster"}
             ZWrite On
             CGPROGRAM
             #pragma vertex vert
@@ -148,7 +148,7 @@ Shader "_equanimity/Milky_SSAO"
 
         Pass
         {
-            Tags {"RenderType" = "Opaque" "Queue" = "Geometry" "LightMode"="ForwardBase"}
+            Tags {"RenderType" = "Opaque" "Queue"="Geometry" "LightMode"="ForwardBase"}
             Cull Off
             ZWrite On
             CGPROGRAM
@@ -272,7 +272,10 @@ Shader "_equanimity/Milky_SSAO"
             
 
             //float _Gamma;
+
+            // TODO: test this with _LastCameraDepthTexture; see if it works in mirrors then
             UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
+            float4 _CameraDepthTexture_TexelSize;
             
         
             v2f vert (appdata v)
@@ -364,9 +367,6 @@ Shader "_equanimity/Milky_SSAO"
 
                 float occlusion = 0;
 #ifdef USE_AO
-                // This shader assumes the depth texture is enabled only when a directional light exists when running this shader.
-                // Running AO when the depth texture is empty causes the entire materal to be occluded
-                if (length(_WorldSpaceLightPos0) > 0.01)
                 {
                     // Fake AO with normal maps, use map to offset depth
                     float normalHeightOffset = smoothstep(1, 0, dot(i.wNormal_no_bump, gLightData.N)) * _Normal_Map_Depth_Str / 50;
@@ -391,9 +391,9 @@ Shader "_equanimity/Milky_SSAO"
                         tangent = normalize(tangent + bitangent * random_1_01(i.uv) * _Noise_Amount + viewSpaceNormal * random_1_01(i.uv) * _Noise_Amount);
                         //TBN = float3x3(tangent, bitangent, viewSpaceNormal.xyz);
 
-                         vtspace0 = half3(tangent.x, bitangent.x, viewSpaceNormal.x);
-                         vtspace1 = half3(tangent.y, bitangent.y, viewSpaceNormal.y);
-                         vtspace2 = half3(tangent.z, bitangent.z, viewSpaceNormal.z);
+                        vtspace0 = half3(tangent.x, bitangent.x, viewSpaceNormal.x);
+                        vtspace1 = half3(tangent.y, bitangent.y, viewSpaceNormal.y);
+                        vtspace2 = half3(tangent.z, bitangent.z, viewSpaceNormal.z);
                     }
 
                     for (int j = 0; j <  _Kernel_Samples; j++)
@@ -416,10 +416,14 @@ Shader "_equanimity/Milky_SSAO"
                         float frustumFactor = i.frustumFactor;
                         frustumFactor = frustumFactor / sample_screen_pos.w;
 
-                        float sampled_depth = CorrectedLinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, proj_screenUV), frustumFactor);
+                        float sampled_depth = CorrectedLinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture , proj_screenUV), frustumFactor);
                         float actual_depth =  -sample_vs_pos.z  + normalHeightOffset;
 
-                        //if (abs(actual_depth - sampled_depth) <= _KernelRadius)
+                        
+
+                        // For VRC: mirrors work for local user, but for remote users the depth texture is not populated for some reason.
+                        //          If that is the case entire model will look like it is occluded.
+                        if (sampled_depth > 0.0)
                         {
                             float rangeCheck = smoothstep(0.0, 1.0, (_KernelRadius / abs(actual_depth - sampled_depth)));
                             rangeCheck = saturate(rangeCheck + _Glow);
@@ -569,10 +573,6 @@ Shader "_equanimity/Milky_SSAO"
             }
             ENDCG
         }
-
-
-
-
     }
 
     CustomEditor "Equanimity.MilkySSAOGUI"
