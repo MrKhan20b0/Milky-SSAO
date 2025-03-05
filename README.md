@@ -29,6 +29,14 @@ A stylized shader with screen space ambient occlusion for Unity
 ## Mat Cap
 ## Emission
 
----
+# References
+[Learn OpenGL Screen Space Ambient Occlusion](https://learnopengl.com/Advanced-Lighting/SSAO)
+
+[Learn OpenGL Physical Based Rendering](https://learnopengl.com/PBR/Lighting)
+
+[An Efficient Depth Linearization Method For Oblique View Frustums by Alexander V. Popov](https://jcgt.org/published/0005/04/03/paper.pdf)
+
+[Kajiya Kay Hair Rendering](https://zhuanlan.zhihu.com/p/363829203)
+
 # License
 [MIT](./LICENSE)
