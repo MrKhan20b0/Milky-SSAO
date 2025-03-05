@@ -1,0 +1,579 @@
+
+Shader "_equanimity/Milky_SSAO"
+{
+    // TODO: Add Wide, Medium, and Small radius kernels
+    //       Add Compile guards
+
+    
+    Properties
+    {
+        _MainTex ("Albedo", 2D) = "white" {}
+        _MainTex_Tint    ("Albedo Tint", Color) = (1, 1, 1, 1)
+
+
+        _BumpMap("Normal Map", 2D) = "bump" {}
+        [Header(Diffuse Shading)]
+        [Space(10)]
+        [Toggle(USE_DIFFUSE_SHADING)] USE_DIFFUSE_SHADING ("Enable Diffuse Shading", int) = 1
+        _Flat_Diffuse_Tint ("Flat Shade Tint", Color) = (1, 1, 1, 1)
+        _Diffuse_Tint_0   ("Diffuse Primary Tint", Color) = (0.8745099, 0.764706, 0.9568627, 0.9019608)
+        _Diffuse_Band_0 ("Diffuse Band", Range(0, 10)) = 1.39
+        _Diffuse_Blur_0 ("Diffuse Blur", Range(0.0, 10)) = 2.8
+        _Diffuse_Noise_Amt_0 ("Diffuse Noise", Range(0.0, 1)) = 0
+
+        [Space(20)]
+        _Diffuse_Tint_1   ("Diffuse 1 Secondary Tint", Color) = (0.9215687, 0.7333333, 0.8901961, 0.8196079)
+        _Diffuse_Band_1 ("Diffuse 1 Secondary Band", Range(0, 1)) = 0.82
+        _Diffuse_Blur_1 ("Diffuse 1 Secondary Blur", Range(0.0, 10)) = 10
+        _Diffuse_Noise_Amt_1 ("Diffuse 1 Noise", Range(0.0, 1)) = 0
+
+        [Space(20)]
+        _Diffuse_Tint_2   ("Diffuse Secondary Tint", Color) = (0.6784314, 0.5568628, 0.8196079, 1)
+        _Diffuse_Band_2 ("Diffuse Secondary Band", Range(0, 1)) = 0.686
+        _Diffuse_Blur_2 ("Diffuse Secondary Blur", Range(0.0, 10)) = 6.45
+        _Diffuse_Noise_Amt_2 ("Diffuse Noise", Range(0.0, 1)) = 0
+
+        [Space(20)]
+        _Diffuse_Border ("Diffuse Border", Range(0, 1)) = 0.149
+        _Diffuse_Border_Blur ("Diffuse Blur", Range(0.0, 10)) = 5.59
+        _Diffuse_Boarder_Tint ("Diffuse Tint", Color) = (1, .0, .0, 1)
+
+        [Space(30)]
+
+
+
+        [Header(Ambient Occlusion)]
+        [Space(10)]
+        [Toggle(USE_AO)] USE_AO ("Enable Ambient Occlusion", int) = 0
+        _AO_Color ("AO color", Color) =   (0.3679245, 0.08851012, 0.1002957, 1)
+        _AO_Intensity ("AO Intensity", Range(0.0, 3)) = 1
+        _Kernel_Samples ("AO Samples", Range(0.0, 64)) = 32
+        _Normal_Map_Depth_Str ("Normal Map AO Strength", Range(0.0, 1)) = 0
+        _KernelRadius ("Kernel Radius", Range(0.0, 1)) = 0.0112
+        _Bias ("Kernel Bias", Range(0.0, 0.2)) = 0.007
+        _AO_Drive ("AO Drive / Blur", Range(0.0, 1)) = 0.00
+        _Glow ("Depth GLow", Range(0.0, 1)) = 1
+        _Noise_Bias ("Noise Bias", Range(0.0, 1000)) = 58
+        _Noise_Amount ("Noise Amount", Range(0.0, 1)) = 0.045
+
+        // [Toggle(MID_KERNEL)] MID_KERNEL ("Use 90* Kernel Cone (Compile)", int) = 0
+        // [Toggle(SMALL_KERNEL)] SMALL_KERNEL ("Use 45* Kernel Cone (Compile)", int) = 0
+        // [Toggle(LARGE_KERNEL)] LARGE_KERNEL ("Use 180* Kernel Cone (Compile)", int) = 0
+        [Space(30)]
+
+        [Header(Metallic and Specular)]
+        [Toggle(USE_PBR_SPECULAR)] USE_PBR_SPECULAR ("Enable Metallic & Specular", int) = 0
+        [Space(10)]
+        _MetallicMap ("MetallicMap", 2D) = "white" {}
+        _Metallic  ("Metalic", Range(0, 1)) = 0.2
+        _RoughnessMap ("Smoothness", 2D) = "white" {}
+        _Roughness ("Smoothness", Range(0.0, 1)) = 1
+        [Toggle(INVERT_ROUGHNESS)] INVERT_ROUGHNESS ("INVERT SMOOTHNESS (Become Roughness)", int) = 0
+        _Specular_Str ("Specular Str", Range(0.0, 1)) = 1
+        
+
+        [Space(30)]
+
+        [Header(MatCap)]
+        [space(10)]
+        [Toggle(USE_MATCAP)] USE_MATCAP ("Enable Mat Cap", int) = 0
+        _MatCap_Tint ("MatCap Tint", Color) = (1, 1, 1, 1)
+        _MatCapMap  ("MatCap", 2D) = "white" {}
+        _MatCapMask ("MatCapMask", 2D) = "white" {}
+
+
+        [Header(Emmission)]
+        [space(10)]
+        [Toggle(USE_EMMISION)] USE_EMMISION ("Enable Emission", int) = 0
+        _Emmission_Tint ("Emmission Tint", Color) = (1, 1, 1, 1)
+        _EmissionMap  ("Emmission Map", 2D) = "white" {}
+        _EmissionMask ("Emmission Mask", 2D) = "white" {}
+
+        [space(30)]
+
+        [Header(Anisio)]
+        [space(10)]
+        [Toggle(USE_ANISIO)] USE_ANISIO ("Enable Anisio", int) = 0
+        _Anisio_Rotation_0 ("Anisio 0 Rotation", Range(0, 1)) = 1
+        [space(10)]
+        _Anisio_Band_0 ("Anisio 0 Band", Range(-1, 1)) = 0.65
+        _Anisio_Range_0 ("Anisio 0 Range", Range(0.0, 1)) = 0.5
+        
+        _Anisio_Band_1 ("Anisio 0 Band", Range(-1, 1)) = 0.65
+        _Anisio_Range_1 ("Anisio 0 Range", Range(0.0, 1)) = 0.5
+
+        _Anisio_Tint_0 ("Anisio Tint 0", Color) = (1, 1, 1, 1)
+        _Anisio_Tint_1 ("Anisio Tint 1", Color) = (1, 1, 1, 1)
+
+        _Anisio_Amt ("Anisio Amount", Range(0.0, 2)) = 1
+
+        // [Space(30)]
+        // [Header(Adjustment)]
+        // _Gamma ("Gamma Correction", Range(0.0, 2)) = 1
+
+    }
+
+    SubShader
+    {
+        
+        LOD 100
+        Pass
+        {   // Write our mesh to the depth buffer
+            Name "MilkyDepth"
+            Tags {"LightMode"="ShadowCaster" "Queue" = "ShadowCaster"}
+            ZWrite On
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_shadowcaster
+            #include "UnityCG.cginc"
+
+            struct v2f {
+                V2F_SHADOW_CASTER;
+            };
+
+            v2f vert(appdata_base v)
+            {
+                v2f o;
+                TRANSFER_SHADOW_CASTER_NORMALOFFSET(o)
+                return o;
+            }
+
+            float4 frag(v2f i) : SV_Target
+            {
+                SHADOW_CASTER_FRAGMENT(i)
+            }
+            ENDCG
+        }
+
+        Pass
+        {
+            Tags {"RenderType" = "Opaque" "Queue" = "Geometry" "LightMode"="ForwardBase"}
+            Cull Off
+            ZWrite On
+            CGPROGRAM
+
+            #pragma vertex vert
+            #pragma fragment frag
+            
+            #define KERNEL_SIZE (64)
+            #define PI (3.14159265359)
+            #define MIN_DIR_LIGHT_AMT (0.05)
+            #define WORLD_UP (float3(0,1,0))
+
+            #pragma shader_feature MID_KERNEL 
+            #pragma shader_feature SMALL_KERNEL
+            #pragma shader_feature LARGE_KERNEL
+
+            #pragma shader_feature USE_AO 
+            #pragma shader_feature USE_DIFFUSE_SHADING
+            #pragma shader_feature USE_PBR_SPECULAR
+            #pragma shader_feature USE_MATCAP
+            #pragma shader_feature INVERT_ROUGHNESS
+            #pragma shader_feature USE_EMMISION
+            #pragma shader_feature USE_ANISIO
+            
+
+            #include "UnityCG.cginc"
+            #include "Milky_SSAO_Globals.cginc"
+            #include "UnityLightingCommon.cginc"
+            #include "Milky_SSAO_Util.cginc"
+            #include "Milky_SSAO_PBR.cginc"
+            #include "Kajiya_Kay.cginc"
+            
+
+
+            struct appdata
+            {
+                float4 vertex : POSITION;
+                float4 normal : NORMAL;
+                float2 uv : TEXCOORD0;
+                float4 tangent : TANGENT;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct v2f
+            {
+                float2 uv : TEXCOORD0;
+                float4 vertex : SV_POSITION;
+
+                float4 viewSpacePos : TEXCOORD1; // position in model-view space
+
+                half3 tspace0 : TEXCOORD2; // tangent.x, bitangent.x, normal.x
+                half3 tspace1 : TEXCOORD3; // tangent.y, bitangent.y, normal.y
+                half3 tspace2 : TEXCOORD4; // tangent.z, bitangent.z, normal.z
+
+                half3 wNormal_no_bump : TEXCOORD5;
+                float frustumFactor : TEXCOORD6;
+                float4 worldSpacePos : TEXCOORD7;
+                half3 worldSpaceTangent : TEXCOORD8;
+                UNITY_VERTEX_OUTPUT_STEREO
+            };
+
+            sampler2D _MainTex;
+            sampler2D _BumpMap;
+            float4 _MainTex_ST;
+            float _KernelRadius;
+            float _AO_Intensity;
+            float _Bias;
+            float4 _MainTex_Tint;
+            float4 _AO_Color;
+            float _Noise_Bias;
+            float _Noise_Amount;
+            float _Normal_Map_Depth_Str;
+            float _Glow;
+            float _AO_Drive;
+            int _Kernel_Samples;
+
+
+            float4 _Flat_Diffuse_Tint;
+            float4 _Diffuse_Tint_0;
+            float  _Diffuse_Band_0;
+            float  _Diffuse_Blur_0;
+            float  _Diffuse_Noise_Amt_0;
+
+            float4 _Diffuse_Tint_1;
+            float  _Diffuse_Band_1;
+            float  _Diffuse_Blur_1;
+            float  _Diffuse_Noise_Amt_1;
+
+            float4 _Diffuse_Tint_2;
+            float  _Diffuse_Band_2;
+            float  _Diffuse_Blur_2;
+            float  _Diffuse_Noise_Amt_2;
+
+            float _Diffuse_Border;
+            float4 _Diffuse_Boarder_Tint;
+            float _Diffuse_Border_Blur;
+
+            float _Metallic;
+            sampler2D _MetallicMap;
+            float _Roughness;
+            float _Specular_Str;
+            sampler2D _RoughnessMap;
+
+            sampler2D _MatCapMap;
+            sampler2D _MatCapMask;
+            float4    _MatCap_Tint;
+
+            sampler2D _EmissionMap;
+            sampler2D _EmissionMask;
+            float4    _Emmission_Tint;
+
+            float _Anisio_Band_0;
+            float _Anisio_Range_0;
+            float _Anisio_Rotation_0;
+
+            float _Anisio_Band_1;
+            float _Anisio_Range_1;
+            float4 _Anisio_Tint_0;
+            float4 _Anisio_Tint_1;
+            float _Anisio_Amt;
+            
+
+            //float _Gamma;
+            UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
+            
+        
+            v2f vert (appdata v)
+            {
+                v2f o;
+                UNITY_INITIALIZE_OUTPUT(v2f, o);
+				UNITY_SETUP_INSTANCE_ID(v);
+
+                o.vertex = UnityObjectToClipPos(v.vertex);
+                o.worldSpacePos = mul(UNITY_MATRIX_M, v.vertex);
+                o.viewSpacePos = float4(UnityObjectToViewPos(v.vertex), 1);
+                // o.viewSpaceNormal = mul(UNITY_MATRIX_MV, v.normal);
+                o.wNormal_no_bump = mul(UNITY_MATRIX_M, v.normal);
+                o.uv = TRANSFORM_TEX(v.uv, _MainTex);
+
+                o.frustumFactor = dot(o.vertex, CalculateFrustumCorrection());
+               
+
+
+                // Setup normal map
+                half3 wNormal = UnityObjectToWorldNormal(v.normal);
+                o.wNormal_no_bump = wNormal;
+                half3 wTangent = UnityObjectToWorldDir(v.tangent.xyz);
+                o.worldSpaceTangent = wTangent;
+                // compute bitangent from cross product of normal and tangent
+                half tangentSign = v.tangent.w * unity_WorldTransformParams.w;
+                half3 wBitangent = cross(wNormal, wTangent) * tangentSign;
+                // output the tangent space matrix
+                o.tspace0 = half3(wTangent.x, wBitangent.x, wNormal.x);
+                o.tspace1 = half3(wTangent.y, wBitangent.y, wNormal.y);
+                o.tspace2 = half3(wTangent.z, wBitangent.z, wNormal.z);
+
+                gLightData.L = normalize(unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz + _WorldSpaceLightPos0.xyz); // get baked light direction
+               
+
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o); 
+
+                return o;
+            }
+
+
+
+            fixed4 frag (v2f i) : SV_Target
+            {
+#if defined(SMALL_KERNEL)
+//                 #include "./kernels/15_Kern.shader"
+#endif
+
+//#if defined(MID_KERNEL)
+                #include "./kernels/45_Kern.cginc"
+//#endif
+
+#if defined(LARGE_KERNEL)
+//                 #include "./kernels/90_Kern.shader"
+#endif
+
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+
+                
+                {   // Collect lighting info to be used globally 
+                    // Many functions will use these values, done here globally to save computation and time copying variables to function calls
+
+                                    // sample the normal map, and decode from the Unity encoding
+                    float3 tnormal = UnpackNormal(tex2D(_BumpMap, i.uv));
+                    // transform normal from tangent to world space
+                    float3 worldNormal;
+                    worldNormal.x = dot(i.tspace0, tnormal);
+                    worldNormal.y = dot(i.tspace1, tnormal);
+                    worldNormal.z = dot(i.tspace2, tnormal);
+
+                    gLightData.L_col = max(_LightColor0, float4(MIN_DIR_LIGHT_AMT, MIN_DIR_LIGHT_AMT, MIN_DIR_LIGHT_AMT, _LightColor0.w ));
+                    gLightData.L_col.xyz += max(ShadeSH9(normalize(unity_SHAr + unity_SHAg + unity_SHAb)), 0); // Get baked light direction color
+
+                    // TODO: Which light do we prefer? The baked direction or the real directional light
+                    gLightData.L = normalize(unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz + _WorldSpaceLightPos0.xyz); // get baked light direction
+
+                    gLightData.V = normalize(_WorldSpaceCameraPos.xyz - i.worldSpacePos.xyz);
+
+                    gLightData.H = normalize(gLightData.L + gLightData.V);
+
+                    gLightData.N = worldNormal;
+
+                    gLightData.dotNV = dot(gLightData.N, gLightData.V);
+                    gLightData.dotNL = dot(gLightData.N, gLightData.L);
+                    gLightData.dotHV = dot(gLightData.H, gLightData.V);
+                    gLightData.dotNH = dot(gLightData.N, gLightData.H);
+                }
+                
+
+                float occlusion = 0;
+#ifdef USE_AO
+                // This shader assumes the depth texture is enabled only when a directional light exists when running this shader.
+                // Running AO when the depth texture is empty causes the entire materal to be occluded
+                if (length(_WorldSpaceLightPos0) > 0.01)
+                {
+                    // Fake AO with normal maps, use map to offset depth
+                    float normalHeightOffset = smoothstep(1, 0, dot(i.wNormal_no_bump, gLightData.N)) * _Normal_Map_Depth_Str / 50;
+               
+                    //Create View Space TBN mat to transform kernel sample vectors to view space tangent space
+                    //float3x3 TBN; 
+                    half3 vtspace0 ;
+                    half3 vtspace1 ;
+                    half3 vtspace2 ;
+                    {
+                        // NOTE: We use i.viewSpaceNormal, but this does not use the normal map!
+                        float3 viewSpaceNormal = normalize(mul(UNITY_MATRIX_V, gLightData.N));
+
+                        // Random bitangent 
+                        float3 randVec = normalize(float3(0.1 * random_1_01(i.uv), 0.1 * random_1_01(i.uv + _Time.x), 0));
+                        //float3 randVec = normalize(float3(1, 1, 0));
+
+                        //float3 tangent = normalize(randVec - viewSpaceNormal * dot(randVec, viewSpaceNormal));
+                        float3 tangent = mul(UNITY_MATRIX_V, i.worldSpaceTangent);
+                        float3 bitangent = cross(viewSpaceNormal, tangent);
+
+                        tangent = normalize(tangent + bitangent * random_1_01(i.uv) * _Noise_Amount + viewSpaceNormal * random_1_01(i.uv) * _Noise_Amount);
+                        //TBN = float3x3(tangent, bitangent, viewSpaceNormal.xyz);
+
+                         vtspace0 = half3(tangent.x, bitangent.x, viewSpaceNormal.x);
+                         vtspace1 = half3(tangent.y, bitangent.y, viewSpaceNormal.y);
+                         vtspace2 = half3(tangent.z, bitangent.z, viewSpaceNormal.z);
+                    }
+
+                    for (int j = 0; j <  _Kernel_Samples; j++)
+                    {
+                        float3 ks = (kernel[j] * _KernelRadius);
+                        ks.x = dot(vtspace0, ks);
+                        ks.y = dot(vtspace1, ks);
+                        ks.z = dot(vtspace2, ks);
+
+                        // NOTE: We get a painterly effect if we don't transform kernel vectors to TBN space
+                        //float4 sample_vs_pos = i.viewSpacePos + float4(kernel[j] * _KernelRadius, 0);  
+                        //float4 sample_vs_pos = i.viewSpacePos + float4(mul(TBN,(kernel[j] * _KernelRadius)), 0); 
+                        float4 sample_vs_pos = i.viewSpacePos + float4(ks, 0); 
+
+
+                        float4 proj_sample = mul(UNITY_MATRIX_P, sample_vs_pos);
+                        float4 sample_screen_pos = ComputeScreenPos(proj_sample);
+                        float2 proj_screenUV = sample_screen_pos.xy / sample_screen_pos.w;
+
+                        float frustumFactor = i.frustumFactor;
+                        frustumFactor = frustumFactor / sample_screen_pos.w;
+
+                        float sampled_depth = CorrectedLinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, proj_screenUV), frustumFactor);
+                        float actual_depth =  -sample_vs_pos.z  + normalHeightOffset;
+
+                        //if (abs(actual_depth - sampled_depth) <= _KernelRadius)
+                        {
+                            float rangeCheck = smoothstep(0.0, 1.0, (_KernelRadius / abs(actual_depth - sampled_depth)));
+                            rangeCheck = saturate(rangeCheck + _Glow);
+                            float bias = _Bias + (_Noise_Amount * (rand_1_05(proj_screenUV + (_Time.x / 1000)) / _Noise_Bias));
+                            occlusion += (actual_depth > sampled_depth + bias  ? 1.0 : 0.0) * rangeCheck;
+                
+                        }
+                        
+                    }
+
+                    occlusion = (occlusion / (_Kernel_Samples));
+                    occlusion = smoothstep(0, 1, occlusion);
+                    occlusion = lerp(occlusion, ((occlusion-0.5) / (1+abs(occlusion-0.5)*10)) * 6 + 0.5, _AO_Drive);
+                }
+#endif
+                
+                
+
+                float4 albedo = tex2D(_MainTex, i.uv) * _MainTex_Tint;
+
+#ifdef USE_MATCAP
+                {   // Mat cap
+
+                    // create prjected basis vectors given the view direction s.t. viewProjUp is orthogonal to viewDir.
+                    // Want basis vectors to represent the camera as if it was looking directly at the fragment.
+                    float3 viewProjUp    = normalize(WORLD_UP - gLightData.V * dot(gLightData.V, WORLD_UP));
+                    float3 viewProjRight = normalize(cross(gLightData.V, viewProjUp));
+
+                    // Map normal relations to projected view to uv range. [-1,1] -> [0, 1]
+                    float2 capUV = float2(dot(gLightData.N, viewProjRight), dot(gLightData.N, viewProjUp)) * 0.5 + float2(0.5, 0.5);
+
+                    float4 mat_col = tex2D(_MatCapMap, capUV) * _MatCap_Tint;
+
+                    // Replace and add matcap
+                    albedo = lerp(albedo, mat_col, tex2D(_MatCapMask, i.uv));
+                    albedo += mat_col * tex2D(_MatCapMask, i.uv);
+                }
+#endif
+
+                
+                float4 specular = 0;
+#ifdef USE_PBR_SPECULAR
+                {
+
+                    
+                    
+                    #ifdef INVERT_ROUGHNESS
+                    float roughness = _Roughness * tex2D(_RoughnessMap, i.uv);
+                    #else
+                    float roughness = (1 - _Roughness) * tex2D(_RoughnessMap, i.uv);
+                    #endif
+
+                    float3 kD = 0; // kD is modified by PBR_Specular
+                    specular = float4(PBR_Specular(
+                                                    albedo, 
+                                                    _Metallic * tex2D(_MetallicMap, i.uv), 
+                                                    roughness * 2, 
+                                                    (1 - _Specular_Str),
+                                                    1,
+                                                    kD),
+                                        1);
+                    
+                    albedo.xyz *= kD;
+                }
+#endif
+
+                // Multi-layer math shading
+                float4 diffuse_col = 0;
+                float diffuse = 0;
+#ifdef USE_DIFFUSE_SHADING
+                {
+                    diffuse_col = _Diffuse_Tint_0;
+                    // Secondary diffuse bands are ratios of the primary band
+                    _Diffuse_Band_1 *= _Diffuse_Band_0;
+                    _Diffuse_Band_2 *= _Diffuse_Band_0;
+                    
+                    diffuse =              calc_diffuse_range(_Diffuse_Band_0, _Diffuse_Blur_0,  _Diffuse_Tint_0.a, _Diffuse_Noise_Amt_0,  i.uv);
+                    float diffuse_1 =      calc_diffuse_range(_Diffuse_Band_1, _Diffuse_Blur_1,  _Diffuse_Tint_1.a, _Diffuse_Noise_Amt_1, i.uv);
+                    float diffuse_2 =      calc_diffuse_range(_Diffuse_Band_2, _Diffuse_Blur_2,  _Diffuse_Tint_2.a, _Diffuse_Noise_Amt_2, i.uv);
+                    float diffuse_border = calc_diffuse_range(_Diffuse_Band_0 - (_Diffuse_Band_0 *_Diffuse_Border), _Diffuse_Border_Blur, _Diffuse_Tint_0.a, _Diffuse_Noise_Amt_0, i.uv);
+
+
+                    // Determine color of diffuse portion based on secondary band alphas.
+                    // Secondary colors should replace layers before/ontop of it.
+                    _Diffuse_Tint_1 = lerp(diffuse_col, _Diffuse_Tint_1, _Diffuse_Tint_1.a);
+                    diffuse_col = lerp(_Diffuse_Tint_1, diffuse_col, diffuse - diffuse_1);
+
+                    _Diffuse_Tint_2 = lerp(diffuse_col, _Diffuse_Tint_2, _Diffuse_Tint_2.a);
+                    diffuse_col = lerp(_Diffuse_Tint_2, diffuse_col,  max(diffuse, diffuse_1) - diffuse_2);
+
+                    _Diffuse_Boarder_Tint = lerp(diffuse_col, _Diffuse_Boarder_Tint, _Diffuse_Boarder_Tint.a);
+                    diffuse_col = lerp(diffuse_col, _Diffuse_Boarder_Tint, diffuse - diffuse_border);
+
+                    
+                    diffuse_col = lerp(gLightData.L_col,  gLightData.L_col * diffuse_col, diffuse);
+                }
+#else           
+                {   // diffuse shading is disabled, just assume entire mesh is lit
+                    
+                    diffuse_col.xyz = gLightData.L_col.xyz * _Flat_Diffuse_Tint.xyz * _Flat_Diffuse_Tint.w;
+                }
+#endif
+
+                float4 emmision = 0;
+#ifdef USE_EMMISION
+                {
+                    emmision = tex2D(_EmissionMap, i.uv) * _Emmission_Tint * tex2D(_EmissionMask, i.uv);
+                }
+#endif
+
+
+#ifdef USE_ANISIO
+                {   // Annisio Tropic
+                    const float ANSIO_BAND_EXP = 1024;
+                    float3 wT = lerp(i.worldSpaceTangent, cross(i.worldSpaceTangent, gLightData.N), _Anisio_Rotation_0);
+                    float3 t1 = shift_tangent(wT, _Anisio_Band_0);
+                    float3 t2 = shift_tangent(wT,  _Anisio_Band_1);
+
+                    float3 spec = AnisioSpecular(t1, ANSIO_BAND_EXP * _Anisio_Range_0) * _Anisio_Tint_0 * _Anisio_Tint_0.a * gLightData.L_col;
+                    float3 spec1 = AnisioSpecular(t2, ANSIO_BAND_EXP * _Anisio_Range_1) * _Anisio_Tint_1 * _Anisio_Tint_1.a * gLightData.L_col;
+
+                    specular += float4(spec + spec1, 0) * _Anisio_Amt; 
+                    
+                }
+#endif
+
+                // {   // OLD Style. Creates a marble like effect.
+                //     fixed4 base_color = lerp(_MainTex_Tint, _AO_Color, occlusion + diffuse);
+                //     return (base_color);
+                // }
+
+                float4 ambient = float4(unity_SHAr.w, unity_SHAg.w, unity_SHAb.w, 1);
+                //ambient = lerp(ambient, ambient * (-occlusion * ambient), _AO_Intensity *_AO_Color.a * occlusion);
+
+
+                float4 out_c = albedo + specular;
+                       out_c = out_c * (diffuse_col + ambient);
+                    
+                       out_c = lerp(out_c, out_c * (occlusion * _AO_Color), _AO_Intensity *_AO_Color.a * occlusion);
+                       out_c += emmision;
+
+                out_c.a = 1;
+
+                return out_c;
+
+
+            }
+            ENDCG
+        }
+
+
+
+
+    }
+
+    CustomEditor "Equanimity.MilkySSAOGUI"
+}

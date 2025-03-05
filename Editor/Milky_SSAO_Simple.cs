@@ -1,0 +1,126 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEditor;
+using System;
+
+
+namespace Equanimity
+{
+public class MilkySSAOGUI : ShaderGUI
+{
+    static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList)
+    {
+        return FindAndRemoveProperty(propertyName, propertyList, true);
+    }
+ 
+    static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList, bool propertyIsMandatory)
+    {
+        for (var i = 0; i < propertyList.Count; i++)
+            if (propertyList[i] != null && propertyList[i].name == propertyName)
+            {
+                var property = propertyList[i];
+                propertyList.RemoveAt(i);
+                return property;
+            }
+ 
+ 
+        // We assume all required properties can be found, otherwise something is broken
+        if (propertyIsMandatory)
+            throw new ArgumentException("Could not find MaterialProperty: '" + propertyName + "', Num properties: " + propertyList.Count);
+        return null;
+    }
+
+    static void RemoveIfDisabled(string propertyName, string[] proppertiesToRemove, List<MaterialProperty> propertyList, Material targetMat) {
+        if (targetMat.GetFloat(propertyName) == 0) {
+            foreach (string s in proppertiesToRemove) {
+                FindAndRemoveProperty(s, propertyList);
+            } 
+        }
+    }
+
+    static void RemoveIfEnabled(string propertyName, string[] proppertiesToRemove, List<MaterialProperty> propertyList, Material targetMat) {
+        if (targetMat.GetFloat(propertyName) == 1) {
+            foreach (string s in proppertiesToRemove) {
+                FindAndRemoveProperty(s, propertyList);
+            } 
+        }
+    }
+
+    public override void OnGUI(MaterialEditor materialEditor, MaterialProperty[] properties)
+    {
+        Material targetMat = materialEditor.target as Material;
+        List<MaterialProperty> propertyList = new List<MaterialProperty>(properties);
+
+        RemoveIfDisabled("USE_AO", new[]{"_AO_Color",
+                                         "_AO_Intensity",
+                                         "_Normal_Map_Depth_Str",
+                                         "_KernelRadius",
+                                         "_Bias",
+                                         "_Glow",
+                                         "_Noise_Bias",
+                                         "_Noise_Amount",
+                                         "_AO_Drive",
+                                         "_Kernel_Samples",
+                                        }, propertyList, targetMat);
+
+        RemoveIfDisabled("USE_DIFFUSE_SHADING", new[]{"_Diffuse_Tint_0",
+                                                        "_Diffuse_Band_0",
+                                                        "_Diffuse_Blur_0",
+                                                        "_Diffuse_Noise_Amt_0",
+                                                        "_Diffuse_Tint_1",
+                                                        "_Diffuse_Band_1",
+                                                        "_Diffuse_Blur_1",
+                                                        "_Diffuse_Noise_Amt_1",
+                                                        "_Diffuse_Tint_2",
+                                                        "_Diffuse_Band_2",
+                                                        "_Diffuse_Blur_2",
+                                                        "_Diffuse_Noise_Amt_2",
+                                                        "_Diffuse_Border",
+                                                        "_Diffuse_Border_Blur",
+                                                        "_Diffuse_Boarder_Tint"
+                                                    }, propertyList, targetMat);
+
+        RemoveIfEnabled("USE_DIFFUSE_SHADING", new[]{"_Flat_Diffuse_Tint",
+                                                    }, propertyList, targetMat);
+
+        RemoveIfDisabled("USE_PBR_SPECULAR", new[]{"_MetallicMap",
+                                         "_Metallic",
+                                         "_RoughnessMap",
+                                         "_Roughness",
+                                         "_Specular_Str",
+                                         "INVERT_ROUGHNESS"
+                                        }, propertyList, targetMat);
+
+        RemoveIfDisabled("USE_MATCAP", new[]{"_MatCap_Tint",
+                                         "_MatCapMap",
+                                         "_MatCapMask",
+                                        }, propertyList, targetMat);
+
+        RemoveIfDisabled("USE_ANISIO", new[]{"_Anisio_Rotation_0",
+                                         "_Anisio_Band_0",
+                                         "_Anisio_Range_0",
+                                         "_Anisio_Band_1",
+                                         "_Anisio_Range_1",
+                                         "_Anisio_Tint_0",
+                                         "_Anisio_Tint_1",
+                                         "_Anisio_Amt"
+                                        }, propertyList, targetMat);
+
+        RemoveIfDisabled("USE_EMMISION", new[]{"_Emmission_Tint",
+                                         "_EmissionMap",
+                                         "_EmissionMask",
+                                        }, propertyList, targetMat);
+
+        if (propertyList.Count > 0)
+        {
+            for (int i=0; i<propertyList.Count; i++)
+            {
+                materialEditor.ShaderProperty(propertyList[i], propertyList[i].displayName);
+            }
+        }
+    }
+}
+}
+#endif
