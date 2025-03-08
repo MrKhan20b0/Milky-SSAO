@@ -155,6 +155,8 @@ Shader "_equanimity/Milky_SSAO"
 
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_fwdbase
+            #pragma multi_compile_fwdbase_fullshadow
             
             #define KERNEL_SIZE (64)
             #define PI (3.14159265359)
@@ -177,6 +179,8 @@ Shader "_equanimity/Milky_SSAO"
             #include "UnityCG.cginc"
             #include "Milky_SSAO_Globals.cginc"
             #include "UnityLightingCommon.cginc"
+            #include "Lighting.cginc"
+            #include "AutoLight.cginc"
             #include "Milky_SSAO_Util.cginc"
             #include "Milky_SSAO_PBR.cginc"
             #include "Kajiya_Kay.cginc"
@@ -195,7 +199,7 @@ Shader "_equanimity/Milky_SSAO"
             struct v2f
             {
                 float2 uv : TEXCOORD0;
-                float4 vertex : SV_POSITION;
+                float4 pos : SV_POSITION;
 
                 float4 viewSpacePos : TEXCOORD1; // position in model-view space
 
@@ -207,6 +211,7 @@ Shader "_equanimity/Milky_SSAO"
                 float frustumFactor : TEXCOORD6;
                 float4 worldSpacePos : TEXCOORD7;
                 half3 worldSpaceTangent : TEXCOORD8;
+                LIGHTING_COORDS(9,10)
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -284,14 +289,14 @@ Shader "_equanimity/Milky_SSAO"
                 UNITY_INITIALIZE_OUTPUT(v2f, o);
 				UNITY_SETUP_INSTANCE_ID(v);
 
-                o.vertex = UnityObjectToClipPos(v.vertex);
+                o.pos = UnityObjectToClipPos(v.vertex);
                 o.worldSpacePos = mul(UNITY_MATRIX_M, v.vertex);
                 o.viewSpacePos = float4(UnityObjectToViewPos(v.vertex), 1);
                 // o.viewSpaceNormal = mul(UNITY_MATRIX_MV, v.normal);
                 o.wNormal_no_bump = mul(UNITY_MATRIX_M, v.normal);
                 o.uv = TRANSFORM_TEX(v.uv, _MainTex);
 
-                o.frustumFactor = dot(o.vertex, CalculateFrustumCorrection());
+                o.frustumFactor = dot(o.pos, CalculateFrustumCorrection());
                
 
 
@@ -310,7 +315,7 @@ Shader "_equanimity/Milky_SSAO"
 
                 gLightData.L = normalize(unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz + _WorldSpaceLightPos0.xyz); // get baked light direction
                
-
+                TRANSFER_VERTEX_TO_FRAGMENT(o);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o); 
 
                 return o;
@@ -362,6 +367,9 @@ Shader "_equanimity/Milky_SSAO"
                     gLightData.dotNL = dot(gLightData.N, gLightData.L);
                     gLightData.dotHV = dot(gLightData.H, gLightData.V);
                     gLightData.dotNH = dot(gLightData.N, gLightData.H);
+
+                    gLightData.L_unity_att = LIGHT_ATTENUATION(i);
+                    
                 }
                 
 
@@ -517,8 +525,8 @@ Shader "_equanimity/Milky_SSAO"
                     _Diffuse_Boarder_Tint = lerp(diffuse_col, _Diffuse_Boarder_Tint, _Diffuse_Boarder_Tint.a);
                     diffuse_col = lerp(diffuse_col, _Diffuse_Boarder_Tint, diffuse - diffuse_border);
 
-                    
-                    diffuse_col = lerp(gLightData.L_col,  gLightData.L_col * diffuse_col, diffuse);
+                    float4 light_col_att = gLightData.L_col * gLightData.L_unity_att;
+                    diffuse_col = lerp(light_col_att,  light_col_att * diffuse_col, diffuse);
                 }
 #else           
                 {   // diffuse shading is disabled, just assume entire mesh is lit

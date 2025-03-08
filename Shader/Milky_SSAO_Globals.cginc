@@ -3,6 +3,7 @@
 
 struct LightData {
     float3 L;      // light direction
+    float  L_unity_att;  // light attenuation
     float4 L_col;  // light color
     float3 V;      // view direction
     float3 H;      // half way vector
