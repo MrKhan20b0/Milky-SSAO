@@ -5,29 +5,113 @@ A stylized shader with screen space ambient occlusion for Unity
 <img src="./Showcase/Showcase_2k.png" alt="NH-01 Rendering" width="512"/>
 </p>
 
-# Instalation
-
+# Installation
+[See releases](https://github.com/MrKhan20b0/Milky-SSAO/releases)
 ### Unity package
-
+A unity package is provided to install as an asset
 ### Unity package manager
-
-### VRC CC
+A zip file is provided to install as an package
 
 
 # features
 * [Multilayer Diffuse Shading](#multilayer-diffuse-shading)
 * [Screen Space Ambient Occlusion](#screen-space-ambient-occlusion)
-* [PBR Metalic, Reflective, and Specular Rendering](#pbr-metalic-reflective-and-specular-rendering)
-* [Anisiostropic Rendering](#anisiostropic-rendering)
+* [PBR Metallic, Reflective, and Specular Rendering](#pbr-metallic-reflective-and-specular-rendering)
+* [Anisotropic Specular Rendering](#anisotropic-specular-rendering)
 * [Mat Cap](#mat-cap)
 * [Emission](#emission)
 
 ## Multilayer Diffuse Shading
+<p align="middle">
+  <img src="./Showcase/All.png" width="300" />
+  <img src="./Showcase/No Diffuse.png" width="300" /> 
+</p>
+
+### Parameters
+#### Tint 
+* Determines color/tint of each band
+#### Band
+* Determines the start location of the band relative to the light direction
+#### Blur
+* Determines how sharp or soft the band's boundary is
+
+
+
 ## Screen Space Ambient Occlusion
-## PBR Metalic, Reflective, and Specular Rendering
-## Anisiostropic Rendering
+<p align="middle">
+  <img src="./Showcase/All.png" width="300" />
+  <img src="./Showcase/No AO.png" width="300" /> 
+</p>
+
+### Parameters
+#### Color 
+* Determines color/tint of occluded areas.
+#### Intensity
+* Determines strength of occluded shading.
+#### Samples
+* Determines the number of screen space samples to take in order to determine if a fragment is occluded or not. SSAO is performance heavy, so smaller samples will lead to better performance, but a poorer result visually.
+#### Normal Map AO Strength
+* Will fake AO by using the normal map as if it were a height map.
+#### AO Radius
+* Determines the distance, or range, of the occluded areas.
+#### AO Threshold
+* Offsets the required occlusion amount in order for a fragment to be considered occluded .
+#### AO Drive / Blur
+* Determines how sharp or soft the occluded boundary will be.
+#### Depth Glow
+* A lackluster range check to prevent AO shading glow.
+#### Noise Amount
+* Controls how noisy the AO regions will be.
+#### Noise Bias
+* Noise amount controls both randomizing sampling and adding noise to the occluded area. This parameter controls how much the added noise should be added. randomizing sampling is not affected.
+
+## PBR Metallic, Reflective, and Specular Rendering
+<p align="middle">
+  <img src="./Showcase/All.png" width="300" />
+  <img src="./Showcase/No Metallics.png" width="300" /> 
+</p>
+
+#### Metallic
+* Determines how metallic the material should be.
+#### Smoothness
+* Determines how smooth the material should be.
+#### Specular Str
+* Controls how strong reflections and specular lighting should appear on the material.
+
+## Anisotropic Specular Rendering
+<p align="middle">
+  <img src="./Showcase/All.png" width="300" />
+  <img src="./Showcase/No Anisio.png" width="300" /> 
+</p>
+
+#### Aniso Rotation
+* Determines the orientation of the aniso specular lighting.
+#### Aniso Band
+* Determines the location of the 1st or 2nd specular band.
+#### Aniso Range
+* Determines the size, or breadth, of the specular band.
+#### Aniso Tint
+* Determines the color of the 1st or 2nd specular band.
+
 ## Mat Cap
+<p align="middle">
+  <img src="./Showcase/All.png" width="300" />
+  <img src="./Showcase/Mat Caps.png" width="300" /> 
+</p>
+
+#### Mat Cap
+* Mat cap texture to be used.
+#### Mat Cap Mask
+* Controls which portions of the mesh should have the mat cap applied to.
+
 ## Emission
+
+#### Tint
+* Controls the color of the emission.
+#### Emission Map
+* Controls the color of the emission with a texture.
+#### Emission Mask
+* Controls which portions of the mesh should have the emission applied to.
 
 # References
 [Learn OpenGL Screen Space Ambient Occlusion](https://learnopengl.com/Advanced-Lighting/SSAO)

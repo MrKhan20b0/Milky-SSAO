@@ -49,8 +49,8 @@ Shader "_equanimity/Milky_SSAO"
         _AO_Intensity ("AO Intensity", Range(0.0, 3)) = 1
         _Kernel_Samples ("AO Samples", Range(0.0, 64)) = 32
         _Normal_Map_Depth_Str ("Normal Map AO Strength", Range(0.0, 1)) = 0
-        _KernelRadius ("Kernel Radius", Range(0.0, 1)) = 0.0112
-        _Bias ("Kernel Bias", Range(0.0, 0.2)) = 0.007
+        _KernelRadius ("AO Radius", Range(0.0, 1)) = 0.0112
+        _Bias ("AO Threshold", Range(0.0, 0.2)) = 0.007
         _AO_Drive ("AO Drive / Blur", Range(0.0, 1)) = 0.00
         _Glow ("Depth GLow", Range(0.0, 1)) = 1
         _Noise_Bias ("Noise Bias", Range(0.0, 1000)) = 58
@@ -82,30 +82,30 @@ Shader "_equanimity/Milky_SSAO"
         _MatCapMask ("MatCapMask", 2D) = "white" {}
 
 
-        [Header(Emmission)]
+        [Header(Emission)]
         [space(10)]
-        [Toggle(USE_EMMISION)] USE_EMMISION ("Enable Emission", int) = 0
-        _Emmission_Tint ("Emmission Tint", Color) = (1, 1, 1, 1)
-        _EmissionMap  ("Emmission Map", 2D) = "white" {}
-        _EmissionMask ("Emmission Mask", 2D) = "white" {}
+        [Toggle(USE_EMISION)] USE_EMMISION ("Enable Emission", int) = 0
+        _Emmission_Tint ("Emission Tint", Color) = (1, 1, 1, 1)
+        _EmissionMap  ("Emission Map", 2D) = "white" {}
+        _EmissionMask ("Emission Mask", 2D) = "white" {}
 
         [space(30)]
 
         [Header(Anisio)]
         [space(10)]
-        [Toggle(USE_ANISIO)] USE_ANISIO ("Enable Anisio", int) = 0
-        _Anisio_Rotation_0 ("Anisio 0 Rotation", Range(0, 1)) = 1
+        [Toggle(USE_ANISO)] USE_ANISIO ("Enable Aniso", int) = 0
+        _Anisio_Rotation_0 ("Aniso Rotation", Range(0, 1)) = 1
         [space(10)]
-        _Anisio_Band_0 ("Anisio 0 Band", Range(-1, 1)) = 0.65
-        _Anisio_Range_0 ("Anisio 0 Range", Range(0.0, 1)) = 0.5
+        _Anisio_Band_0 ("Aniso 0 Band", Range(-1, 1)) = 0.65
+        _Anisio_Range_0 ("Aniso 0 Range", Range(0.0, 1)) = 0.5
         
-        _Anisio_Band_1 ("Anisio 0 Band", Range(-1, 1)) = 0.65
-        _Anisio_Range_1 ("Anisio 0 Range", Range(0.0, 1)) = 0.5
+        _Anisio_Band_1 ("Aniso 1 Band", Range(-1, 1)) = 0.65
+        _Anisio_Range_1 ("Aniso 1 Range", Range(0.0, 1)) = 0.5
 
-        _Anisio_Tint_0 ("Anisio Tint 0", Color) = (1, 1, 1, 1)
-        _Anisio_Tint_1 ("Anisio Tint 1", Color) = (1, 1, 1, 1)
+        _Anisio_Tint_0 ("Aniso Tint 0", Color) = (1, 1, 1, 1)
+        _Anisio_Tint_1 ("Aniso Tint 1", Color) = (1, 1, 1, 1)
 
-        _Anisio_Amt ("Anisio Amount", Range(0.0, 2)) = 1
+        _Anisio_Amt ("Aniso Amount", Range(0.0, 2)) = 1
 
         // [Space(30)]
         // [Header(Adjustment)]
