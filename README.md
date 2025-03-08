@@ -40,7 +40,7 @@ A zip file is provided to install as an package
 ## Screen Space Ambient Occlusion
 <p align="middle">
   <img src="./Showcase/All.png" width="300" />
-  <img src="./Showcase/No AO.png" width="300" /> 
+  <img src="./Showcase/no AO.png" width="300" /> 
 </p>
 
 ### Parameters
