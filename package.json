@@ -1,5 +1,10 @@
 {
   "name": "equa.nimity.milky",
+  "description": "A stylized shader with SSAO",
   "version": "0.9.0",
-  "license": "MIT"
+  "license": "MIT",
+  "author": {
+    "name": "Mr.Khan & Equanimity",
+    "url":  "https://github.com/MrKhan20b0"
+  }
 }
