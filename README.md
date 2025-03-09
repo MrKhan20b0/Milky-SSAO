@@ -74,7 +74,7 @@ When selecting a shader in a material inspector window; the shader will be acces
 * Noise amount controls both randomizing sampling and adding noise to the occluded area. This parameter controls how much the added noise should be added. randomizing sampling is not affected.
 
 ## Baked Ambient Occlusion
-Baked ambient occlusion may be used along side SSAO.
+Baked ambient occlusion may be used alongside SSAO.
 ### `Parameters`
 #### `Color` 
 * Determines color/tint of occluded areas.
