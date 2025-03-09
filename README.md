@@ -1,5 +1,7 @@
 # Milky-SSAO
-A stylized shader with screen space ambient occlusion for Unity
+A stylized shader with screen space ambient occlusion for Unity.
+
+This project was primarily made to explore realtime ambient occlusion rendering, but other features have been added to make the shader more applicable for others.
 
 <p align="center">
 <img src="./Showcase/Showcase_2k.png" alt="NH-01 Rendering" width="512"/>
@@ -7,11 +9,18 @@ A stylized shader with screen space ambient occlusion for Unity
 
 # Installation
 [See releases](https://github.com/MrKhan20b0/Milky-SSAO/releases)
-### Unity package
-A unity package is provided to install as an asset
-### Unity package manager
-A zip file is provided to install as an package
 
+### Unity package
+* Drag the unziped contents of `equa.nimity.milky.zip` into your projects packages directory.
+
+### Unity package manager
+* In Unity, go to Window > Package manager.
+* Select the plus (+), and select install from disk.
+* Select the package.json file from the unziped contents of `equa.nimity.milky.zip`
+
+
+# Usage
+When selecting a shader in a material inspector window; the shader will be accessible at `_equanimity/Milky_SSAO`.
 
 # features
 * [Multilayer Diffuse Shading](#multilayer-diffuse-shading)
@@ -29,11 +38,11 @@ A zip file is provided to install as an package
 </p>
 
 ### Parameters
-#### Tint 
+#### `Tint` 
 * Determines color/tint of each band
-#### Band
+#### `Band`
 * Determines the start location of the band relative to the light direction
-#### Blur
+#### `Blur`
 * Determines how sharp or soft the band's boundary is
 
 ## Screen Space Ambient Occlusion
@@ -43,35 +52,35 @@ A zip file is provided to install as an package
 </p>
 
 ### Parameters
-#### Color 
+#### `Color`
 * Determines color/tint of occluded areas.
-#### Intensity
+#### `Intensity`
 * Determines strength of occluded shading.
-#### Samples
+#### `Samples`
 * Determines the number of screen space samples to take in order to determine if a fragment is occluded or not. SSAO is performance heavy, so smaller samples will lead to better performance, but a poorer result visually.
-#### Normal Map AO Strength
+#### `Normal Map AO Strength`
 * Will fake AO by using the normal map as if it were a height map.
-#### AO Radius
+#### `AO Radius`
 * Determines the distance, or range, of the occluded areas.
-#### AO Threshold
+#### `AO Threshold`
 * Offsets the required occlusion amount in order for a fragment to be considered occluded .
-#### AO Drive / Blur
+#### `AO Drive / Blur`
 * Determines how sharp or soft the occluded boundary will be.
-#### Depth Glow
+#### `Depth Glow`
 * A lackluster range check to prevent AO shading glow.
-#### Noise Amount
+#### `Noise Amount`
 * Controls how noisy the AO regions will be.
-#### Noise Bias
+#### `Noise Bias`
 * Noise amount controls both randomizing sampling and adding noise to the occluded area. This parameter controls how much the added noise should be added. randomizing sampling is not affected.
 
 ## Baked Ambient Occlusion
 Baked ambient occlusion may be used along side SSAO.
-### Parameters
-#### Color 
+### `Parameters`
+#### `Color` 
 * Determines color/tint of occluded areas.
-#### AO Map 
+#### `AO Map` 
 * Baked AO Map
-#### AO Map Intensity 
+#### `AO Map Intensity`
 * Determines the influence of the AO Map
 
 ## PBR Metallic, Reflective, and Specular Rendering
@@ -80,11 +89,11 @@ Baked ambient occlusion may be used along side SSAO.
   <img src="./Showcase/No Metallics.png" width="300" /> 
 </p>
 
-#### Metallic
+#### `Metallic`
 * Determines how metallic the material should be.
-#### Smoothness
+#### `Smoothness`
 * Determines how smooth the material should be.
-#### Specular Str
+#### `Specular Str`
 * Controls how strong reflections and specular lighting should appear on the material.
 
 ## Anisotropic Specular Rendering
@@ -93,13 +102,13 @@ Baked ambient occlusion may be used along side SSAO.
   <img src="./Showcase/No Anisio.png" width="300" /> 
 </p>
 
-#### Aniso Rotation
+#### `Aniso Rotation`
 * Determines the orientation of the aniso specular lighting.
-#### Aniso Band
+#### `Aniso Band`
 * Determines the location of the 1st or 2nd specular band.
-#### Aniso Range
+#### `Aniso Range`
 * Determines the size, or breadth, of the specular band.
-#### Aniso Tint
+#### `Aniso Tint`
 * Determines the color of the 1st or 2nd specular band.
 
 ## Mat Cap
@@ -108,18 +117,18 @@ Baked ambient occlusion may be used along side SSAO.
   <img src="./Showcase/Mat Caps.png" width="300" /> 
 </p>
 
-#### Mat Cap
+#### `Mat Cap`
 * Mat cap texture to be used.
-#### Mat Cap Mask
+#### `Mat Cap Mask`
 * Controls which portions of the mesh should have the mat cap applied to.
 
 ## Emission
 
-#### Tint
+#### `Tint`
 * Controls the color of the emission.
-#### Emission Map
+#### `Emission Map`
 * Controls the color of the emission with a texture.
-#### Emission Mask
+#### `Emission Mask`
 * Controls which portions of the mesh should have the emission applied to.
 
 # References
