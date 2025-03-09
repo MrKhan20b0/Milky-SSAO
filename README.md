@@ -16,6 +16,7 @@ A zip file is provided to install as an package
 # features
 * [Multilayer Diffuse Shading](#multilayer-diffuse-shading)
 * [Screen Space Ambient Occlusion](#screen-space-ambient-occlusion)
+* [Baked Ambient Occlusion](#baked-ambient-occlusion)
 * [PBR Metallic, Reflective, and Specular Rendering](#pbr-metallic-reflective-and-specular-rendering)
 * [Anisotropic Specular Rendering](#anisotropic-specular-rendering)
 * [Mat Cap](#mat-cap)
@@ -34,8 +35,6 @@ A zip file is provided to install as an package
 * Determines the start location of the band relative to the light direction
 #### Blur
 * Determines how sharp or soft the band's boundary is
-
-
 
 ## Screen Space Ambient Occlusion
 <p align="middle">
@@ -64,6 +63,16 @@ A zip file is provided to install as an package
 * Controls how noisy the AO regions will be.
 #### Noise Bias
 * Noise amount controls both randomizing sampling and adding noise to the occluded area. This parameter controls how much the added noise should be added. randomizing sampling is not affected.
+
+## Baked Ambient Occlusion
+Baked ambient occlusion may be used along side SSAO.
+### Parameters
+#### Color 
+* Determines color/tint of occluded areas.
+#### AO Map 
+* Baked AO Map
+#### AO Map Intensity 
+* Determines the influence of the AO Map
 
 ## PBR Metallic, Reflective, and Specular Rendering
 <p align="middle">

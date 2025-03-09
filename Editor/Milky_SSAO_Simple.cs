@@ -12,7 +12,7 @@ public class MilkySSAOGUI : ShaderGUI
 {
     static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList)
     {
-        return FindAndRemoveProperty(propertyName, propertyList, true);
+        return FindAndRemoveProperty(propertyName, propertyList, false);
     }
  
     static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList, bool propertyIsMandatory)
@@ -48,20 +48,72 @@ public class MilkySSAOGUI : ShaderGUI
         }
     }
 
+    public void DrawGlobalMaps(MaterialEditor materialEditor, MaterialProperty[] properties)
+    {
+        GUILayout.Label("Main Maps", EditorStyles.boldLabel);
+        bool show = EditorGUILayout.BeginFoldoutHeaderGroup(true, "status");
+        
+        if (show){
+        MaterialProperty mainTex = FindProperty("_MainTex", properties);
+		GUIContent albedoLabel = new GUIContent(mainTex.displayName);
+
+        MaterialProperty tint = FindProperty("_MainTex_Tint", properties);
+		materialEditor.TexturePropertySingleLine(albedoLabel, mainTex, tint);
+
+        MaterialProperty normalTex = FindProperty("_BumpMap", properties);
+		GUIContent normalLabel = new GUIContent(normalTex.displayName);
+
+		materialEditor.TexturePropertySingleLine(normalLabel, normalTex);
+        }
+        EditorGUILayout.EndFoldoutHeaderGroup();
+    }
+
+    public void DrawSingleLineTex(MaterialEditor materialEditor, MaterialProperty property)
+    {
+		GUIContent label = new GUIContent(property.displayName);
+        //MaterialProperty tint = FindProperty("_MainTex_Tint", properties);
+
+		materialEditor.TexturePropertySingleLine(label, property);
+    }
+
+
     public override void OnGUI(MaterialEditor materialEditor, MaterialProperty[] properties)
     {
         Material targetMat = materialEditor.target as Material;
         List<MaterialProperty> propertyList = new List<MaterialProperty>(properties);
 
-        RemoveIfDisabled("USE_AO", new[]{"_AO_Color",
-                                         "_AO_Intensity",
+        RemoveIfDisabled("USE_AO", new[]{
+                                         "_SSAO_Intensity",
+                                         "_AO_Color",
+                                         "_Baked_AO_Map",
+                                         "_Baked_AO_Intensity",
                                          "_Normal_Map_Depth_Str",
                                          "_KernelRadius",
                                          "_Bias",
                                          "_Glow",
                                          "_Noise_Bias",
                                          "_Noise_Amount",
-                                         "_AO_Drive",
+                                         "_SSAO_Drive",
+                                         "_Kernel_Samples",
+                                         "USE_SSAO",
+                                         "USE_BAKED_AO"
+                                        }, propertyList, targetMat);
+
+
+        RemoveIfDisabled("USE_BAKED_AO", new[]{
+                                         "_Baked_AO_Map",
+                                         "_Baked_AO_Intensity",
+                                        }, propertyList, targetMat);
+
+        RemoveIfDisabled("USE_SSAO", new[]{
+                                         "_SSAO_Intensity",
+                                         "_Normal_Map_Depth_Str",
+                                         "_KernelRadius",
+                                         "_Bias",
+                                         "_Glow",
+                                         "_Noise_Bias",
+                                         "_Noise_Amount",
+                                         "_SSAO_Drive",
                                          "_Kernel_Samples",
                                         }, propertyList, targetMat);
 
@@ -113,11 +165,20 @@ public class MilkySSAOGUI : ShaderGUI
                                          "_EmissionMask",
                                         }, propertyList, targetMat);
 
+
+
         if (propertyList.Count > 0)
         {
             for (int i=0; i<propertyList.Count; i++)
             {
-                materialEditor.ShaderProperty(propertyList[i], propertyList[i].displayName);
+                if (propertyList[i].type != MaterialProperty.PropType.Texture)
+                {
+                    materialEditor.ShaderProperty(propertyList[i], propertyList[i].displayName);
+                }
+                else
+                {
+                    DrawSingleLineTex(materialEditor, propertyList[i]);
+                }
             }
         }
     }

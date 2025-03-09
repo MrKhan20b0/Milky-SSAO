@@ -44,14 +44,25 @@ Shader "_equanimity/Milky_SSAO"
 
         [Header(Ambient Occlusion)]
         [Space(10)]
-        [Toggle(USE_AO)] USE_AO ("Enable Ambient Occlusion", int) = 0
+        
+        [Toggle(USE_AO)] USE_AO ("Enable AO", int) = 0
         _AO_Color ("AO color", Color) =   (0.3679245, 0.08851012, 0.1002957, 1)
-        _AO_Intensity ("AO Intensity", Range(0.0, 3)) = 1
-        _Kernel_Samples ("AO Samples", Range(0.0, 64)) = 32
-        _Normal_Map_Depth_Str ("Normal Map AO Strength", Range(0.0, 1)) = 0
-        _KernelRadius ("AO Radius", Range(0.0, 1)) = 0.0112
-        _Bias ("AO Threshold", Range(0.0, 0.2)) = 0.007
-        _AO_Drive ("AO Drive / Blur", Range(0.0, 1)) = 0.00
+
+        [Space(10)]
+        [Toggle(USE_BAKED_AO)] USE_BAKED_AO ("Enable Baked AO", int) = 0
+        
+        _Baked_AO_Map ("AO Map", 2D) = "white" {}
+        _Baked_AO_Intensity ("AO Map Intensity", Range(0.0, 1)) = 1
+        
+        [Space(10)]
+        [Toggle(USE_SSAO)] USE_SSAO ("Enable Screen Space AO", int) = 0
+        
+        _SSAO_Intensity ("SSAO Intensity", Range(0.0, 3)) = 1
+        _Kernel_Samples ("SSAO Samples", Range(0.0, 64)) = 32
+        _Normal_Map_Depth_Str ("Normal Map SSAO Strength", Range(0.0, 1)) = 0
+        _KernelRadius ("SSAO Radius", Range(0.0, 1)) = 0.0112
+        _Bias ("SSAO Threshold", Range(0.0, 0.2)) = 0.007
+        _SSAO_Drive ("SSAO Drive / Blur", Range(0.0, 1)) = 0.00
         _Glow ("Depth GLow", Range(0.0, 1)) = 1
         _Noise_Bias ("Noise Bias", Range(0.0, 1000)) = 58
         _Noise_Amount ("Noise Amount", Range(0.0, 1)) = 0.045
@@ -167,7 +178,9 @@ Shader "_equanimity/Milky_SSAO"
             #pragma shader_feature SMALL_KERNEL
             #pragma shader_feature LARGE_KERNEL
 
-            #pragma shader_feature USE_AO 
+            #pragma shader_feature USE_AO
+            #pragma shader_feature USE_SSAO 
+            #pragma shader_feature USE_BAKED_AO 
             #pragma shader_feature USE_DIFFUSE_SHADING
             #pragma shader_feature USE_PBR_SPECULAR
             #pragma shader_feature USE_MATCAP
@@ -217,9 +230,11 @@ Shader "_equanimity/Milky_SSAO"
 
             sampler2D _MainTex;
             sampler2D _BumpMap;
+            sampler2D _Baked_AO_Map;
+            float _Baked_AO_Intensity;
             float4 _MainTex_ST;
             float _KernelRadius;
-            float _AO_Intensity;
+            float _SSAO_Intensity;
             float _Bias;
             float4 _MainTex_Tint;
             float4 _AO_Color;
@@ -227,7 +242,7 @@ Shader "_equanimity/Milky_SSAO"
             float _Noise_Amount;
             float _Normal_Map_Depth_Str;
             float _Glow;
-            float _AO_Drive;
+            float _SSAO_Drive;
             int _Kernel_Samples;
 
 
@@ -374,7 +389,7 @@ Shader "_equanimity/Milky_SSAO"
                 
 
                 float occlusion = 0;
-#ifdef USE_AO
+#if defined(USE_SSAO) && defined(USE_AO)
                 {
                     // Fake AO with normal maps, use map to offset depth
                     float normalHeightOffset = smoothstep(1, 0, dot(i.wNormal_no_bump, gLightData.N)) * _Normal_Map_Depth_Str / 50;
@@ -444,10 +459,17 @@ Shader "_equanimity/Milky_SSAO"
 
                     occlusion = (occlusion / (_Kernel_Samples));
                     occlusion = smoothstep(0, 1, occlusion);
-                    occlusion = lerp(occlusion, ((occlusion-0.5) / (1+abs(occlusion-0.5)*10)) * 6 + 0.5, _AO_Drive);
+                    occlusion = lerp(occlusion, ((occlusion-0.5) / (1+abs(occlusion-0.5)*10)) * 6 + 0.5, _SSAO_Drive);
+
+                    
                 }
 #endif
-                
+
+#if defined(USE_BAKED_AO) && defined(USE_AO)
+                {
+                    occlusion = max(occlusion, (1-tex2D(_Baked_AO_Map, i.uv)) * _Baked_AO_Intensity);
+                }
+#endif
                 
 
                 float4 albedo = tex2D(_MainTex, i.uv) * _MainTex_Tint;
@@ -570,7 +592,7 @@ Shader "_equanimity/Milky_SSAO"
                 float4 out_c = albedo + specular;
                        out_c = out_c * (diffuse_col + ambient);
                     
-                       out_c = lerp(out_c, out_c * (occlusion * _AO_Color), _AO_Intensity *_AO_Color.a * occlusion);
+                       out_c = lerp(out_c, out_c * (occlusion * _AO_Color), _SSAO_Intensity *_AO_Color.a * occlusion);
                        out_c += emmision;
 
                 out_c.a = 1;
