@@ -500,7 +500,7 @@ Shader "_equanimity/Milky_SSAO"
                     float sampled_roughness = 0;
 
                     #ifdef USE_GEOMETRIC_ROUGHNESS
-                    {   // GEOM SPEC ANTI ALIAS
+                    {   // GEOM roughness
                     
                         float3 nddx = ddx( gLightData.N );
                         float3 nddy = ddy( gLightData.N );
