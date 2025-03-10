@@ -79,11 +79,12 @@ Shader "_equanimity/Milky_SSAO"
         [Space(10)]
         _MetallicMap ("MetallicMap", 2D) = "white" {}
         _Metallic  ("Metalic", Range(0, 1)) = 0.5
+        [Toggle(USE_GEOMETRIC_ROUGHNESS)] USE_GEOMETRIC_ROUGHNESS ("Use geometric roughness (use normal map)", int) = 0
         _RoughnessMap ("Smoothness", 2D) = "white" {}
         _Roughness ("Smoothness", Range(0.0, 1)) = 1
         [Toggle(INVERT_ROUGHNESS)] INVERT_ROUGHNESS ("INVERT SMOOTHNESS (Become Roughness)", int) = 0
         _Specular_Str ("Specular Str", Range(0.0, 1)) = 1
-        
+         
 
         [Space(30)]
 
@@ -190,6 +191,7 @@ Shader "_equanimity/Milky_SSAO"
             #pragma shader_feature USE_EMMISION
             #pragma shader_feature USE_ANISO
             #pragma shader_feature DIFFUSE_AFFECTED_BY_SHADOW
+            #pragma shader_feature USE_GEOMETRIC_ROUGHNESS
             
 
             #include "UnityCG.cginc"
@@ -344,10 +346,6 @@ Shader "_equanimity/Milky_SSAO"
             fixed4 frag (v2f i) : SV_Target
             {
 
-                
-
-
-
 
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
 
@@ -383,6 +381,8 @@ Shader "_equanimity/Milky_SSAO"
                     gLightData.L_unity_att = LIGHT_ATTENUATION(i);
                     
                 }
+
+                
                 
 
                 float occlusion = 0;
@@ -497,12 +497,27 @@ Shader "_equanimity/Milky_SSAO"
 #ifdef USE_PBR_SPECULAR
                 {
 
+                    float sampled_roughness = 0;
+
+                    #ifdef USE_GEOMETRIC_ROUGHNESS
+                    {   // GEOM SPEC ANTI ALIAS
+                    
+                        float3 nddx = ddx( gLightData.N );
+                        float3 nddy = ddy( gLightData.N );
+                        sampled_roughness = saturate(1 - pow( saturate( max( dot( nddx, nddx ), dot( nddy,nddy ) ) ), 0.333 ));
+
+                    }
+                    #else
+                    {
+                        sampled_roughness = tex2D(_RoughnessMap, i.uv);
+                    }
+                    #endif
                     
                     
                     #ifdef INVERT_ROUGHNESS
-                    float roughness = _Roughness * tex2D(_RoughnessMap, i.uv);
+                    float roughness = _Roughness * sampled_roughness;
                     #else
-                    float roughness = _Roughness * (1 - tex2D(_RoughnessMap, i.uv));
+                    float roughness = _Roughness * (1 - sampled_roughness);
                     #endif
 
                     float3 kD = 0; // kD is modified by PBR_Specular

@@ -87,7 +87,7 @@ float3 PBR_Specular(float3 albedo,
     float3 specular     = numerator / denominator;  
 
     float NdotL = max(gLightData.dotNL, 0.0);   
-    return specular * radiance * NdotL; 
+    return saturate(specular * radiance * NdotL); 
         
     // add to outgoing radiance Lo           
     //return (kD * albedo / PI + specular) * radiance * NdotL; 

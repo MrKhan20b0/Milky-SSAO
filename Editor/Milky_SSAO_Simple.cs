@@ -143,7 +143,8 @@ public class MilkySSAOGUI : ShaderGUI
                                          "_RoughnessMap",
                                          "_Roughness",
                                          "_Specular_Str",
-                                         "INVERT_ROUGHNESS"
+                                         "INVERT_ROUGHNESS",
+                                         "USE_GEOMETRIC_ROUGHNESS"
                                         }, propertyList, targetMat);
 
         RemoveIfDisabled("USE_MATCAP", new[]{"_MatCap_Tint",
