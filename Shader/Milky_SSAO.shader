@@ -78,7 +78,7 @@ Shader "_equanimity/Milky_SSAO"
         [Toggle(USE_PBR_SPECULAR)] USE_PBR_SPECULAR ("Enable Metallic & Specular", int) = 0
         [Space(10)]
         _MetallicMap ("MetallicMap", 2D) = "white" {}
-        _Metallic  ("Metalic", Range(0, 1)) = 0.2
+        _Metallic  ("Metalic", Range(0, 1)) = 0.5
         _RoughnessMap ("Smoothness", 2D) = "white" {}
         _Roughness ("Smoothness", Range(0.0, 1)) = 1
         [Toggle(INVERT_ROUGHNESS)] INVERT_ROUGHNESS ("INVERT SMOOTHNESS (Become Roughness)", int) = 0
@@ -502,7 +502,7 @@ Shader "_equanimity/Milky_SSAO"
                     #ifdef INVERT_ROUGHNESS
                     float roughness = _Roughness * tex2D(_RoughnessMap, i.uv);
                     #else
-                    float roughness = (1 - _Roughness) * tex2D(_RoughnessMap, i.uv);
+                    float roughness = _Roughness * (1 - tex2D(_RoughnessMap, i.uv));
                     #endif
 
                     float3 kD = 0; // kD is modified by PBR_Specular

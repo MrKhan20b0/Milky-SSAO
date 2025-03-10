@@ -151,7 +151,7 @@ public class MilkySSAOGUI : ShaderGUI
                                          "_MatCapMask",
                                         }, propertyList, targetMat);
 
-        RemoveIfDisabled("USE_ANISIO", new[]{"_Anisio_Rotation_0",
+        RemoveIfDisabled("USE_ANISO", new[]{"_Anisio_Rotation_0",
                                          "_Anisio_Band_0",
                                          "_Anisio_Range_0",
                                          "_Anisio_Band_1",
