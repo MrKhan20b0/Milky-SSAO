@@ -61,7 +61,7 @@ Shader "_equanimity/Milky_SSAO"
         _Kernel_Samples ("SSAO Samples", Range(0.0, 64)) = 32
         _Normal_Map_Depth_Str ("Normal Map SSAO Strength", Range(0.0, 1)) = 0
         _KernelRadius ("SSAO Radius", Range(0.0, 1)) = 0.0112
-        _Bias ("SSAO Threshold", Range(0.0, 0.2)) = 0.007
+        _Bias ("SSAO Threshold", Range(0.0, 0.2)) = 0.0
         _SSAO_Drive ("SSAO Drive / Blur", Range(0.0, 1)) = 0.00
         _Glow ("Depth GLow", Range(0.0, 1)) = 1
         _Noise_Bias ("Noise Bias", Range(0.0, 1000)) = 58
@@ -104,7 +104,7 @@ Shader "_equanimity/Milky_SSAO"
 
         [Header(Anisio)]
         [space(10)]
-        [Toggle(USE_ANISO)] USE_ANISIO ("Enable Aniso", int) = 0
+        [Toggle(USE_ANISO)] USE_ANISO ("Enable Aniso", int) = 0
         _Anisio_Rotation_0 ("Aniso Rotation", Range(0, 1)) = 1
         [space(10)]
         _Anisio_Band_0 ("Aniso 0 Band", Range(-1, 1)) = 0.65
@@ -186,7 +186,7 @@ Shader "_equanimity/Milky_SSAO"
             #pragma shader_feature USE_MATCAP
             #pragma shader_feature INVERT_ROUGHNESS
             #pragma shader_feature USE_EMMISION
-            #pragma shader_feature USE_ANISIO
+            #pragma shader_feature USE_ANISO
             
 
             #include "UnityCG.cginc"
@@ -561,7 +561,7 @@ Shader "_equanimity/Milky_SSAO"
 #endif
 
 
-#ifdef USE_ANISIO
+#ifdef USE_ANISO
                 {   // Annisio Tropic
                     const float ANSIO_BAND_EXP = 1024;
                     float3 wT = lerp(i.worldSpaceTangent, cross(i.worldSpaceTangent, gLightData.N), _Anisio_Rotation_0);
