@@ -340,17 +340,11 @@ Shader "_equanimity/Milky_SSAO"
 
             fixed4 frag (v2f i) : SV_Target
             {
-#if defined(SMALL_KERNEL)
-//                 #include "./kernels/15_Kern.shader"
-#endif
 
-//#if defined(MID_KERNEL)
-                #include "./kernels/45_Kern.cginc"
-//#endif
+                
 
-#if defined(LARGE_KERNEL)
-//                 #include "./kernels/90_Kern.shader"
-#endif
+
+
 
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
 
@@ -391,6 +385,8 @@ Shader "_equanimity/Milky_SSAO"
                 float occlusion = 0;
 #if defined(USE_SSAO) && defined(USE_AO)
                 {
+                    #include "./kernels/Milky_SSAO_Kernel.cginc"
+
                     // Fake AO with normal maps, use map to offset depth
                     float normalHeightOffset = smoothstep(1, 0, dot(i.wNormal_no_bump, gLightData.N)) * _Normal_Map_Depth_Str / 50;
                

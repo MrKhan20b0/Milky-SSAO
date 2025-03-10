@@ -1,8 +1,22 @@
+'''
+Used to generate SSAO kernel sample vectors
+
+The output of this script shall be placed in Milky_SSAO_Kernel.cginc
+'''
+
+
 import numpy as np
 from numpy import random
 
+# Max rotation in degrees a vector may rotate away from UP.
+# MAX_THETA = 90 -> A hemisphere kernel
+# MAX_THETA = 180 -> A sphere kernel
 MAX_THETA = 75
+
+# Number of samples / vecters to make
 N_VECS    = 64
+
+# Tangent space up
 UP_VEC = np.array([0, 0, 1])
 
 def rotation_matrix_3d_x(theta):
@@ -30,9 +44,12 @@ def lerp( a,  b,  ratio):
 
 
 def generate_kernel():
+
+    # convert to radians
     max_rad = MAX_THETA * (3.14 / 180)
 
     for i in range(N_VECS):
+        # remap random.rand() from [0 - 1] -> [-1, 1]
         theta = ((random.rand() - 0.5) * 2 * max_rad)
         vec = UP_VEC
         vec = rotation_matrix_3d_x(theta).dot(vec)

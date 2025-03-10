@@ -51,6 +51,11 @@ When selecting a shader in a material inspector window; the shader will be acces
   <img src="./Showcase/no AO.png" width="300" /> 
 </p>
 
+> [!IMPORTANT]
+> SSAO requires the cameras depth texture is enabled.
+> This may be done through scripting, or ensuring that a directional light is in the scene.
+> If using this shader in VRC, a directional light prefab is available at `Packages > equa.nimity.milky > Prefabs`. Place this on your avi.
+
 ### Parameters
 #### `Color`
 * Determines color/tint of occluded areas.
