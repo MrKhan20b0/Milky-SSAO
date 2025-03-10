@@ -100,6 +100,14 @@ Baked ambient occlusion may be used alongside SSAO.
   <img src="./Showcase/No Metallics.png" width="300" /> 
 </p>
 
+#### `Metallic Map`
+* Texture denoting how metallic the material should be
+#### `Smoothness Map`
+* Texture denoting how smooth the material should be
+#### `Use geometric smoothness`
+* The normal map is used to determine the materials smoothness
+#### `Invert Smoothness`
+* Will treat the smoothness map, or geometric smoothess if enabled, as roughness instead.
 #### `Metallic`
 * Determines how metallic the material should be.
 #### `Smoothness`
@@ -150,6 +158,8 @@ Baked ambient occlusion may be used alongside SSAO.
 [An Efficient Depth Linearization Method For Oblique View Frustums by Alexander V. Popov](https://jcgt.org/published/0005/04/03/paper.pdf)
 
 [Kajiya Kay Hair Rendering](https://zhuanlan.zhihu.com/p/363829203)
+
+[Advanced VR Rendering by Alex Vlachos](https://youtu.be/JO7G38_pxU4?si=qQ14Q_5pUAS6RAmg&t=2921)
 
 # License
 [MIT](./LICENSE)
