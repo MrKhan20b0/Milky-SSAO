@@ -131,7 +131,8 @@ public class MilkySSAOGUI : ShaderGUI
                                                         "_Diffuse_Noise_Amt_2",
                                                         "_Diffuse_Border",
                                                         "_Diffuse_Border_Blur",
-                                                        "_Diffuse_Boarder_Tint"
+                                                        "_Diffuse_Boarder_Tint",
+                                                        "DIFFUSE_AFFECTED_BY_SHADOW"
                                                     }, propertyList, targetMat);
 
         RemoveIfEnabled("USE_DIFFUSE_SHADING", new[]{"_Flat_Diffuse_Tint",

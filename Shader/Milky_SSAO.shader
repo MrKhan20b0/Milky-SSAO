@@ -37,6 +37,8 @@ Shader "_equanimity/Milky_SSAO"
         _Diffuse_Border ("Diffuse Border", Range(0, 1)) = 0.149
         _Diffuse_Border_Blur ("Diffuse Blur", Range(0.0, 10)) = 5.59
         _Diffuse_Boarder_Tint ("Diffuse Tint", Color) = (1, .0, .0, 1)
+        [Space(20)]
+        [Toggle(DIFFUSE_AFFECTED_BY_SHADOW)] DIFFUSE_AFFECTED_BY_SHADOW ("Affected By Shadows", int) = 0
 
         [Space(30)]
 
@@ -187,6 +189,7 @@ Shader "_equanimity/Milky_SSAO"
             #pragma shader_feature INVERT_ROUGHNESS
             #pragma shader_feature USE_EMMISION
             #pragma shader_feature USE_ANISO
+            #pragma shader_feature DIFFUSE_AFFECTED_BY_SHADOW
             
 
             #include "UnityCG.cginc"
@@ -543,7 +546,11 @@ Shader "_equanimity/Milky_SSAO"
                     _Diffuse_Boarder_Tint = lerp(diffuse_col, _Diffuse_Boarder_Tint, _Diffuse_Boarder_Tint.a);
                     diffuse_col = lerp(diffuse_col, _Diffuse_Boarder_Tint, diffuse - diffuse_border);
 
-                    float4 light_col_att = gLightData.L_col * gLightData.L_unity_att;
+                    #ifdef DIFFUSE_AFFECTED_BY_SHADOW
+                        float4 light_col_att = gLightData.L_col * gLightData.L_unity_att;
+                    #else
+                        float4 light_col_att = gLightData.L_col;
+                    #endif 
                     diffuse_col = lerp(light_col_att,  light_col_att * diffuse_col, diffuse);
                 }
 #else           
