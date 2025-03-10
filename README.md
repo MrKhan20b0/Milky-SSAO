@@ -1,7 +1,9 @@
 # Milky-SSAO
-A stylized shader with screen space ambient occlusion for Unity.
+A stylized shader with screen space ambient occlusion (SSAO) for Unity.
 
 This project was primarily made to explore realtime ambient occlusion rendering, but other features have been added to make the shader more applicable for others.
+
+In genral, SSAO is a post processing effect, however, this implementation is not. It was created to be used without the need of any C# scripting.
 
 <p align="center">
 <img src="./Showcase/Showcase_2k.png" alt="NH-01 Rendering" width="512"/>
@@ -52,9 +54,13 @@ When selecting a shader in a material inspector window; the shader will be acces
 </p>
 
 > [!IMPORTANT]
-> SSAO requires the camera's depth texture is enabled.
+> SSAO requires the camera's depth texture to be enabled.
 > This may be done through [scripting](https://docs.unity3d.com/Manual/SL-CameraDepthTexture.html), or ensuring that a directional light is in the scene.
 > If using this shader in VRC, a directional light prefab is available at `Packages > equa.nimity.milky > Prefabs`. Place this on your avi.
+
+> [!CAUTION]
+> Having SSAO enabled is performance heavy. Older hardware can struggle with this enabled. 
+> Performance is linked to the number of samples used; see below for more info.
 
 ### Parameters
 #### `Color`
