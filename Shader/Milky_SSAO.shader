@@ -7,6 +7,8 @@ Shader "_equanimity/Milky_SSAO"
     
     Properties
     {
+        [Header(Diffuse Shading)]
+        
         _MainTex ("Albedo", 2D) = "white" {}
         _MainTex_Tint    ("Albedo Tint", Color) = (1, 1, 1, 1)
 
