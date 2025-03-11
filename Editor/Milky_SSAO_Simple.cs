@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
+using UnityEngine.Rendering;
 using System;
 
 
@@ -10,6 +11,9 @@ namespace Equanimity
 {
 public class MilkySSAOGUI : ShaderGUI
 {
+
+    static public bool foldout_Test {get; set;}
+
     static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList)
     {
         return FindAndRemoveProperty(propertyName, propertyList, false);
@@ -75,6 +79,7 @@ public class MilkySSAOGUI : ShaderGUI
 
 		materialEditor.TexturePropertySingleLine(label, property);
     }
+
 
 
     public override void OnGUI(MaterialEditor materialEditor, MaterialProperty[] properties)
@@ -171,17 +176,41 @@ public class MilkySSAOGUI : ShaderGUI
 
         if (propertyList.Count > 0)
         {
-            for (int i=0; i<propertyList.Count; i++)
+            // EditorGUILayout.Space();
+
+            // EditorGUILayout.BeginHorizontal();
+            // foldout_Test = EditorGUILayout.BeginFoldoutHeaderGroup(foldout_Test, "test", EditorStyles.foldoutHeader);
+            // foldout_Test = EditorGUILayout.ToggleLeft("", foldout_Test);
+            // GUILayout.FlexibleSpace();
+            // EditorGUILayout.EndHorizontal();
+            // EditorGUI.indentLevel++;
+            // EditorGUI.BeginChangeCheck();
+
+            //if (foldout_Test)
             {
-                if (propertyList[i].type != MaterialProperty.PropType.Texture)
+                
+                for (int i=0; i<propertyList.Count; i++)
                 {
-                    materialEditor.ShaderProperty(propertyList[i], propertyList[i].displayName);
-                }
-                else
-                {
-                    DrawSingleLineTex(materialEditor, propertyList[i]);
+                    Debug.Log(propertyList[i].type + propertyList[i].displayName );
+                    if (propertyList[i].type == MaterialProperty.PropType.Texture)
+                    {
+                        DrawSingleLineTex(materialEditor, propertyList[i]);
+                    }
+                    if (propertyList[i].type == MaterialProperty.PropType.FloatEnable)
+                    {
+                        EditorGUI.indentLevel++;
+                        materialEditor.ShaderProperty(propertyList[i], propertyList[i].displayName);
+                        EditorGUI.indentLevel--;
+                    }
+                    else
+                    {
+                        materialEditor.ShaderProperty(propertyList[i], propertyList[i].displayName);
+                    }
                 }
             }
+            // EditorGUILayout.EndFoldoutHeaderGroup();
+            // EditorGUI.indentLevel--;
+            // EditorGUI.EndChangeCheck();
         }
     }
 }
