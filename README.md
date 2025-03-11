@@ -20,6 +20,8 @@ In genral, SSAO is a post processing effect, however, this implementation is not
 * Select the plus (+), and select install from disk.
 * Select the package.json file from the unziped contents of `equa.nimity.milky.zip`
 
+### VCC
+* [Install through VCC](https://equanimity20b0.github.io/vpm-listing/)
 
 # Usage
 When selecting a shader in a material inspector window; the shader will be accessible at `_equanimity/Milky_SSAO`.

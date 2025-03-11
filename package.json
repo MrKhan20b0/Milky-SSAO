@@ -1,10 +1,13 @@
 {
   "name": "equa.nimity.milky",
+  "displayName": "Equanimity - Milky SSAO Shader",
   "description": "A stylized shader with SSAO",
+  "url" : "https://github.com/MrKhan20b0/Milky-SSAO",
   "version": "0.9.1",
+  "unity" : "2022.3",
   "license": "MIT",
   "author": {
-    "name": "Mr.Khan, Equanimity, & Albinao",
+    "name": "Mr.Khan, Equanimity, and Albinao",
     "url":  "https://github.com/MrKhan20b0"
   }
 }
