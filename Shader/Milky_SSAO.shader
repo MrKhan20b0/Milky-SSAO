@@ -7,10 +7,10 @@ Shader "_equanimity/Milky_SSAO"
     
     Properties
     {
-        [Header(Diffuse Shading)]
         
         _MainTex ("Albedo", 2D) = "white" {}
         _MainTex_Tint    ("Albedo Tint", Color) = (1, 1, 1, 1)
+
 
 
         _BumpMap("Normal Map", 2D) = "bump" {}
@@ -123,9 +123,9 @@ Shader "_equanimity/Milky_SSAO"
 
         _Anisio_Amt ("Aniso Amount", Range(0.0, 2)) = 1
 
-        // [Space(30)]
-        // [Header(Adjustment)]
-        // _Gamma ("Gamma Correction", Range(0.0, 2)) = 1
+        [Space(30)]
+        [Header(Adjustment)]
+        _Gamma ("Gamma Correction", Range(0.0, 2)) = 1
 
     }
 

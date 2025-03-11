@@ -188,6 +188,7 @@ public class MilkySSAOGUI : ShaderGUI
 
             //if (foldout_Test)
             {
+
                 
                 for (int i=0; i<propertyList.Count; i++)
                 {
@@ -196,17 +197,19 @@ public class MilkySSAOGUI : ShaderGUI
                     {
                         DrawSingleLineTex(materialEditor, propertyList[i]);
                     }
-                    if (propertyList[i].type == MaterialProperty.PropType.FloatEnable)
-                    {
-                        EditorGUI.indentLevel++;
-                        materialEditor.ShaderProperty(propertyList[i], propertyList[i].displayName);
-                        EditorGUI.indentLevel--;
-                    }
+                    // if (propertyList[i].type == MaterialProperty.PropType.FloatEnable)
+                    // {
+                    //     EditorGUI.indentLevel++;
+                    //     materialEditor.ShaderProperty(propertyList[i], propertyList[i].displayName);
+                    //     EditorGUI.indentLevel--;
+                    // }
                     else
                     {
+                        //EditorGUI.indentLevel++;
                         materialEditor.ShaderProperty(propertyList[i], propertyList[i].displayName);
                     }
                 }
+                //EditorGUI.indentLevel--;
             }
             // EditorGUILayout.EndFoldoutHeaderGroup();
             // EditorGUI.indentLevel--;
