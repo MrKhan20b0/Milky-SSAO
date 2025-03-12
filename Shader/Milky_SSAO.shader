@@ -10,12 +10,11 @@ Shader "_equanimity/Milky_SSAO"
         
         _MainTex ("Albedo", 2D) = "white" {}
         _MainTex_Tint    ("Albedo Tint", Color) = (1, 1, 1, 1)
-
-
-
         _BumpMap("Normal Map", 2D) = "bump" {}
-        [Header(Diffuse Shading)]
-        [Space(10)]
+
+
+        //[Header(Diffuse Shading)]
+        //[Space(10)]
         [Toggle(USE_DIFFUSE_SHADING)] USE_DIFFUSE_SHADING ("Enable Diffuse Shading", int) = 1
         _Flat_Diffuse_Tint ("Flat Shade Tint", Color) = (1, 1, 1, 1)
         _Diffuse_Tint_0   ("Diffuse Primary Tint", Color) = (0.8745099, 0.764706, 0.9568627, 0.9019608)
@@ -23,42 +22,42 @@ Shader "_equanimity/Milky_SSAO"
         _Diffuse_Blur_0 ("Diffuse Blur", Range(0.0, 10)) = 2.8
         _Diffuse_Noise_Amt_0 ("Diffuse Noise", Range(0.0, 1)) = 0
 
-        [Space(20)]
+        //[Space(20)]
         _Diffuse_Tint_1   ("Diffuse 1 Secondary Tint", Color) = (0.9215687, 0.7333333, 0.8901961, 0.8196079)
         _Diffuse_Band_1 ("Diffuse 1 Secondary Band", Range(0, 1)) = 0.82
         _Diffuse_Blur_1 ("Diffuse 1 Secondary Blur", Range(0.0, 10)) = 10
         _Diffuse_Noise_Amt_1 ("Diffuse 1 Noise", Range(0.0, 1)) = 0
 
-        [Space(20)]
+        //[Space(20)]
         _Diffuse_Tint_2   ("Diffuse Secondary Tint", Color) = (0.6784314, 0.5568628, 0.8196079, 1)
         _Diffuse_Band_2 ("Diffuse Secondary Band", Range(0, 1)) = 0.686
         _Diffuse_Blur_2 ("Diffuse Secondary Blur", Range(0.0, 10)) = 6.45
         _Diffuse_Noise_Amt_2 ("Diffuse Noise", Range(0.0, 1)) = 0
 
-        [Space(20)]
+        //[Space(20)]
         _Diffuse_Border ("Diffuse Border", Range(0, 1)) = 0.149
         _Diffuse_Border_Blur ("Diffuse Blur", Range(0.0, 10)) = 5.59
         _Diffuse_Boarder_Tint ("Diffuse Tint", Color) = (1, .0, .0, 1)
-        [Space(20)]
+        //[Space(20)]
         [Toggle(DIFFUSE_AFFECTED_BY_SHADOW)] DIFFUSE_AFFECTED_BY_SHADOW ("Affected By Shadows", int) = 0
 
-        [Space(30)]
+        //[Space(30)]
 
 
 
-        [Header(Ambient Occlusion)]
-        [Space(10)]
+        //[Header(Ambient Occlusion)]
+        //[Space(10)]
         
         [Toggle(USE_AO)] USE_AO ("Enable AO", int) = 0
         _AO_Color ("AO color", Color) =   (0.3679245, 0.08851012, 0.1002957, 1)
 
-        [Space(10)]
+        //[Space(10)]
         [Toggle(USE_BAKED_AO)] USE_BAKED_AO ("Enable Baked AO", int) = 0
         
         _Baked_AO_Map ("AO Map", 2D) = "white" {}
         _Baked_AO_Intensity ("AO Map Intensity", Range(0.0, 1)) = 1
         
-        [Space(10)]
+        //[Space(10)]
         [Toggle(USE_SSAO)] USE_SSAO ("Enable Screen Space AO", int) = 0
         
         _SSAO_Intensity ("SSAO Intensity", Range(0.0, 3)) = 1
@@ -74,11 +73,10 @@ Shader "_equanimity/Milky_SSAO"
         // [Toggle(MID_KERNEL)] MID_KERNEL ("Use 90* Kernel Cone (Compile)", int) = 0
         // [Toggle(SMALL_KERNEL)] SMALL_KERNEL ("Use 45* Kernel Cone (Compile)", int) = 0
         // [Toggle(LARGE_KERNEL)] LARGE_KERNEL ("Use 180* Kernel Cone (Compile)", int) = 0
-        [Space(30)]
+        //[Space(30)]
 
-        [Header(Metallic and Specular)]
+        //[Header(Metallic and Specular)]
         [Toggle(USE_PBR_SPECULAR)] USE_PBR_SPECULAR ("Enable Metallic & Specular", int) = 0
-        [Space(10)]
         _MetallicMap ("MetallicMap", 2D) = "white" {}
         _Metallic  ("Metalic", Range(0, 1)) = 0.5
         [Toggle(USE_GEOMETRIC_ROUGHNESS)] USE_GEOMETRIC_ROUGHNESS ("Use geometric roughness (use normal map)", int) = 0
@@ -88,30 +86,30 @@ Shader "_equanimity/Milky_SSAO"
         _Specular_Str ("Specular Str", Range(0.0, 1)) = 1
          
 
-        [Space(30)]
+        // [Space(30)]
 
-        [Header(MatCap)]
-        [space(10)]
+        // [Header(MatCap)]
+        // [space(10)]
         [Toggle(USE_MATCAP)] USE_MATCAP ("Enable Mat Cap", int) = 0
         _MatCap_Tint ("MatCap Tint", Color) = (1, 1, 1, 1)
         _MatCapMap  ("MatCap", 2D) = "white" {}
         _MatCapMask ("MatCapMask", 2D) = "white" {}
 
 
-        [Header(Emission)]
-        [space(10)]
-        [Toggle(USE_EMISION)] USE_EMMISION ("Enable Emission", int) = 0
+        // [Header(Emission)]
+        // [space(10)]
+        [Toggle(USE_EMISION)] USE_EMISION ("Enable Emission", int) = 0
         _Emmission_Tint ("Emission Tint", Color) = (1, 1, 1, 1)
         _EmissionMap  ("Emission Map", 2D) = "white" {}
         _EmissionMask ("Emission Mask", 2D) = "white" {}
 
-        [space(30)]
+        // [space(30)]
 
-        [Header(Anisio)]
-        [space(10)]
+        // [Header(Anisio)]
+        // [space(10)]
         [Toggle(USE_ANISO)] USE_ANISO ("Enable Aniso", int) = 0
         _Anisio_Rotation_0 ("Aniso Rotation", Range(0, 1)) = 1
-        [space(10)]
+        //[space(10)]
         _Anisio_Band_0 ("Aniso 0 Band", Range(-1, 1)) = 0.65
         _Anisio_Range_0 ("Aniso 0 Range", Range(0.0, 1)) = 0.5
         
@@ -123,8 +121,8 @@ Shader "_equanimity/Milky_SSAO"
 
         _Anisio_Amt ("Aniso Amount", Range(0.0, 2)) = 1
 
-        [Space(30)]
-        [Header(Adjustment)]
+        //[Space(30)]
+        //[Header(Adjustment)]
         _Gamma ("Gamma Correction", Range(0.0, 2)) = 1
 
     }
@@ -190,7 +188,7 @@ Shader "_equanimity/Milky_SSAO"
             #pragma shader_feature USE_PBR_SPECULAR
             #pragma shader_feature USE_MATCAP
             #pragma shader_feature INVERT_ROUGHNESS
-            #pragma shader_feature USE_EMMISION
+            #pragma shader_feature USE_EMISION
             #pragma shader_feature USE_ANISO
             #pragma shader_feature DIFFUSE_AFFECTED_BY_SHADOW
             #pragma shader_feature USE_GEOMETRIC_ROUGHNESS
@@ -578,7 +576,7 @@ Shader "_equanimity/Milky_SSAO"
 #endif
 
                 float4 emmision = 0;
-#ifdef USE_EMMISION
+#ifdef USE_EMISION
                 {
                     emmision = tex2D(_EmissionMap, i.uv) * _Emmission_Tint * tex2D(_EmissionMask, i.uv);
                 }

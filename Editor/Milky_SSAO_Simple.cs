@@ -13,13 +13,20 @@ public class MilkySSAOGUI : ShaderGUI
 {
 
     static public bool foldout_Test {get; set;}
+    static public bool fo_ao = true;
+    static public bool fo_basic = true;
+    static public bool fo_diffuse = true;
+    static public bool fo_spec = true;
+    static public bool fo_matcap = true;
+    static public bool fo_emiss = true;
+    static public bool fo_aniso = true;
 
-    static Dictionary<string, List<string>> ParamGroups = new Dictionary<string, List<string>>
+    private MaterialProperty[] properties;
+
+    public MaterialProperty GetProp(string name)
     {
-        { "USE_AO",  new List<string>() {"_SSAO_Intensity","_AO_Color", "_Baked_AO_Map","_Baked_AO_Intensity","_Normal_Map_Depth_Str",
-                                         "_KernelRadius","_Bias","_Glow", "_Noise_Bias","_Noise_Amount","_SSAO_Drive","_Kernel_Samples","USE_SSAO","USE_BAKED_AO"} },
-
-    };
+        return FindProperty(name, properties, false);
+    }
 
     static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList)
     {
@@ -87,140 +94,91 @@ public class MilkySSAOGUI : ShaderGUI
 		materialEditor.TexturePropertySingleLine(label, property);
     }
 
-
-
-    public override void OnGUI(MaterialEditor materialEditor, MaterialProperty[] properties)
+    public bool BeginSection(ref bool fo_state, string name)
     {
+        fo_state = EditorGUILayout.BeginFoldoutHeaderGroup(fo_state, name, EditorStyles.foldoutHeader);
+        EditorGUI.indentLevel++;
+        EditorGUI.BeginChangeCheck();
+        return fo_state;
+    }
+
+    public void EndSection()
+    {
+        EditorGUILayout.EndFoldoutHeaderGroup();
+        EditorGUI.indentLevel--;
+        EditorGUI.EndChangeCheck();
+        EditorGUILayout.Space(20);
+    }
+
+    public override void OnGUI(MaterialEditor materialEditor, MaterialProperty[] _properties)
+    {
+        properties = _properties;
         Material targetMat = materialEditor.target as Material;
-        List<MaterialProperty> propertyList = new List<MaterialProperty>(properties);
-
-        RemoveIfDisabled("USE_AO", new[]{
-                                         "_SSAO_Intensity",
-                                         "_AO_Color",
-                                         "_Baked_AO_Map",
-                                         "_Baked_AO_Intensity",
-                                         "_Normal_Map_Depth_Str",
-                                         "_KernelRadius",
-                                         "_Bias",
-                                         "_Glow",
-                                         "_Noise_Bias",
-                                         "_Noise_Amount",
-                                         "_SSAO_Drive",
-                                         "_Kernel_Samples",
-                                         "USE_SSAO",
-                                         "USE_BAKED_AO"
-                                        }, propertyList, targetMat);
+        List<MaterialProperty> propertyList = new List<MaterialProperty>(_properties);
 
 
-        RemoveIfDisabled("USE_BAKED_AO", new[]{
-                                         "_Baked_AO_Map",
-                                         "_Baked_AO_Intensity",
-                                        }, propertyList, targetMat);
-
-        RemoveIfDisabled("USE_SSAO", new[]{
-                                         "_SSAO_Intensity",
-                                         "_Normal_Map_Depth_Str",
-                                         "_KernelRadius",
-                                         "_Bias",
-                                         "_Glow",
-                                         "_Noise_Bias",
-                                         "_Noise_Amount",
-                                         "_SSAO_Drive",
-                                         "_Kernel_Samples",
-                                        }, propertyList, targetMat);
-
-        RemoveIfDisabled("USE_DIFFUSE_SHADING", new[]{"_Diffuse_Tint_0",
-                                                        "_Diffuse_Band_0",
-                                                        "_Diffuse_Blur_0",
-                                                        "_Diffuse_Noise_Amt_0",
-                                                        "_Diffuse_Tint_1",
-                                                        "_Diffuse_Band_1",
-                                                        "_Diffuse_Blur_1",
-                                                        "_Diffuse_Noise_Amt_1",
-                                                        "_Diffuse_Tint_2",
-                                                        "_Diffuse_Band_2",
-                                                        "_Diffuse_Blur_2",
-                                                        "_Diffuse_Noise_Amt_2",
-                                                        "_Diffuse_Border",
-                                                        "_Diffuse_Border_Blur",
-                                                        "_Diffuse_Boarder_Tint",
-                                                        "DIFFUSE_AFFECTED_BY_SHADOW"
-                                                    }, propertyList, targetMat);
-
-        RemoveIfEnabled("USE_DIFFUSE_SHADING", new[]{"_Flat_Diffuse_Tint",
-                                                    }, propertyList, targetMat);
-
-        RemoveIfDisabled("USE_PBR_SPECULAR", new[]{"_MetallicMap",
-                                         "_Metallic",
-                                         "_RoughnessMap",
-                                         "_Roughness",
-                                         "_Specular_Str",
-                                         "INVERT_ROUGHNESS",
-                                         "USE_GEOMETRIC_ROUGHNESS"
-                                        }, propertyList, targetMat);
-
-        RemoveIfDisabled("USE_MATCAP", new[]{"_MatCap_Tint",
-                                         "_MatCapMap",
-                                         "_MatCapMask",
-                                        }, propertyList, targetMat);
-
-        RemoveIfDisabled("USE_ANISO", new[]{"_Anisio_Rotation_0",
-                                         "_Anisio_Band_0",
-                                         "_Anisio_Range_0",
-                                         "_Anisio_Band_1",
-                                         "_Anisio_Range_1",
-                                         "_Anisio_Tint_0",
-                                         "_Anisio_Tint_1",
-                                         "_Anisio_Amt"
-                                        }, propertyList, targetMat);
-
-        RemoveIfDisabled("USE_EMMISION", new[]{"_Emmission_Tint",
-                                         "_EmissionMap",
-                                         "_EmissionMask",
-                                        }, propertyList, targetMat);
-
-
-
-        if (propertyList.Count > 0)
+        if (BeginSection(ref fo_basic, "Main Textures & Tint"))
         {
-            // EditorGUILayout.Space();
+            MilkySSAOBasic.Draw(this, materialEditor, this.properties);
+        }
+        EndSection();
 
-            // EditorGUILayout.BeginHorizontal();
-            // foldout_Test = EditorGUILayout.BeginFoldoutHeaderGroup(foldout_Test, "test", EditorStyles.foldoutHeader);
-            // foldout_Test = EditorGUILayout.ToggleLeft("", foldout_Test);
-            // GUILayout.FlexibleSpace();
-            // EditorGUILayout.EndHorizontal();
-            // EditorGUI.indentLevel++;
-            // EditorGUI.BeginChangeCheck();
+        if (BeginSection(ref fo_diffuse, "Diffuse Shading"))
+        {
+            MilkySSAODiffuse.Draw(this, materialEditor, this.properties);
+            
+        }
+        EndSection();
 
-            //if (foldout_Test)
-            {
+        if (BeginSection(ref fo_ao, "Ambient Occlusion"))
+        {
+            MilkySSAOAO.Draw(this, materialEditor, this.properties);
+            
+        }
+        EndSection();
 
-                Debug.Log(ParamGroups["USE_AO"][1]);
-                for (int i=0; i<propertyList.Count; i++)
-                {
-                    Debug.Log(propertyList[i].type + propertyList[i].displayName );
-                    if (propertyList[i].type == MaterialProperty.PropType.Texture)
-                    {
-                        DrawSingleLineTex(materialEditor, propertyList[i]);
-                    }
-                    // if (propertyList[i].type == MaterialProperty.PropType.FloatEnable)
-                    // {
-                    //     EditorGUI.indentLevel++;
-                    //     materialEditor.ShaderProperty(propertyList[i], propertyList[i].displayName);
-                    //     EditorGUI.indentLevel--;
-                    // }
-                    else
-                    {
-                        //EditorGUI.indentLevel++;
-                        materialEditor.ShaderProperty(propertyList[i], propertyList[i].displayName);
-                    }
-                }
-                //EditorGUI.indentLevel--;
-            }
-            // EditorGUILayout.EndFoldoutHeaderGroup();
-            // EditorGUI.indentLevel--;
-            // EditorGUI.EndChangeCheck();
+        if (BeginSection(ref fo_spec, "Metallic and Specular"))
+        {
+            MilkySSAOSpecular.Draw(this, materialEditor, this.properties);
+            
+        }
+        EndSection();
+
+        if (BeginSection(ref fo_matcap, "Mat Cap"))
+        {
+            MilkySSAOMatCap.Draw(this, materialEditor, this.properties);
+            
+        }
+        EndSection();
+
+        if (BeginSection(ref fo_emiss, "Emissions"))
+        {
+            MilkySSAOEmission.Draw(this, materialEditor, this.properties);
+            
+        }
+        EndSection();
+
+        if (BeginSection(ref fo_aniso, "Anisotropic Specular"))
+        {
+            MilkySSAOAniso.Draw(this, materialEditor, this.properties);
+            
+        }
+        EndSection();
+        
+        return;
+
+        
+    }
+
+    public void DrawProperty(MaterialEditor materialEditor, MaterialProperty prop)
+    {
+        if (prop.type == MaterialProperty.PropType.Texture)
+        {
+            DrawSingleLineTex(materialEditor, prop);
+        }
+        else
+        {
+            materialEditor.ShaderProperty(prop, prop.displayName);
         }
     }
 }
