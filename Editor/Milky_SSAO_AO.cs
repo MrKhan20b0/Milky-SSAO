@@ -24,8 +24,17 @@ namespace Equanimity
         new public static void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties)
         {
             if (IsEnabledAndDrawSection(gui, materialEditor, ao_toggle, use_ao_props)) {
+                
+                GUI.backgroundColor = MilkySSAOGUI.secondary_color;
+                EditorGUILayout.BeginVertical(GUI.skin.box);
                 IsEnabledAndDrawSection(gui, materialEditor, baked_toggle, use_baked_props);
+                EditorGUILayout.EndVertical();
+                
+                EditorGUILayout.BeginVertical(GUI.skin.box);
                 IsEnabledAndDrawSection(gui, materialEditor, ssao_toggle, use_ssao_props);
+                EditorGUILayout.EndVertical();
+
+                GUI.backgroundColor = MilkySSAOGUI.default_bgColor;
             }
         }
     }

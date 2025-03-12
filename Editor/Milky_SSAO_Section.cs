@@ -51,6 +51,7 @@ namespace Equanimity
                 MaterialProperty prop = gui.GetProp(s);
                 gui.DrawProperty(materialEditor, prop);
             }
+            
         }
     }
 }
