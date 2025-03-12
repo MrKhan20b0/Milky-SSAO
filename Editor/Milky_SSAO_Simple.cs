@@ -21,6 +21,11 @@ public class MilkySSAOGUI : ShaderGUI
     static public bool fo_emiss = true;
     static public bool fo_aniso = true;
 
+    static public Color secondary_color = new Color(0.9f,0.8f,0.8f, 1f);  
+    static public Color primary_color = new Color(0.9f,0.85f,0.85f, 1f);  
+    static public Color default_bgColor;
+
+
     private MaterialProperty[] properties;
 
     public MaterialProperty GetProp(string name)
@@ -97,7 +102,7 @@ public class MilkySSAOGUI : ShaderGUI
     public bool BeginSection(ref bool fo_state, string name)
     {
         fo_state = EditorGUILayout.BeginFoldoutHeaderGroup(fo_state, name, EditorStyles.foldoutHeader);
-        EditorGUI.indentLevel++;
+        //EditorGUI.indentLevel++;
         EditorGUI.BeginChangeCheck();
         return fo_state;
     }
@@ -105,9 +110,21 @@ public class MilkySSAOGUI : ShaderGUI
     public void EndSection()
     {
         EditorGUILayout.EndFoldoutHeaderGroup();
-        EditorGUI.indentLevel--;
+        //EditorGUI.indentLevel--;
         EditorGUI.EndChangeCheck();
         EditorGUILayout.Space(20);
+    }
+
+    public void BeginWindow()
+    {
+        GUI.backgroundColor = MilkySSAOGUI.primary_color;
+        EditorGUILayout.BeginVertical(GUI.skin.window);
+    }
+
+    public void EndWindow()
+    {
+        EditorGUILayout.EndVertical();
+        GUI.backgroundColor = MilkySSAOGUI.default_bgColor;
     }
 
     public override void OnGUI(MaterialEditor materialEditor, MaterialProperty[] _properties)
@@ -116,52 +133,64 @@ public class MilkySSAOGUI : ShaderGUI
         Material targetMat = materialEditor.target as Material;
         List<MaterialProperty> propertyList = new List<MaterialProperty>(_properties);
 
-
+        MilkySSAOGUI.default_bgColor = GUI.backgroundColor;
+        
         if (BeginSection(ref fo_basic, "Main Textures & Tint"))
         {
+            BeginWindow();
             MilkySSAOBasic.Draw(this, materialEditor, this.properties);
+            
+            EndWindow();
         }
         EndSection();
+        
 
         if (BeginSection(ref fo_diffuse, "Diffuse Shading"))
         {
+            BeginWindow();
             MilkySSAODiffuse.Draw(this, materialEditor, this.properties);
-            
+            EndWindow();
+
         }
         EndSection();
 
         if (BeginSection(ref fo_ao, "Ambient Occlusion"))
         {
+            BeginWindow();
             MilkySSAOAO.Draw(this, materialEditor, this.properties);
-            
+            EndWindow();
         }
         EndSection();
 
         if (BeginSection(ref fo_spec, "Metallic and Specular"))
         {
+            BeginWindow();
             MilkySSAOSpecular.Draw(this, materialEditor, this.properties);
-            
+            EndWindow();
         }
         EndSection();
 
         if (BeginSection(ref fo_matcap, "Mat Cap"))
         {
+            BeginWindow();
             MilkySSAOMatCap.Draw(this, materialEditor, this.properties);
-            
+            EndWindow();
         }
         EndSection();
 
         if (BeginSection(ref fo_emiss, "Emissions"))
         {
+            BeginWindow();
             MilkySSAOEmission.Draw(this, materialEditor, this.properties);
-            
+            EndWindow();
         }
         EndSection();
 
         if (BeginSection(ref fo_aniso, "Anisotropic Specular"))
         {
+            BeginWindow();
             MilkySSAOAniso.Draw(this, materialEditor, this.properties);
-            
+            EndWindow();
         }
         EndSection();
         

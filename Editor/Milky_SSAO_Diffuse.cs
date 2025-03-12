@@ -42,11 +42,16 @@ namespace Equanimity
         {
             if (IsEnabledAndDrawToggle(gui, materialEditor, diffuse_toggle))
             {
+                Color old_color = GUI.backgroundColor;
                 foreach (List<string> section in use_diffuse_props)
                 {
+                    GUI.backgroundColor = MilkySSAOGUI.secondary_color;
+                    EditorGUILayout.BeginVertical(GUI.skin.box);
                     DrawSection(gui, materialEditor, section);
-                    EditorGUILayout.Space(20);
+                    EditorGUILayout.EndVertical();
+                    EditorGUILayout.Space(0);
                 }
+                GUI.backgroundColor = old_color;
             }
             else
             {
