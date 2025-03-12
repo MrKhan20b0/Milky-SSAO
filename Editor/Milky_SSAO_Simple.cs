@@ -6,7 +6,6 @@ using UnityEditor;
 using UnityEngine.Rendering;
 using System;
 
-
 namespace Equanimity
 {
 public class MilkySSAOGUI : ShaderGUI
@@ -33,43 +32,43 @@ public class MilkySSAOGUI : ShaderGUI
         return FindProperty(name, properties, false);
     }
 
-    static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList)
-    {
-        return FindAndRemoveProperty(propertyName, propertyList, false);
-    }
+    // static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList)
+    // {
+    //     return FindAndRemoveProperty(propertyName, propertyList, false);
+    // }
  
-    static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList, bool propertyIsMandatory)
-    {
-        for (var i = 0; i < propertyList.Count; i++)
-            if (propertyList[i] != null && propertyList[i].name == propertyName)
-            {
-                var property = propertyList[i];
-                propertyList.RemoveAt(i);
-                return property;
-            }
+    // static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList, bool propertyIsMandatory)
+    // {
+    //     for (var i = 0; i < propertyList.Count; i++)
+    //         if (propertyList[i] != null && propertyList[i].name == propertyName)
+    //         {
+    //             var property = propertyList[i];
+    //             propertyList.RemoveAt(i);
+    //             return property;
+    //         }
  
  
-        // We assume all required properties can be found, otherwise something is broken
-        if (propertyIsMandatory)
-            throw new ArgumentException("Could not find MaterialProperty: '" + propertyName + "', Num properties: " + propertyList.Count);
-        return null;
-    }
+    //     // We assume all required properties can be found, otherwise something is broken
+    //     if (propertyIsMandatory)
+    //         throw new ArgumentException("Could not find MaterialProperty: '" + propertyName + "', Num properties: " + propertyList.Count);
+    //     return null;
+    // }
 
-    static void RemoveIfDisabled(string propertyName, string[] proppertiesToRemove, List<MaterialProperty> propertyList, Material targetMat) {
-        if (targetMat.GetFloat(propertyName) == 0) {
-            foreach (string s in proppertiesToRemove) {
-                FindAndRemoveProperty(s, propertyList);
-            } 
-        }
-    }
+    // static void RemoveIfDisabled(string propertyName, string[] proppertiesToRemove, List<MaterialProperty> propertyList, Material targetMat) {
+    //     if (targetMat.GetFloat(propertyName) == 0) {
+    //         foreach (string s in proppertiesToRemove) {
+    //             FindAndRemoveProperty(s, propertyList);
+    //         } 
+    //     }
+    // }
 
-    static void RemoveIfEnabled(string propertyName, string[] proppertiesToRemove, List<MaterialProperty> propertyList, Material targetMat) {
-        if (targetMat.GetFloat(propertyName) == 1) {
-            foreach (string s in proppertiesToRemove) {
-                FindAndRemoveProperty(s, propertyList);
-            } 
-        }
-    }
+    // static void RemoveIfEnabled(string propertyName, string[] proppertiesToRemove, List<MaterialProperty> propertyList, Material targetMat) {
+    //     if (targetMat.GetFloat(propertyName) == 1) {
+    //         foreach (string s in proppertiesToRemove) {
+    //             FindAndRemoveProperty(s, propertyList);
+    //         } 
+    //     }
+    // }
 
     public void DrawGlobalMaps(MaterialEditor materialEditor, MaterialProperty[] properties)
     {
@@ -101,14 +100,25 @@ public class MilkySSAOGUI : ShaderGUI
 
     public bool BeginSection(ref bool fo_state, string name)
     {
-        fo_state = EditorGUILayout.BeginFoldoutHeaderGroup(fo_state, name, EditorStyles.foldoutHeader);
-        //EditorGUI.indentLevel++;
+        GUIStyle largeLabelStyle = new GUIStyle(EditorStyles.foldoutHeader);
+        largeLabelStyle.fontSize = 15;
+        largeLabelStyle.fontStyle = FontStyle.Bold; 
+        largeLabelStyle.normal.textColor = Color.white; 
+
+
+        fo_state = EditorGUILayout.BeginFoldoutHeaderGroup(fo_state, name, largeLabelStyle);
+
         EditorGUI.BeginChangeCheck();
+        if (fo_state)
+            {BeginWindow();}
         return fo_state;
     }
 
-    public void EndSection()
+    public void EndSection(bool fo_state)
     {
+        if (fo_state)
+            { EndWindow(); }
+
         EditorGUILayout.EndFoldoutHeaderGroup();
         //EditorGUI.indentLevel--;
         EditorGUI.EndChangeCheck();
@@ -127,76 +137,77 @@ public class MilkySSAOGUI : ShaderGUI
         GUI.backgroundColor = MilkySSAOGUI.default_bgColor;
     }
 
+    public void DrawShaderHeader()
+    {
+
+        GUIStyle largeLabelStyle = new GUIStyle(GUI.skin.label);
+        largeLabelStyle.fontSize = 15; // Set the font size to 40 (you can adjust this value)
+        largeLabelStyle.fontStyle = FontStyle.Bold; // Optional: set the font style to bold
+        largeLabelStyle.normal.textColor = Color.white; // Optional: change the text color
+        largeLabelStyle.alignment = TextAnchor.MiddleCenter;
+
+        // Use the custom style to display a large label
+        EditorGUILayout.BeginVertical();
+        GUILayout.FlexibleSpace();
+        EditorGUILayout.LabelField($"Milky SSAO", largeLabelStyle);
+        GUILayout.FlexibleSpace();
+        EditorGUILayout.EndVertical();
+    }
+
     public override void OnGUI(MaterialEditor materialEditor, MaterialProperty[] _properties)
     {
         properties = _properties;
-        Material targetMat = materialEditor.target as Material;
-        List<MaterialProperty> propertyList = new List<MaterialProperty>(_properties);
 
         MilkySSAOGUI.default_bgColor = GUI.backgroundColor;
+
+        
+        DrawShaderHeader();
+  
         
         if (BeginSection(ref fo_basic, "Main Textures & Tint"))
         {
-            BeginWindow();
             MilkySSAOBasic.Draw(this, materialEditor, this.properties);
-            
-            EndWindow();
         }
-        EndSection();
+        EndSection(fo_basic);
         
 
         if (BeginSection(ref fo_diffuse, "Diffuse Shading"))
         {
-            BeginWindow();
             MilkySSAODiffuse.Draw(this, materialEditor, this.properties);
-            EndWindow();
-
         }
-        EndSection();
+        EndSection(fo_diffuse);
 
         if (BeginSection(ref fo_ao, "Ambient Occlusion"))
         {
-            BeginWindow();
             MilkySSAOAO.Draw(this, materialEditor, this.properties);
-            EndWindow();
         }
-        EndSection();
+        EndSection(fo_ao);
 
         if (BeginSection(ref fo_spec, "Metallic and Specular"))
         {
-            BeginWindow();
             MilkySSAOSpecular.Draw(this, materialEditor, this.properties);
-            EndWindow();
         }
-        EndSection();
+        EndSection(fo_spec);
 
         if (BeginSection(ref fo_matcap, "Mat Cap"))
         {
-            BeginWindow();
             MilkySSAOMatCap.Draw(this, materialEditor, this.properties);
-            EndWindow();
         }
-        EndSection();
+        EndSection(fo_matcap);
 
         if (BeginSection(ref fo_emiss, "Emissions"))
         {
-            BeginWindow();
             MilkySSAOEmission.Draw(this, materialEditor, this.properties);
-            EndWindow();
         }
-        EndSection();
+        EndSection(fo_emiss);
 
         if (BeginSection(ref fo_aniso, "Anisotropic Specular"))
         {
-            BeginWindow();
             MilkySSAOAniso.Draw(this, materialEditor, this.properties);
-            EndWindow();
         }
-        EndSection();
+        EndSection(fo_aniso);
         
         return;
-
-        
     }
 
     public void DrawProperty(MaterialEditor materialEditor, MaterialProperty prop)
