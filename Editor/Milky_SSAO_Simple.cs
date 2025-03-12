@@ -14,6 +14,13 @@ public class MilkySSAOGUI : ShaderGUI
 
     static public bool foldout_Test {get; set;}
 
+    static Dictionary<string, List<string>> ParamGroups = new Dictionary<string, List<string>>
+    {
+        { "USE_AO",  new List<string>() {"_SSAO_Intensity","_AO_Color", "_Baked_AO_Map","_Baked_AO_Intensity","_Normal_Map_Depth_Str",
+                                         "_KernelRadius","_Bias","_Glow", "_Noise_Bias","_Noise_Amount","_SSAO_Drive","_Kernel_Samples","USE_SSAO","USE_BAKED_AO"} },
+
+    };
+
     static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList)
     {
         return FindAndRemoveProperty(propertyName, propertyList, false);
@@ -189,7 +196,7 @@ public class MilkySSAOGUI : ShaderGUI
             //if (foldout_Test)
             {
 
-                
+                Debug.Log(ParamGroups["USE_AO"][1]);
                 for (int i=0; i<propertyList.Count; i++)
                 {
                     Debug.Log(propertyList[i].type + propertyList[i].displayName );
