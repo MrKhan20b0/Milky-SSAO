@@ -123,6 +123,12 @@ public class MilkySSAOGUI : ShaderGUI
 		materialEditor.TexturePropertySingleLine(label, property);
     }
 
+    public void DrawSingleLineTexColor(MaterialEditor materialEditor, MaterialProperty property1, MaterialProperty property2)
+    {
+        GUIContent label = new GUIContent(property1.displayName);
+		materialEditor.TexturePropertySingleLine(label, property1, property2);
+    }
+
     public bool BeginSection(ref bool fo_state, string name)
     {
         GUIStyle largeLabelStyle = new GUIStyle(EditorStyles.foldoutHeader);
