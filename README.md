@@ -12,10 +12,10 @@ In genral, SSAO is a post processing effect, however, this implementation is not
 # Installation
 [See releases](https://github.com/MrKhan20b0/Milky-SSAO/releases)
 
-### Unity package
+### Unity package 📦
 * Drag the unziped contents of `equa.nimity.milky.zip` into your projects packages directory.
 
-### Unity package manager
+### Unity package manager 📦
 * In Unity, go to Window > Package manager.
 * Select the plus (+), and select install from disk.
 * Select the package.json file from the unziped contents of `equa.nimity.milky.zip`
