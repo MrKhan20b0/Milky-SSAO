@@ -464,7 +464,8 @@ Shader "_equanimity/Milky_SSAO"
 #endif
                 
 
-                float4 albedo = tex2D(_MainTex, i.uv) * _MainTex_Tint;
+                float4 albedo = tex2D(_MainTex, i.uv);
+                albedo = lerp(albedo, albedo * _MainTex_Tint, _MainTex_Tint.a);
 
 #ifdef USE_MATCAP
                 {   // Mat cap
@@ -477,7 +478,8 @@ Shader "_equanimity/Milky_SSAO"
                     // Map normal relations to projected view to uv range. [-1,1] -> [0, 1]
                     float2 capUV = float2(dot(gLightData.N, viewProjRight), dot(gLightData.N, viewProjUp)) * 0.5 + float2(0.5, 0.5);
 
-                    float4 mat_col = tex2D(_MatCapMap, capUV) * _MatCap_Tint * _MatCap_Tint.a;
+                    float4 mat_col = tex2D(_MatCapMap, capUV);
+                    mat_col = lerp(mat_col, mat_col * _MatCap_Tint, _MatCap_Tint.a);
 
                     // Replace and add matcap
                     albedo = lerp(albedo, mat_col, tex2D(_MatCapMask, i.uv));
@@ -572,7 +574,7 @@ Shader "_equanimity/Milky_SSAO"
                 float4 emmision = 0;
 #ifdef USE_EMISION
                 {
-                    emmision = tex2D(_EmissionMap, i.uv) * _Emmission_Tint * tex2D(_EmissionMask, i.uv) * _Emmission_Tint.a;
+                    emmision = tex2D(_EmissionMap, i.uv) *  _Emmission_Tint * tex2D(_EmissionMask, i.uv) * _Emmission_Tint.a;
                 }
 #endif
 
