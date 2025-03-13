@@ -11,6 +11,31 @@ namespace Equanimity
 public class MilkySSAOGUI : ShaderGUI
 {
 
+    // public sealed class SingletonConfig
+    // {
+    //     private static readonly SingletonConfig instance = new SingletonConfig();
+
+    //     // Explicit static constructor to tell C# compiler
+    //     // not to mark type as beforefieldinit
+    //     static SingletonConfig()
+    //     {
+    //     }
+
+    //     private SingletonConfig()
+    //     {
+    //         Debug.Log("I AM HERE");
+    //     }
+
+    //     public static SingletonConfig Instance
+    //     {
+    //         get
+    //         {
+    //             return instance;
+    //         }
+    //     }
+    // }
+
+
     static public bool foldout_Test {get; set;}
     static public bool fo_ao = true;
     static public bool fo_basic = true;
@@ -29,7 +54,7 @@ public class MilkySSAOGUI : ShaderGUI
 
     public MaterialProperty GetProp(string name)
     {
-        return FindProperty(name, properties, false);
+        return FindProperty(name, this.properties, false);
     }
 
     // static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList)
@@ -139,12 +164,12 @@ public class MilkySSAOGUI : ShaderGUI
 
     public void DrawShaderHeader()
     {
-
         GUIStyle largeLabelStyle = new GUIStyle(GUI.skin.label);
         largeLabelStyle.fontSize = 15; // Set the font size to 40 (you can adjust this value)
         largeLabelStyle.fontStyle = FontStyle.Bold; // Optional: set the font style to bold
         largeLabelStyle.normal.textColor = Color.white; // Optional: change the text color
         largeLabelStyle.alignment = TextAnchor.MiddleCenter;
+        largeLabelStyle.normal.textColor = MilkySSAOGUI.secondary_color;
 
         // Use the custom style to display a large label
         EditorGUILayout.BeginVertical();
@@ -159,6 +184,9 @@ public class MilkySSAOGUI : ShaderGUI
         properties = _properties;
 
         MilkySSAOGUI.default_bgColor = GUI.backgroundColor;
+// Get the material associated with the shader
+        Material material = materialEditor.target as Material;
+        Debug.Log(material.shader);
 
         
         DrawShaderHeader();
