@@ -116,6 +116,8 @@ Baked ambient occlusion may be used alongside SSAO.
 * Determines how smooth the material should be.
 #### `Specular Str`
 * Controls how strong reflections and specular lighting should appear on the material.
+#### `Specular Tint`
+* Controls the tint of the light reflected.
 
 ## Anisotropic Specular Rendering
 <p align="middle">
