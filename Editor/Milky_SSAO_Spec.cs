@@ -19,7 +19,8 @@ namespace Equanimity
             "_RoughnessMap" ,
             "_Roughness" ,
        "INVERT_ROUGHNESS" ,
-            "_Specular_Str" 
+            "_Specular_Str",
+            "_Specular_Tint"
         };
 
         new public static void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties)

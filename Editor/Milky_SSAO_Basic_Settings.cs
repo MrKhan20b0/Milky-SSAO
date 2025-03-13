@@ -15,7 +15,12 @@ namespace Equanimity
 
         new public static void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties)
         {
-            DrawSection(gui, materialEditor, props);
+            MaterialProperty mainTex = gui.GetProp("_MainTex");
+            MaterialProperty mainTex_Tint = gui.GetProp("_MainTex_Tint");
+            MaterialProperty normal = gui.GetProp("_BumpMap");
+            
+            gui.DrawSingleLineTexColor(materialEditor, mainTex, mainTex_Tint);
+            gui.DrawSingleLineTex(materialEditor, normal);
         }
     }
 }
