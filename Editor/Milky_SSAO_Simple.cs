@@ -44,6 +44,7 @@ public class MilkySSAOGUI : ShaderGUI
     static public bool fo_matcap = true;
     static public bool fo_emiss = true;
     static public bool fo_aniso = true;
+    static public bool fo_glitt = true;
 
     static public Color secondary_color = new Color(0.9f,0.8f,0.8f, 1f);  
     static public Color primary_color = new Color(0.9f,0.85f,0.85f, 1f);  
@@ -240,6 +241,13 @@ public class MilkySSAOGUI : ShaderGUI
             MilkySSAOAniso.Draw(this, materialEditor, this.properties);
         }
         EndSection(fo_aniso);
+
+
+        if (BeginSection(ref fo_glitt, "Glitter"))
+        {
+            MilkySSAOGlitter.Draw(this, materialEditor, this.properties);
+        }
+        EndSection(fo_glitt);
         
         return;
     }
