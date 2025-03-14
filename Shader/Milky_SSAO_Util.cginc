@@ -9,6 +9,23 @@ float random_1_01 (float2 uv)
     return frac(sin(dot(uv,float2(12.9898,78.233)))*43758.5453123);
 }
 
+float random_2_01 (float2 uv)
+{
+    return frac(sin(mul(uv,float2(12.9898,78.233)))*43758.5453123);
+}
+
+float2 rotateUV(float2 uv, float angle) {
+    float c = cos(angle);
+    float s = sin(angle);
+
+    float2 rotatedUV = float2(
+        uv.x * c - uv.y * s,
+        uv.x * s + uv.y * c
+    );
+
+    return rotatedUV;
+}
+
 // ref: https://github.com/lukis101/VRCUnityStuffs/blob/master/Shaders/DJL/Overlays/WorldPosOblique.shader
 // ref: An Efficient Depth Linearization Method For Oblique View Frustums by Alexander V. Popov
 //      https://jcgt.org/published/0005/04/03/paper.pdf

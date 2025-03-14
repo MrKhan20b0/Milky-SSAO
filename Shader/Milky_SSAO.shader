@@ -611,6 +611,32 @@ Shader "_equanimity/Milky_SSAO"
 
                 out_c.a = 1;
 
+
+                {   // fabric glitter
+                    const float density  = 200;
+                    const float2 aspect  = float2(1, 20); 
+                    const float rotation = 3.14 * 0.8;
+                    //out_c*=0; 
+
+                    float2 id = floor((i.uv) * density);
+                    float2 xy_off =  float2(0.002, 0.015) * random_2_01(id);
+                   
+                    
+                    float2 s_uv = frac((i.uv + xy_off) * density) - 0.5;
+
+                    s_uv = rotateUV(s_uv, rotation);
+
+
+                    float glitter = smoothstep(0.3, 0.29, length(s_uv * aspect));
+                    glitter += 0.5 * saturate(smoothstep(0.5, 0.1, length(s_uv * aspect)) - glitter);
+
+                    float specBase = saturate(dot(reflect(-gLightData.V, gLightData.N), gLightData.L) * dot(UNITY_MATRIX_V[2].xyz, gLightData.V));
+                    
+                    
+                    
+                    out_c += glitter * pow(specBase, 50);
+                }
+
                 return out_c;
 
 
