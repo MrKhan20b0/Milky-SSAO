@@ -113,6 +113,21 @@ Shader "_equanimity/Milky_SSAO"
 
         _Anisio_Amt ("Aniso Amount", Range(0.0, 2)) = 1
 
+
+        //
+        // Glitter
+        //
+         _Glitter_Density ("_Glitter_Density", Range(0, 1000)) = 200
+         _Glitter_Aspect   ("_Glitter_Aspect", Vector) = (1, 10, 0, 0)
+         _Glitter_Rotation  ("_Glitter_Rotation", Range(-6.28, 6.28)) = 0
+         _Glitter_Offset    ("_Glitter_Offset",Vector) = (1, 10, 0, 0)
+         _Glitter_Rotation_Jitter  ("_Glitter_Rotation_Jitter", Range(-6.28, 6.28))=0
+         _Glitter_Anim_Speed  ("_Glitter_Anim_Speed", Range(0, 100))=05
+         _Glitter_Glow_Size  ("_Glitter_Glow_Size", Range(0, 1))= 0.5
+         _Glitter_Glow_Amt  ("_Glitter_Glow_Amt", Range(0, 1)) =0.3
+         _Glitter_view_angle_influence ("_Glitter_view_angle_influence", Range(0, 1)) = 1
+         _Glitter_Dir_Light_Influence ("_Glitter_Dir_Light_Influence", Range(0, 1))= 1
+         _Glitter_Specular_Power ("_Glitter_Specular_Power", Range(0, 256))= 5
         //[Space(30)]
         //[Header(Adjustment)]
         //_Gamma ("Gamma Correction", Range(0.0, 2)) = 1
@@ -287,6 +302,20 @@ Shader "_equanimity/Milky_SSAO"
             float4 _Anisio_Tint_0;
             float4 _Anisio_Tint_1;
             float _Anisio_Amt;
+
+
+            float _Glitter_Density  = 200;
+            float2 _Glitter_Aspect  = float2(1, 10); 
+            float2 _Glitter_Offset;
+            float _Glitter_Rotation = 3.14 * 0.5;
+            float _Glitter_Rotation_Jitter = 3.14 * 0;
+            float _Glitter_Anim_Speed = 05;
+            float _Glitter_Glow_Size = 0.5;
+            float _Glitter_Glow_Amt = 0.3;
+            float _Glitter_view_angle_influence = 1;
+            float _Glitter_Dir_Light_Influence = 1;
+            float _Glitter_Specular_Power = 5;
+
             
 
             //float _Gamma;
@@ -613,37 +642,30 @@ Shader "_equanimity/Milky_SSAO"
 
 
                 {   // fabric glitter
-                    const float density  = 200;
-                    const float2 aspect  = float2(1, 10); 
-                    const float rotation = 3.14 * 0.85;
-                    const float anim_speed = 05;
-                    const float glow_size = 0.5;
-                    const float glow_amt = 0.3;
-                    const float view_angle_influence = 1;
-                    const float dir_angle_influence = 1;
-                    const float specular_power = 5;
+
                     //out_c*=0; 
 
-                    float2 id = floor((i.uv) * density);
-                    float2 xy_off =  float2(0.5, 0.5) * (random_2_01(id) - 0.5);
+                    float2 id = floor((i.uv) * _Glitter_Density);
+                    _Glitter_Offset *= (random_2_01(id) - 0.5);
                    
-                    float2 grid = frac((i.uv) * density) - 0.5;
-                    float2 s_uv = frac((i.uv) * density) - 0.5 + xy_off;
+                    float2 grid = frac((i.uv) * _Glitter_Density) - 0.5;
+                    float2 s_uv = frac((i.uv) * _Glitter_Density) - 0.5 + _Glitter_Offset;
 
-                    s_uv = rotateUV(s_uv, rotation);
+                    s_uv = rotateUV(s_uv, _Glitter_Rotation + ((random_2_01(id) - 0.5) * _Glitter_Rotation_Jitter));
+                    //_Glitter_Aspect = rotateUV(_Glitter_Aspect, _Glitter_Rotation + ((random_2_01(id) - 0.5) * _Glitter_Rotation_Jitter));
 
-                    float brightness = sin(sin(sin(dot(_Time.xy * anim_speed, random_2_01(id))) + 2));
+                    float brightness = sin(sin(sin(dot(_Time.xy * _Glitter_Anim_Speed, random_2_01(id))) + 2));
                     
 
-                    float glitter = smoothstep(0.3, 0.20, length(s_uv * aspect));
-                    glitter += glow_amt * smoothstep(0.3, 0.20, length(s_uv * aspect) * glow_size);
+                    float glitter = smoothstep(0.3, 0.20, length(s_uv * _Glitter_Aspect));
+                    glitter += _Glitter_Glow_Amt * smoothstep(0.3, 0.20, length(s_uv * _Glitter_Aspect) * _Glitter_Glow_Size);
 
                     // dir_angle_influence
                     float specBase = brightness;
-                    specBase = lerp(specBase, specBase * saturate(dot(reflect(-gLightData.V, gLightData.N), gLightData.L)), dir_angle_influence);
-                    specBase = lerp(specBase, specBase * dot(UNITY_MATRIX_V[2].xyz, gLightData.V),view_angle_influence) ;
+                    specBase = lerp(specBase, specBase * saturate(dot(reflect(-gLightData.V, gLightData.N), gLightData.L)), _Glitter_Dir_Light_Influence);
+                    specBase = lerp(specBase, specBase * dot(UNITY_MATRIX_V[2].xyz, gLightData.V),_Glitter_view_angle_influence) ;
                     
-                    out_c += glitter * pow(specBase, specular_power);
+                    out_c += glitter * pow(specBase, _Glitter_Specular_Power);
                     
                     //out_c.r += grid.x > 0.48 || grid.y > 0.48 ? 1 : 0; 
                 }
