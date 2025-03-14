@@ -614,27 +614,38 @@ Shader "_equanimity/Milky_SSAO"
 
                 {   // fabric glitter
                     const float density  = 200;
-                    const float2 aspect  = float2(1, 20); 
-                    const float rotation = 3.14 * 0.8;
+                    const float2 aspect  = float2(1, 10); 
+                    const float rotation = 3.14 * 0.85;
+                    const float anim_speed = 05;
+                    const float glow_size = 0.5;
+                    const float glow_amt = 0.3;
+                    const float view_angle_influence = 1;
+                    const float dir_angle_influence = 1;
+                    const float specular_power = 5;
                     //out_c*=0; 
 
                     float2 id = floor((i.uv) * density);
-                    float2 xy_off =  float2(0.002, 0.015) * random_2_01(id);
+                    float2 xy_off =  float2(0.5, 0.5) * (random_2_01(id) - 0.5);
                    
-                    
-                    float2 s_uv = frac((i.uv + xy_off) * density) - 0.5;
+                    float2 grid = frac((i.uv) * density) - 0.5;
+                    float2 s_uv = frac((i.uv) * density) - 0.5 + xy_off;
 
                     s_uv = rotateUV(s_uv, rotation);
 
+                    float brightness = sin(sin(sin(dot(_Time.xy * anim_speed, random_2_01(id))) + 2));
+                    
 
-                    float glitter = smoothstep(0.3, 0.29, length(s_uv * aspect));
-                    glitter += 0.5 * saturate(smoothstep(0.5, 0.1, length(s_uv * aspect)) - glitter);
+                    float glitter = smoothstep(0.3, 0.20, length(s_uv * aspect));
+                    glitter += glow_amt * smoothstep(0.3, 0.20, length(s_uv * aspect) * glow_size);
 
-                    float specBase = saturate(dot(reflect(-gLightData.V, gLightData.N), gLightData.L) * dot(UNITY_MATRIX_V[2].xyz, gLightData.V));
+                    // dir_angle_influence
+                    float specBase = brightness;
+                    specBase = lerp(specBase, specBase * saturate(dot(reflect(-gLightData.V, gLightData.N), gLightData.L)), dir_angle_influence);
+                    specBase = lerp(specBase, specBase * dot(UNITY_MATRIX_V[2].xyz, gLightData.V),view_angle_influence) ;
                     
+                    out_c += glitter * pow(specBase, specular_power);
                     
-                    
-                    out_c += glitter * pow(specBase, 50);
+                    //out_c.r += grid.x > 0.48 || grid.y > 0.48 ? 1 : 0; 
                 }
 
                 return out_c;

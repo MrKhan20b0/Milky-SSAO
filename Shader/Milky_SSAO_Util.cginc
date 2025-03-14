@@ -11,7 +11,7 @@ float random_1_01 (float2 uv)
 
 float random_2_01 (float2 uv)
 {
-    return frac(sin(mul(uv,float2(12.9898,78.233)))*43758.5453123);
+    return frac( sin(mul(uv,float2(12.9898,78.233)))*43758.5453123 );
 }
 
 float2 rotateUV(float2 uv, float angle) {
