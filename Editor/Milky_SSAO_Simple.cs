@@ -15,7 +15,7 @@ public class MilkySSAOGUI : ShaderGUI
 {
 
     /// <summary>
-    /// Class <c>GConfig</c>; a singleton config used to guarantee information i gathered for this
+    /// Class <c>GConfig</c>; a singleton config used to guarantee information is gathered for this
     /// shader exactaly once. No need to read from disk each time someone clicks on a material to edit.
     /// </summary>
     public sealed class GConfig
