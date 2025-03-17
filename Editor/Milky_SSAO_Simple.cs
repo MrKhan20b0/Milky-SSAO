@@ -193,7 +193,7 @@ public class MilkySSAOGUI : ShaderGUI
         MilkySSAOGUI.default_bgColor = GUI.backgroundColor;
 // Get the material associated with the shader
         Material material = materialEditor.target as Material;
-        Debug.Log(material.shader);
+        //Debug.Log(material.shader);
 
         
         DrawShaderHeader();
@@ -245,6 +245,7 @@ public class MilkySSAOGUI : ShaderGUI
 
         if (BeginSection(ref fo_glitt, "Glitter"))
         {
+            Debug.Log("Drawing glitter from gui");
             MilkySSAOGlitter.Draw(this, materialEditor, this.properties);
         }
         EndSection(fo_glitt);
