@@ -5,35 +5,71 @@ using UnityEngine;
 using UnityEditor;
 using UnityEngine.Rendering;
 using System;
+using Path = System.IO.Path;
+using File = System.IO.File;
+using Newtonsoft.Json.Linq;
 
 namespace Equanimity
 {
 public class MilkySSAOGUI : ShaderGUI
 {
 
-    // public sealed class SingletonConfig
-    // {
-    //     private static readonly SingletonConfig instance = new SingletonConfig();
+    public sealed class SingletonConfig
+    {
+        private static readonly SingletonConfig instance = new SingletonConfig();
 
-    //     // Explicit static constructor to tell C# compiler
-    //     // not to mark type as beforefieldinit
-    //     static SingletonConfig()
-    //     {
-    //     }
+        private static bool initial_setup_done = false;
 
-    //     private SingletonConfig()
-    //     {
-    //         Debug.Log("I AM HERE");
-    //     }
+        // Explicit static constructor to tell C# compiler
+        // not to mark type as beforefieldinit
+        static SingletonConfig()
+        {
+            
+        }
 
-    //     public static SingletonConfig Instance
-    //     {
-    //         get
-    //         {
-    //             return instance;
-    //         }
-    //     }
-    // }
+        private SingletonConfig()
+        {
+            
+        }
+
+        public static void Init(Shader shader)
+        {
+            if (!initial_setup_done)
+            {
+                Debug.Log("Gathering version");
+                string shader_path = AssetDatabase.GetAssetPath(shader);
+                string package_path = Path.Combine(Path.GetDirectoryName(shader_path), "../package.json");
+
+                if (File.Exists(package_path))
+                {
+                    JObject data = JObject.Parse(File.ReadAllText(package_path)); 
+
+                    if (data.ContainsKey("version")) {
+                        version = data["version"].ToString();
+                    }
+                    else
+                    {
+                        Debug.LogWarning("package.json does not contain \"version\"");
+                    }
+                }
+                else
+                {
+                    Debug.LogWarning("Failed to find package.json");
+                }
+                initial_setup_done = true;
+            }
+        }
+
+        public static SingletonConfig Instance
+        {
+            get
+            {
+                return instance;
+            }
+        }
+
+        public static string version { get; private set; } = "?";
+    }
 
 
     static public bool foldout_Test {get; set;}
@@ -181,7 +217,7 @@ public class MilkySSAOGUI : ShaderGUI
         // Use the custom style to display a large label
         EditorGUILayout.BeginVertical();
         GUILayout.FlexibleSpace();
-        EditorGUILayout.LabelField($"Milky SSAO", largeLabelStyle);
+        EditorGUILayout.LabelField($"Milky SSAO    {SingletonConfig.version}", largeLabelStyle);
         GUILayout.FlexibleSpace();
         EditorGUILayout.EndVertical();
     }
@@ -195,6 +231,7 @@ public class MilkySSAOGUI : ShaderGUI
         Material material = materialEditor.target as Material;
         //Debug.Log(material.shader);
 
+        SingletonConfig.Init(material.shader);
         
         DrawShaderHeader();
   
@@ -245,7 +282,6 @@ public class MilkySSAOGUI : ShaderGUI
 
         if (BeginSection(ref fo_glitt, "Glitter"))
         {
-            Debug.Log("Drawing glitter from gui");
             MilkySSAOGlitter.Draw(this, materialEditor, this.properties);
         }
         EndSection(fo_glitt);
