@@ -42,7 +42,6 @@ namespace Equanimity
 
         new public static void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties)
         {
-            Debug.Log("Drawing glitter");
             if (IsEnabledAndDrawToggle(gui, materialEditor, toggle))
             {
                 Color old_color = GUI.backgroundColor;
