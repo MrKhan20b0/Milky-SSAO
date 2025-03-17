@@ -118,6 +118,7 @@ Shader "_equanimity/Milky_SSAO"
         // Glitter
         //
         [Toggle(USE_GLITTER)] USE_GLITTER ("Enable Glitter", int) = 1
+        [KeywordEnum(CIRCLE,SQUARE)] _GLITTER_SHAPE ("Glitter Shape", int) = 0
          _Glitter_Density ("Density", Range(0, 1000)) = 200
          _Glitter_Aspect   ("Aspect", Vector) = (1, 10, 0, 0)
          _Glitter_Rotation  ("Rotation", Range(-6.28, 6.28)) = 0
@@ -131,13 +132,13 @@ Shader "_equanimity/Milky_SSAO"
          _Glitter_Glow_Amt  ("Glow Amt", Range(0, 1)) = 0.3
          _Glitter_Glow_Anim ("Glow Anim", Range(0, 1)) = 1 
 
+         _Glitter_Tint ("Glitter Tint", Color) = (1, 1, 1, 1)
+         _Glitter_Glow_Tint ("Glow Tint", Color) = (1, 1, 1, 1)
          _Glitter_view_angle_influence ("View Angle Influence", Range(0, 1)) = 1
          _Glitter_Dir_Light_Influence ("Directional Light Influence", Range(0, 1))= 1
          _Glitter_Specular_Power ("Specular Power", Range(0, 256))= 5
-         _Glitter_Brightness ("Brightness", Range(0, 10)) =1
-        //[Space(30)]
-        //[Header(Adjustment)]
-        //_Gamma ("Gamma Correction", Range(0.0, 2)) = 1
+         _Glitter_Brightness ("Brightness", Range(0, 100)) =1
+
 
     }
 
@@ -208,6 +209,7 @@ Shader "_equanimity/Milky_SSAO"
             #pragma shader_feature DIFFUSE_AFFECTED_BY_SHADOW
             #pragma shader_feature USE_GEOMETRIC_ROUGHNESS
             #pragma shader_feature USE_GLITTER
+            #pragma shader_feature _GLITTER_SHAPE_CIRCLE _GLITTER_SHAPE_SQUARE
             
 
             #include "UnityCG.cginc"
@@ -250,14 +252,15 @@ Shader "_equanimity/Milky_SSAO"
             };
 
             sampler2D _MainTex;
+            float4 _MainTex_Tint;
             sampler2D _BumpMap;
+
+
             sampler2D _Baked_AO_Map;
             float _Baked_AO_Intensity;
-            float4 _MainTex_ST;
             float _KernelRadius;
             float _SSAO_Intensity;
             float _Bias;
-            float4 _MainTex_Tint;
             float4 _AO_Color;
             float _Noise_Bias;
             float _Noise_Amount;
@@ -267,7 +270,8 @@ Shader "_equanimity/Milky_SSAO"
             int _Kernel_Samples;
 
 
-            float4 _Flat_Diffuse_Tint;
+
+
             float4 _Diffuse_Tint_0;
             float  _Diffuse_Band_0;
             float  _Diffuse_Blur_0;
@@ -287,6 +291,10 @@ Shader "_equanimity/Milky_SSAO"
             float4 _Diffuse_Boarder_Tint;
             float _Diffuse_Border_Blur;
 
+            float4 _Flat_Diffuse_Tint;
+
+
+
             float _Metallic;
             sampler2D _MetallicMap;
             float _Roughness;
@@ -294,13 +302,18 @@ Shader "_equanimity/Milky_SSAO"
             sampler2D _RoughnessMap;
             float4 _Specular_Tint;
 
+
+
             sampler2D _MatCapMap;
             sampler2D _MatCapMask;
             float4    _MatCap_Tint;
 
+
+
             sampler2D _EmissionMap;
             sampler2D _EmissionMask;
             float4    _Emmission_Tint;
+
 
             float _Anisio_Band_0;
             float _Anisio_Range_0;
@@ -313,6 +326,7 @@ Shader "_equanimity/Milky_SSAO"
             float _Anisio_Amt;
 
 
+
             float _Glitter_Density  = 200;
             float2 _Glitter_Aspect  = float2(1, 10); 
             float2 _Glitter_Offset;
@@ -323,6 +337,8 @@ Shader "_equanimity/Milky_SSAO"
             float _Glitter_Anim_Speed = 05;
             float _Glitter_Glow_Size = 0.5;
             float _Glitter_Glow_Amt = 0.3;
+            float4 _Glitter_Tint;
+            float4 _Glitter_Glow_Tint;
             float _Glitter_view_angle_influence = 1;
             float _Glitter_Dir_Light_Influence = 1;
             float _Glitter_Specular_Power = 5;
@@ -337,6 +353,7 @@ Shader "_equanimity/Milky_SSAO"
             float4 _CameraDepthTexture_TexelSize;
             
         
+        
             v2f vert (appdata v)
             {
                 v2f o;
@@ -348,7 +365,7 @@ Shader "_equanimity/Milky_SSAO"
                 o.viewSpacePos = float4(UnityObjectToViewPos(v.vertex), 1);
                 // o.viewSpaceNormal = mul(UNITY_MATRIX_MV, v.normal);
                 o.wNormal_no_bump = mul(UNITY_MATRIX_M, v.normal);
-                o.uv = TRANSFORM_TEX(v.uv, _MainTex);
+                o.uv = v.uv;
 
                 o.frustumFactor = dot(o.pos, CalculateFrustumCorrection());
                
@@ -666,7 +683,7 @@ Shader "_equanimity/Milky_SSAO"
                     // Generate a random number from id. 
                     const float random_id = random_2_01(id);
 
-                    _Glitter_Offset *= (random_id - 0.5);
+                    const float2 offset = _Glitter_Offset * (random_id - 0.5);
                    
                     
                     // {   // with respect to the UV Square this fragment is in, calculate its xy coord with respect to the center of the grid.
@@ -677,30 +694,35 @@ Shader "_equanimity/Milky_SSAO"
                     // with respect to the UV Square this fragment is in, calculate its xy coord with respect to the center of the grid.
                     // Think of it as center based UV.
                     // Account for user specified offset
-                    float2 c_uv = frac(g_uv) - 0.5 + _Glitter_Offset;
+                    float2 c_uv = frac(g_uv) - 0.5 + offset;
 
                     // Rotate center uv coords randomly to break up patterns
                     c_uv = rotateUV(c_uv, _Glitter_Rotation + ((random_id - 0.5) * _Glitter_Rotation_Jitter));
 
                     // Animated sparkle, make each glitter have an animated glitter. Important to use sin(), when _gitter_anim_speed is 0, we want brightness to be 1.
-                    float brightness = sin(sin(sin(dot(_Time.xy * _Glitter_Anim_Speed * (random_id + 0.01), random_id)) + 2));
+                    float brightness = sin(sin(sin(dot(_Time.xy * _Glitter_Anim_Speed * (random_id + 0.1), random_id)) + 2));
 
                     // Calculate the fragments length from the center of the grid.
-                    float frag_len_center = length(c_uv * _Glitter_Aspect) + _Glitter_Size_Jitter * ( 20 * random_id);
+                    #ifdef _GLITTER_SHAPE_CIRCLE
+                        float frag_len_center = length(c_uv * _Glitter_Aspect) + _Glitter_Size_Jitter * ( 20 * random_id);
+                    #endif
+                    #ifdef _GLITTER_SHAPE_SQUARE
+                    float frag_len_center = (max(abs(c_uv.x), abs(c_uv.y)) * _Glitter_Aspect) + _Glitter_Size_Jitter * ( 20 * random_id);
+                    #endif
                     
-                    // TODO: Account for directional light source light color
-
                     // Create glitter "particle" within grid. 
                     float glitter = smoothstep(0.3, 0.20, frag_len_center);
 
                     // Create the glowing portion of the particle
-                    glitter += _Glitter_Glow_Amt * smoothstep(0.3, 0.0, frag_len_center  * (_Glitter_Glow_Size / max(1-_Glitter_Glow_Anim, brightness)));
+                    float glitter_glow =  _Glitter_Glow_Amt * smoothstep(0.3, 0.0, frag_len_center  * (_Glitter_Glow_Size / max(1-_Glitter_Glow_Anim, brightness))) - glitter;
+
+                    float3 glitter_col = (glitter * _Glitter_Tint.rbg * _Glitter_Tint.a) + (glitter_glow * _Glitter_Glow_Tint.rbg * _Glitter_Glow_Tint.a);
 
                     // Calculate simple specular light. Can be made to ignore/use directional light, or view direction.
                     float specBase = brightness;
                     specBase = lerp(specBase, specBase * saturate(dot(reflect(-gLightData.V, gLightData.N), gLightData.L)), _Glitter_Dir_Light_Influence);
                     specBase = lerp(specBase, specBase * dot(CAM_FORWARD, gLightData.V), _Glitter_view_angle_influence) ;
-                    out_c += _Glitter_Brightness * glitter * pow(specBase, _Glitter_Specular_Power + 0.001);                    
+                    out_c.rgb += saturate(gLightData.L_col * _Glitter_Brightness * glitter_col * pow(specBase, _Glitter_Specular_Power + 0.001));                    
                 }
 #endif
 
