@@ -14,20 +14,34 @@ namespace Equanimity
 public class MilkySSAOGUI : ShaderGUI
 {
 
-    public sealed class SingletonConfig
+    /// <summary>
+    /// Class <c>GConfig</c>; a singleton config used to guarantee information i gathered for this
+    /// shader exactaly once. No need to read from disk each time someone clicks on a material to edit.
+    /// </summary>
+    public sealed class GConfig
     {
-        private static readonly SingletonConfig instance = new SingletonConfig();
+        private static readonly GConfig instance = new GConfig();
 
         private static bool initial_setup_done = false;
 
+        public static GConfig Instance
+        {
+            get
+            {
+                return instance;
+            }
+        }
+
+        public static string version { get; private set; } = "?";
+
         // Explicit static constructor to tell C# compiler
         // not to mark type as beforefieldinit
-        static SingletonConfig()
+        static GConfig()
         {
             
         }
 
-        private SingletonConfig()
+        private GConfig()
         {
             
         }
@@ -59,16 +73,6 @@ public class MilkySSAOGUI : ShaderGUI
                 initial_setup_done = true;
             }
         }
-
-        public static SingletonConfig Instance
-        {
-            get
-            {
-                return instance;
-            }
-        }
-
-        public static string version { get; private set; } = "?";
     }
 
 
@@ -217,7 +221,7 @@ public class MilkySSAOGUI : ShaderGUI
         // Use the custom style to display a large label
         EditorGUILayout.BeginVertical();
         GUILayout.FlexibleSpace();
-        EditorGUILayout.LabelField($"Milky SSAO    {SingletonConfig.version}", largeLabelStyle);
+        EditorGUILayout.LabelField($"Milky SSAO    {GConfig.version}", largeLabelStyle);
         GUILayout.FlexibleSpace();
         EditorGUILayout.EndVertical();
     }
@@ -231,7 +235,7 @@ public class MilkySSAOGUI : ShaderGUI
         Material material = materialEditor.target as Material;
         //Debug.Log(material.shader);
 
-        SingletonConfig.Init(material.shader);
+        GConfig.Init(material.shader);
         
         DrawShaderHeader();
   
