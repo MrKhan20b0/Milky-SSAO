@@ -118,15 +118,16 @@ Shader "_equanimity/Milky_SSAO"
         // Glitter
         //
         [Toggle(USE_GLITTER)] USE_GLITTER ("Enable Glitter", int) = 1
+         _Glitter_Mask ("Mask", 2D) = "white" {}
         [KeywordEnum(CIRCLE,SQUARE)] _GLITTER_SHAPE ("Glitter Shape", int) = 0
          _Glitter_Density ("Density", Range(0, 1000)) = 200
          _Glitter_Aspect   ("Aspect", Vector) = (1, 10, 0, 0)
          _Glitter_Rotation  ("Rotation", Range(-6.28, 6.28)) = 0
-         _Glitter_Offset    ("Offset",Vector) = (1, 10, 0, 0)
+         _Glitter_Offset    ("Offset",Vector) = (0, 0, 0, 0)
          _Glitter_Rotation_Jitter  ("Rotation Jitter", Range(-6.28, 6.28))=0
          _Glitter_Size_Jitter ("Size Jitter", Range(0, 1))= 0
 
-         _Glitter_Anim_Speed  ("Anim Speed", Range(0, 100))=05
+         _Glitter_Anim_Speed  ("Anim Speed", Range(0, 100))=0
 
          _Glitter_Glow_Size  ("Glow Size", Range(0, 5)) = 0.5
          _Glitter_Glow_Amt  ("Glow Amt", Range(0, 1)) = 0.3
@@ -343,6 +344,7 @@ Shader "_equanimity/Milky_SSAO"
             float _Glitter_Dir_Light_Influence = 1;
             float _Glitter_Specular_Power = 5;
             float _Glitter_Glow_Anim;
+            sampler2D _Glitter_Mask;
 
             
 
@@ -684,6 +686,8 @@ Shader "_equanimity/Milky_SSAO"
                     const float random_id = random_2_01(id);
 
                     const float2 offset = _Glitter_Offset * (random_id - 0.5);
+
+                    const float mask = tex2D(_Glitter_Mask, i.uv );
                    
                     
                     // {   // with respect to the UV Square this fragment is in, calculate its xy coord with respect to the center of the grid.
@@ -722,7 +726,7 @@ Shader "_equanimity/Milky_SSAO"
                     float specBase = brightness;
                     specBase = lerp(specBase, specBase * saturate(dot(reflect(-gLightData.V, gLightData.N), gLightData.L)), _Glitter_Dir_Light_Influence);
                     specBase = lerp(specBase, specBase * dot(CAM_FORWARD, gLightData.V), _Glitter_view_angle_influence) ;
-                    out_c.rgb += saturate(gLightData.L_col * _Glitter_Brightness * glitter_col * pow(specBase, _Glitter_Specular_Power + 0.001));                    
+                    out_c.rgb += mask * saturate(gLightData.L_col * _Glitter_Brightness * glitter_col * pow(specBase, _Glitter_Specular_Power + 0.001));                    
                 }
 #endif
 

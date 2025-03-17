@@ -13,7 +13,7 @@ namespace Equanimity
     {
         static private string toggle = "USE_GLITTER";
         static private List<List<string>> props = new List<List<string>>() {
-            new List<string>() {"_GLITTER_SHAPE", "_Glitter_Density",
+            new List<string>() {"_Glitter_Mask","_GLITTER_SHAPE", "_Glitter_Density",
                 "_Glitter_Aspect",
                 "_Glitter_Rotation",
                 "_Glitter_Rotation_Jitter",
