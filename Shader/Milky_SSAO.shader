@@ -117,7 +117,7 @@ Shader "_equanimity/Milky_SSAO"
         //
         // Glitter
         //
-        [Toggle(USE_GLITTER)] USE_GLITTER ("Enable Glitter", int) = 1
+        [Toggle(USE_GLITTER)] USE_GLITTER ("Enable Glitter", int) = 0
          _Glitter_Mask ("Mask", 2D) = "white" {}
         [KeywordEnum(CIRCLE,SQUARE)] _GLITTER_SHAPE ("Glitter Shape", int) = 0
          _Glitter_Density ("Density", Range(0, 1000)) = 200
