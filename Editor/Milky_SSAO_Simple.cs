@@ -11,6 +11,7 @@ using Newtonsoft.Json.Linq;
 
 namespace Equanimity
 {
+        
 public class MilkySSAOGUI : ShaderGUI
 {
 
@@ -295,6 +296,13 @@ public class MilkySSAOGUI : ShaderGUI
 
     public void DrawProperty(MaterialEditor materialEditor, MaterialProperty prop)
     {
+        Material material = materialEditor.target as Material;
+        var drawer = ReflectionHelper.GetPropertyDrawer(material.shader, prop, out var decoratorDrawers);
+        var baseDrawer = drawer as SubGroupDrawer;
+        if (baseDrawer != null)
+        {
+            Debug.Log($"base drawer group {baseDrawer.group}");
+        }
         if (prop.type == MaterialProperty.PropType.Texture)
         {
             DrawSingleLineTex(materialEditor, prop);
