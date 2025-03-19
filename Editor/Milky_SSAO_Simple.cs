@@ -25,6 +25,10 @@ public class MilkySSAOGUI : ShaderGUI
 
         private static bool initial_setup_done = false;
 
+        // TODO: we need to populate this
+        // mat_prop_lookup[material][property_name] => matieral property
+        private static Dictionary<Material, Dictionary<string, MaterialProperty>> mat_prop_lookup = new Dictionary<Material, Dictionary<string, MaterialProperty>>();
+
         public static GConfig Instance
         {
             get
@@ -239,6 +243,8 @@ public class MilkySSAOGUI : ShaderGUI
         GConfig.Init(material.shader);
         
         DrawShaderHeader();
+
+        // var gT = new GuiTree();
   
         
         if (BeginSection(ref fo_basic, "Main Textures & Tint"))
@@ -305,7 +311,7 @@ public class MilkySSAOGUI : ShaderGUI
         }
 
 
-        if (!(prop.flags & MaterialProperty.PropFlags.HideInInspector))
+        if ((prop.flags & MaterialProperty.PropFlags.HideInInspector) == 0)
         {
             if (prop.type == MaterialProperty.PropType.Texture)
             {
