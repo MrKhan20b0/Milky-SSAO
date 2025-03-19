@@ -298,18 +298,23 @@ public class MilkySSAOGUI : ShaderGUI
     {
         Material material = materialEditor.target as Material;
         var drawer = ReflectionHelper.GetPropertyDrawer(material.shader, prop, out var decoratorDrawers);
-        var baseDrawer = drawer as SubGroupDrawer;
+        var baseDrawer = drawer as MilkySSAO_Drawer;
         if (baseDrawer != null)
         {
             Debug.Log($"base drawer group {baseDrawer.group}");
         }
-        if (prop.type == MaterialProperty.PropType.Texture)
+
+
+        if (!(prop.flags & MaterialProperty.PropFlags.HideInInspector))
         {
-            DrawSingleLineTex(materialEditor, prop);
-        }
-        else
-        {
-            materialEditor.ShaderProperty(prop, prop.displayName);
+            if (prop.type == MaterialProperty.PropType.Texture)
+            {
+                DrawSingleLineTex(materialEditor, prop);
+            }
+            else
+            {
+                materialEditor.ShaderProperty(prop, prop.displayName);
+            }
         }
     }
 }

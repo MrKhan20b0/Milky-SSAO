@@ -8,14 +8,15 @@ public abstract class MilkySSAO_Drawer : MaterialPropertyDrawer
     public string group { get; protected set; }
 }
 
-public class SubGroupDrawer : MilkySSAO_Drawer
+// [Group(GROUPNAME)]
+// [Group(GROUPNAME_SUBGROUPNAME)]
+public class GroupDrawer : MilkySSAO_Drawer
 {
-    public SubGroupDrawer() { }
+    public GroupDrawer() { }
 
-    public SubGroupDrawer(string group)
+    public GroupDrawer(string group)
     {
         this.group = group;
-        Debug.Log($"Group {group}");
     }
 
     // Draw the property inside the given rect
@@ -25,16 +26,34 @@ public class SubGroupDrawer : MilkySSAO_Drawer
     }
 }
 
-public class SubToggleDrawer : MilkySSAO_Drawer
+// [Group(GROUPNAME, color_var_name)]
+public class GTexColDrawer : MilkySSAO_Drawer
 {
+    private string color_prop_name = "";
 
+    public GTexColDrawer(string group, string color_prop_name)
+    {
+        this.group = group;
+    }
+
+    // Draw the property inside the given rect
+    public override void OnGUI (Rect position, MaterialProperty prop, String label, MaterialEditor editor)
+    {
+        // TODO: we need to get the property from GConfig later on
+        //MaterialProperty color_prop = FindProperty(color_prop_name, editor.GetMaterialProperties, true);
+
+        //editor.TexturePropertySingleLine(label, prop, color_prop);
+    }
+}
+
+public class GroupToggleDrawer : MilkySSAO_Drawer
+{
     string shader_feature = "";
 
-    public SubToggleDrawer(string group, string shader_feature)
+    public GroupToggleDrawer(string group, string shader_feature)
     {
         this.group = group;
         this.shader_feature = shader_feature;
-        Debug.Log($"Group {group}");
     }
 
     public override void OnGUI (Rect position, MaterialProperty prop, String label, MaterialEditor editor)
