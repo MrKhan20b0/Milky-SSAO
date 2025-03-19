@@ -114,13 +114,14 @@ Shader "_equanimity/Milky_SSAO"
         _Anisio_Amt ("Aniso Amount", Range(0.0, 2)) = 1
 
 
+
         //
         // Glitter
         //
-        [Toggle(USE_GLITTER)] USE_GLITTER ("Enable Glitter", int) = 0
+        [SubToggle(glit, USE_GLITTER)] USE_GLITTER ("Enable Glitter", int) = 0
          _Glitter_Mask ("Mask", 2D) = "white" {}
         [KeywordEnum(CIRCLE,SQUARE)] _GLITTER_SHAPE ("Glitter Shape", int) = 0
-        _Glitter_Density ("Density", Range(0, 1000)) = 200
+        [SubGroup(glit)]_Glitter_Density ("Density", Range(0, 1000)) = 200
          _Glitter_Aspect   ("Aspect", Vector) = (1, 1, 0, 0)
          _Glitter_Rotation  ("Rotation", Range(-6.28, 6.28)) = 0
          _Glitter_Offset    ("Offset",Vector) = (0, 0, 0, 0)
@@ -328,21 +329,21 @@ Shader "_equanimity/Milky_SSAO"
 
 
 
-            float _Glitter_Density  = 200;
-            float2 _Glitter_Aspect  = float2(1, 10); 
+            float _Glitter_Density;
+            float2 _Glitter_Aspect;
             float2 _Glitter_Offset;
-            float _Glitter_Rotation = 3.14 * 0.5;
-            float _Glitter_Rotation_Jitter = 3.14 * 0;
+            float _Glitter_Rotation;
+            float _Glitter_Rotation_Jitter;
             float _Glitter_Brightness;
-            float _Glitter_Size_Jitter = 0;
-            float _Glitter_Anim_Speed = 05;
-            float _Glitter_Glow_Size = 0.5;
-            float _Glitter_Glow_Amt = 0.3;
+            float _Glitter_Size_Jitter;
+            float _Glitter_Anim_Speed;
+            float _Glitter_Glow_Size;
+            float _Glitter_Glow_Amt;
             float4 _Glitter_Tint;
             float4 _Glitter_Glow_Tint;
-            float _Glitter_view_angle_influence = 1;
-            float _Glitter_Dir_Light_Influence = 1;
-            float _Glitter_Specular_Power = 5;
+            float _Glitter_view_angle_influence;
+            float _Glitter_Dir_Light_Influence;
+            float _Glitter_Specular_Power;
             float _Glitter_Glow_Anim;
             sampler2D _Glitter_Mask;
 
