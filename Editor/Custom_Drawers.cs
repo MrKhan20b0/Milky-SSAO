@@ -6,6 +6,10 @@ using System;
 public abstract class MilkySSAO_Drawer : MaterialPropertyDrawer
 {
     public string group { get; protected set; }
+
+    public override void OnGUI (Rect position, MaterialProperty prop, String label, MaterialEditor editor) {}
+
+    
 }
 
 // [Group(GROUPNAME)]
@@ -53,6 +57,8 @@ public class GroupHeaderDecorator : MilkySSAO_Drawer
     public GroupHeaderDecorator(string _header) {
         header = _header;
     }
+    
+    public override float GetPropertyHeight(MaterialProperty prop, string label, MaterialEditor editor) => 0;
 }
 
 public class GroupToggleDrawer : MilkySSAO_Drawer

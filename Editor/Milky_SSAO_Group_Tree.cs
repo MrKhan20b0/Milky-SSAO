@@ -9,6 +9,8 @@ namespace Equanimity
     public class GuiGroup {
         public string name {get; private set;}
 
+        public string header;
+
         // Props are drawn first.
         public List<string> props = new List<string>();
 
@@ -77,7 +79,7 @@ namespace Equanimity
         {
             foreach (var g in Groups)
             {
-                Debug.Log($"Group {g.name}");
+                Debug.Log($"Group {g.name} - {g.header}");
                 foreach (var p in g.props)
                 {
                     Debug.Log($"  Prop: {p}");
@@ -104,16 +106,17 @@ namespace Equanimity
         static public GuiTree Build(Material mat, MaterialProperty[] props)
         {
             GuiTree tree = new GuiTree();
-            string group_name, sub_group_name = string.Empty;
+            string group_name, sub_group_name, group_header = string.Empty;
             
             foreach (var p in props)
             {
-                GetGroupNames(mat, p, out group_name, out sub_group_name);
+                GetGroupNames(mat, p, out group_name, out sub_group_name, out group_header);
 
                 if (group_name != string.Empty)
                 {
                     // We have group, see if GUI tree has group already.
                     GuiGroup group = tree.GetGroup(group_name);
+                    if (group_header != string.Empty) {group.header = group_header;}
                     
                     if (sub_group_name != string.Empty)
                     {
@@ -130,10 +133,11 @@ namespace Equanimity
             return tree;
         }
 
-        static private void GetGroupNames(Material mat, MaterialProperty prop, out string group_name, out string sub_group_name)
+        static private void GetGroupNames(Material mat, MaterialProperty prop, out string group_name, out string sub_group_name, out string group_header)
         {
             group_name = string.Empty;
             sub_group_name = string.Empty;
+            group_header = string.Empty;
             
             var drawer = ReflectionHelper.GetPropertyDrawer(mat.shader, prop, out var decoratorDrawers);
             var baseDrawer = drawer as MilkySSAO_Drawer;
@@ -156,6 +160,7 @@ namespace Equanimity
                     if (header != null)
                     {
                         Debug.Log(header.header);
+                        group_header = header.header;
                     }
                 }
             }

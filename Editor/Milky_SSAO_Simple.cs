@@ -29,6 +29,8 @@ public class MilkySSAOGUI : ShaderGUI
         // mat_prop_lookup[material][property_name] => matieral property
         private static Dictionary<Material, Dictionary<string, MaterialProperty>> mat_prop_lookup = new Dictionary<Material, Dictionary<string, MaterialProperty>>();
 
+        public static GuiTree guiTree = null;
+
         public static GConfig Instance
         {
             get
@@ -51,7 +53,7 @@ public class MilkySSAOGUI : ShaderGUI
             
         }
 
-        public static void Init(Shader shader)
+        public static void InitVersion(Shader shader)
         {
             if (!initial_setup_done)
             {
@@ -76,6 +78,33 @@ public class MilkySSAOGUI : ShaderGUI
                     Debug.LogWarning("Failed to find package.json");
                 }
                 initial_setup_done = true;
+            }
+        }
+
+        public static void InitProps(Material material, MaterialProperty[] _properties)
+        {
+            
+            if (!mat_prop_lookup.ContainsKey(material))
+            {
+                Debug.Log("material did not exist in mapping");
+                Dictionary<string, MaterialProperty> name_prop_map = new Dictionary<string, MaterialProperty>();
+
+                foreach (var p in _properties)
+                {
+                    //Debug.Log($"adding {p.name}");
+                    name_prop_map.Add(p.name, p);
+                }
+
+                mat_prop_lookup.Add(material, name_prop_map);
+            }
+        }
+
+        public static void InitGuiTree(Material material, MaterialProperty[] _properties)
+        {
+            if (guiTree == null)
+            {
+                guiTree = TreeBuilder.Build(material, _properties);
+                guiTree.LogTree();
             }
         }
     }
@@ -103,43 +132,6 @@ public class MilkySSAOGUI : ShaderGUI
         return FindProperty(name, this.properties, false);
     }
 
-    // static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList)
-    // {
-    //     return FindAndRemoveProperty(propertyName, propertyList, false);
-    // }
- 
-    // static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList, bool propertyIsMandatory)
-    // {
-    //     for (var i = 0; i < propertyList.Count; i++)
-    //         if (propertyList[i] != null && propertyList[i].name == propertyName)
-    //         {
-    //             var property = propertyList[i];
-    //             propertyList.RemoveAt(i);
-    //             return property;
-    //         }
- 
- 
-    //     // We assume all required properties can be found, otherwise something is broken
-    //     if (propertyIsMandatory)
-    //         throw new ArgumentException("Could not find MaterialProperty: '" + propertyName + "', Num properties: " + propertyList.Count);
-    //     return null;
-    // }
-
-    // static void RemoveIfDisabled(string propertyName, string[] proppertiesToRemove, List<MaterialProperty> propertyList, Material targetMat) {
-    //     if (targetMat.GetFloat(propertyName) == 0) {
-    //         foreach (string s in proppertiesToRemove) {
-    //             FindAndRemoveProperty(s, propertyList);
-    //         } 
-    //     }
-    // }
-
-    // static void RemoveIfEnabled(string propertyName, string[] proppertiesToRemove, List<MaterialProperty> propertyList, Material targetMat) {
-    //     if (targetMat.GetFloat(propertyName) == 1) {
-    //         foreach (string s in proppertiesToRemove) {
-    //             FindAndRemoveProperty(s, propertyList);
-    //         } 
-    //     }
-    // }
 
     public void DrawGlobalMaps(MaterialEditor materialEditor, MaterialProperty[] properties)
     {
@@ -240,12 +232,13 @@ public class MilkySSAOGUI : ShaderGUI
         Material material = materialEditor.target as Material;
         //Debug.Log(material.shader);
 
-        GConfig.Init(material.shader);
+        GConfig.InitVersion(material.shader);
+        GConfig.InitProps(material, _properties);
+        GConfig.InitGuiTree(material, _properties);
         
         DrawShaderHeader();
 
-        var gT = TreeBuilder.Build(material, _properties);
-        gT.LogTree();
+        
   
         
         if (BeginSection(ref fo_basic, "Main Textures & Tint"))
