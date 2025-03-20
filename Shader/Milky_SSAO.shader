@@ -120,7 +120,7 @@ Shader "_equanimity/Milky_SSAO"
         //
         [GroupHeader(Glitter)]
         [GroupToggle(glit, USE_GLITTER)] USE_GLITTER ("Enable Glitter", int) = 0
-         _Glitter_Mask ("Mask", 2D) = "white" {}
+        _Glitter_Mask ("Mask", 2D) = "white" {}
         [KeywordEnum(CIRCLE,SQUARE)] _GLITTER_SHAPE ("Glitter Shape", int) = 0
         [Group(glit)] _Glitter_Density ("Density", Range(0, 1000)) = 200
         [Group(glit_a)] _Glitter_Aspect   ("Aspect", Vector) = (1, 1, 0, 0)
