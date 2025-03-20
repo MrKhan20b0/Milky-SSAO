@@ -46,6 +46,15 @@ public class GTexColDrawer : MilkySSAO_Drawer
     }
 }
 
+public class GroupHeaderDecorator : MilkySSAO_Drawer
+{
+    public string header = string.Empty;
+
+    public GroupHeaderDecorator(string _header) {
+        header = _header;
+    }
+}
+
 public class GroupToggleDrawer : MilkySSAO_Drawer
 {
     string shader_feature = "";

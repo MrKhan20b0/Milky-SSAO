@@ -10,10 +10,10 @@ namespace Equanimity
         public string name {get; private set;}
 
         // Props are drawn first.
-        public List<MaterialProperty> props;
+        public List<string> props = new List<string>();
 
         // After props, sub_groups are drawn together
-        public List<GuiGroup> sub_groups;
+        public List<GuiGroup> sub_groups = new List<GuiGroup>();
 
 
 
@@ -42,10 +42,10 @@ namespace Equanimity
     }
 
     public class GuiTree {
-        public List<GuiGroup> Groups;
+        public List<GuiGroup> Groups = new List<GuiGroup>();
 
         // Mirror list of Groups, keeps track of if group is unfolded or folded in gui.
-        public static List<bool> foldout;
+        public static List<bool> foldout = new List<bool>();
 
         public GuiTree()
         {
@@ -72,6 +72,27 @@ namespace Equanimity
 
             return gr;
         }
+
+        public void LogTree()
+        {
+            foreach (var g in Groups)
+            {
+                Debug.Log($"Group {g.name}");
+                foreach (var p in g.props)
+                {
+                    Debug.Log($"  Prop: {p}");
+                }
+
+                foreach (var sg in g.sub_groups)
+                {
+                    Debug.Log($"  SubGroup {sg.name}");
+                    foreach (var p in sg.props)
+                    {
+                        Debug.Log($"    Prop: {p}");
+                    }
+                }
+            }
+        }
     }
 
 
@@ -89,20 +110,22 @@ namespace Equanimity
             {
                 GetGroupNames(mat, p, out group_name, out sub_group_name);
 
-                // We have group, see if GUI tree has group already.
-                GuiGroup group = tree.GetGroup(group_name);
-                
-                if (sub_group_name.Length > 0)
+                if (group_name != string.Empty)
                 {
-                    GuiGroup sub_group = group.GetSubGroup(sub_group_name);
-                    sub_group.props.Add(p);
-                }
-                else
-                {
-                    group.props.Add(p);
+                    // We have group, see if GUI tree has group already.
+                    GuiGroup group = tree.GetGroup(group_name);
+                    
+                    if (sub_group_name != string.Empty)
+                    {
+                        GuiGroup sub_group = group.GetSubGroup(sub_group_name);
+                        sub_group.props.Add(p.name);
+                    }
+                    else
+                    {
+                        group.props.Add(p.name);
+                    }
                 }
             }
-
 
             return tree;
         }
@@ -116,11 +139,25 @@ namespace Equanimity
             var baseDrawer = drawer as MilkySSAO_Drawer;
             if (baseDrawer != null)
             {
-                Debug.Log($"base drawer group {baseDrawer.group}");
+                // Debug.Log(drawer.GetType().Name);
+                // Debug.Log($"base drawer group {baseDrawer.group}");
             }
             else
             {
-                Debug.LogWarning("Failed to get drawer");
+                // Debug.LogWarning("Failed to get drawer");
+                return;
+            }
+
+            
+            if (decoratorDrawers != null) {
+                foreach (var decor in decoratorDrawers)
+                {
+                    var header = decor as GroupHeaderDecorator;
+                    if (header != null)
+                    {
+                        Debug.Log(header.header);
+                    }
+                }
             }
 
             string[] words = baseDrawer.group.Split('_');

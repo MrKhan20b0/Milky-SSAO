@@ -244,7 +244,8 @@ public class MilkySSAOGUI : ShaderGUI
         
         DrawShaderHeader();
 
-        // var gT = new GuiTree();
+        var gT = TreeBuilder.Build(material, _properties);
+        gT.LogTree();
   
         
         if (BeginSection(ref fo_basic, "Main Textures & Tint"))
@@ -302,13 +303,13 @@ public class MilkySSAOGUI : ShaderGUI
 
     public void DrawProperty(MaterialEditor materialEditor, MaterialProperty prop)
     {
-        Material material = materialEditor.target as Material;
-        var drawer = ReflectionHelper.GetPropertyDrawer(material.shader, prop, out var decoratorDrawers);
-        var baseDrawer = drawer as MilkySSAO_Drawer;
-        if (baseDrawer != null)
-        {
-            Debug.Log($"base drawer group {baseDrawer.group}");
-        }
+        // Material material = materialEditor.target as Material;
+        // var drawer = ReflectionHelper.GetPropertyDrawer(material.shader, prop, out var decoratorDrawers);
+        // var baseDrawer = drawer as MilkySSAO_Drawer;
+        // if (baseDrawer != null)
+        // {
+        //     Debug.Log($"base drawer group {baseDrawer.group}");
+        // }
 
 
         if ((prop.flags & MaterialProperty.PropFlags.HideInInspector) == 0)
