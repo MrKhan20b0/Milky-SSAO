@@ -44,6 +44,9 @@ namespace Equanimity
     public class GuiTree {
         public List<GuiGroup> Groups;
 
+        // Mirror list of Groups, keeps track of if group is unfolded or folded in gui.
+        public static List<bool> foldout;
+
         public GuiTree()
         {
 
@@ -63,7 +66,9 @@ namespace Equanimity
             }
 
             GuiGroup gr = new GuiGroup(group_name);
+
             Groups.Add(gr);
+            foldout.Add(true);
 
             return gr;
         }
