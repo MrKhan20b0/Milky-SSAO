@@ -193,23 +193,20 @@ Shader "_equanimity/Milky_SSAO"
             #define WORLD_UP (float3(0,1,0))
             #define CAM_FORWARD (UNITY_MATRIX_V[2].xyz)
 
-            #pragma shader_feature MID_KERNEL 
-            #pragma shader_feature SMALL_KERNEL
-            #pragma shader_feature LARGE_KERNEL
 
-            #pragma shader_feature USE_AO
-            #pragma shader_feature USE_SSAO 
-            #pragma shader_feature USE_BAKED_AO 
-            #pragma shader_feature USE_DIFFUSE_SHADING
-            #pragma shader_feature USE_PBR_SPECULAR
-            #pragma shader_feature USE_MATCAP
-            #pragma shader_feature INVERT_ROUGHNESS
-            #pragma shader_feature USE_EMISION
-            #pragma shader_feature USE_ANISO
-            #pragma shader_feature DIFFUSE_AFFECTED_BY_SHADOW
-            #pragma shader_feature USE_GEOMETRIC_ROUGHNESS
-            #pragma shader_feature USE_GLITTER
-            #pragma shader_feature _GLITTER_SHAPE_CIRCLE _GLITTER_SHAPE_SQUARE
+            #pragma shader_feature_local USE_AO
+            #pragma shader_feature_local USE_SSAO 
+            #pragma shader_feature_local USE_BAKED_AO 
+            #pragma shader_feature_local USE_DIFFUSE_SHADING
+            #pragma shader_feature_local USE_PBR_SPECULAR
+            #pragma shader_feature_local USE_MATCAP
+            #pragma shader_feature_local INVERT_ROUGHNESS
+            #pragma shader_feature_local USE_EMISION
+            #pragma shader_feature_local USE_ANISO
+            #pragma shader_feature_local DIFFUSE_AFFECTED_BY_SHADOW
+            #pragma shader_feature_local USE_GEOMETRIC_ROUGHNESS
+            #pragma shader_feature_local USE_GLITTER
+            #pragma shader_feature_local _GLITTER_SHAPE_CIRCLE _GLITTER_SHAPE_SQUARE
             
 
             #include "UnityCG.cginc"
