@@ -140,8 +140,6 @@ Shader "_equanimity/Milky_SSAO"
          _Glitter_Dir_Light_Influence ("Directional Light Influence", Range(0, 1))= 1
          _Glitter_Specular_Power ("Specular Power", Range(0, 256))= 5
          _Glitter_Brightness ("Brightness", Range(0, 100)) =1
-
-
     }
 
     SubShader
@@ -253,10 +251,14 @@ Shader "_equanimity/Milky_SSAO"
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
+            // TODO: 1. So, we could use the guards to know where the uniforms are, 
+            //       2. or we could do a regex to find where Shader uniforms are located. "(\S+)\s+(\S+)\s*;"
+            //          To find material properties in property section "\s*((\[.*\])*)(\s*\S*)\s*\("
+
+            // <UNIFORMS>
             sampler2D _MainTex;
             float4 _MainTex_Tint;
             sampler2D _BumpMap;
-
 
             sampler2D _Baked_AO_Map;
             float _Baked_AO_Intensity;
@@ -270,9 +272,6 @@ Shader "_equanimity/Milky_SSAO"
             float _Glow;
             float _SSAO_Drive;
             int _Kernel_Samples;
-
-
-
 
             float4 _Diffuse_Tint_0;
             float  _Diffuse_Band_0;
@@ -295,8 +294,6 @@ Shader "_equanimity/Milky_SSAO"
 
             float4 _Flat_Diffuse_Tint;
 
-
-
             float _Metallic;
             sampler2D _MetallicMap;
             float _Roughness;
@@ -304,18 +301,13 @@ Shader "_equanimity/Milky_SSAO"
             sampler2D _RoughnessMap;
             float4 _Specular_Tint;
 
-
-
             sampler2D _MatCapMap;
             sampler2D _MatCapMask;
             float4    _MatCap_Tint;
 
-
-
             sampler2D _EmissionMap;
             sampler2D _EmissionMask;
             float4    _Emmission_Tint;
-
 
             float _Anisio_Band_0;
             float _Anisio_Range_0;
@@ -326,8 +318,6 @@ Shader "_equanimity/Milky_SSAO"
             float4 _Anisio_Tint_0;
             float4 _Anisio_Tint_1;
             float _Anisio_Amt;
-
-
 
             float _Glitter_Density;
             float2 _Glitter_Aspect;
@@ -347,16 +337,10 @@ Shader "_equanimity/Milky_SSAO"
             float _Glitter_Glow_Anim;
             sampler2D _Glitter_Mask;
 
-            
-
-            //float _Gamma;
-
-            // TODO: test this with _LastCameraDepthTexture; see if it works in mirrors then
             UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
             float4 _CameraDepthTexture_TexelSize;
-            
-        
-        
+
+            // </UNIFORMS>
             v2f vert (appdata v)
             {
                 v2f o;
