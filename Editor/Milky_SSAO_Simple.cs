@@ -238,9 +238,7 @@ public class MilkySSAOGUI : ShaderGUI
 
         GConfig.Init(material.shader);
         
-        DrawShaderHeader();
-  
-        
+        DrawShaderHeader();        
         if (BeginSection(ref fo_basic, "Main Textures & Tint"))
         {
             MilkySSAOBasic.Draw(this, materialEditor, this.properties);
