@@ -236,8 +236,7 @@ public class MilkySSAOGUI : ShaderGUI
         Material material = materialEditor.target as Material;
         //Debug.Log(material.shader);
 
-        GConfig.Init(material.shader);
-        
+        GConfig.Init(material.shader);                
         DrawShaderHeader();        
         if (BeginSection(ref fo_basic, "Main Textures & Tint"))
         {
@@ -294,13 +293,7 @@ public class MilkySSAOGUI : ShaderGUI
 
     public void DrawProperty(MaterialEditor materialEditor, MaterialProperty prop)
     {
-        // Material material = materialEditor.target as Material;
-        // var drawer = ReflectionHelper.GetPropertyDrawer(material.shader, prop, out var decoratorDrawers);
-        // var baseDrawer = drawer as SubGroupDrawer;
-        // if (baseDrawer != null)
-        // {
-        //     Debug.Log($"base drawer group {baseDrawer.group}");
-        // }
+
         if (prop.type == MaterialProperty.PropType.Texture)
         {
             DrawSingleLineTex(materialEditor, prop);
@@ -310,6 +303,7 @@ public class MilkySSAOGUI : ShaderGUI
             materialEditor.ShaderProperty(prop, prop.displayName);
         }
     }
+
 }
 }
 #endif
