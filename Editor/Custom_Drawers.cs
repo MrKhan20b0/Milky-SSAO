@@ -62,3 +62,29 @@ public class SubToggleDrawer : MilkySSAO_Drawer
         }
     }
 }
+
+public class BakeDrawer : MilkySSAO_Drawer
+{
+    public BakeDrawer() {}
+
+    public override void OnGUI (Rect position, MaterialProperty prop, String label, MaterialEditor editor)
+    {
+
+        Event current = Event.current;
+
+        if(current.type == EventType.ContextClick && position.Contains(current.mousePosition))
+        {
+            //Do a thing, in this case a drop down menu
+
+            GenericMenu menu = new GenericMenu();
+
+            menu.AddDisabledItem(new GUIContent(prop.displayName));
+            menu.AddItem(new GUIContent("Bake to constant"), false, () => Debug.Log($"Bakeing {label}"));
+            menu.ShowAsContext();
+
+            current.Use(); 
+        }
+
+        editor.DefaultShaderProperty(position, prop, label);
+    }
+}
