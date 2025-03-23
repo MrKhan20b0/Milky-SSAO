@@ -196,7 +196,6 @@ Shader "_equanimity/Milky_SSAO"
             ZWrite [_ZWrite]
             ZTest [_ZTest]
             Blend [_SourceBlend][_DestinationBlend]
-            ZWrite On
             CGPROGRAM
 
             #pragma vertex vert
