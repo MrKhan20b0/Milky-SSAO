@@ -51,7 +51,6 @@ public class MilkySSAOGUI : ShaderGUI
         {
             if (!initial_setup_done)
             {
-                Debug.Log("Gathering version");
                 string shader_path = AssetDatabase.GetAssetPath(shader);
                 string package_path = Path.Combine(Path.GetDirectoryName(shader_path), "../package.json");
 
@@ -98,44 +97,6 @@ public class MilkySSAOGUI : ShaderGUI
     {
         return FindProperty(name, this.properties, false);
     }
-
-    // static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList)
-    // {
-    //     return FindAndRemoveProperty(propertyName, propertyList, false);
-    // }
- 
-    // static MaterialProperty FindAndRemoveProperty(string propertyName, List<MaterialProperty> propertyList, bool propertyIsMandatory)
-    // {
-    //     for (var i = 0; i < propertyList.Count; i++)
-    //         if (propertyList[i] != null && propertyList[i].name == propertyName)
-    //         {
-    //             var property = propertyList[i];
-    //             propertyList.RemoveAt(i);
-    //             return property;
-    //         }
- 
- 
-    //     // We assume all required properties can be found, otherwise something is broken
-    //     if (propertyIsMandatory)
-    //         throw new ArgumentException("Could not find MaterialProperty: '" + propertyName + "', Num properties: " + propertyList.Count);
-    //     return null;
-    // }
-
-    // static void RemoveIfDisabled(string propertyName, string[] proppertiesToRemove, List<MaterialProperty> propertyList, Material targetMat) {
-    //     if (targetMat.GetFloat(propertyName) == 0) {
-    //         foreach (string s in proppertiesToRemove) {
-    //             FindAndRemoveProperty(s, propertyList);
-    //         } 
-    //     }
-    // }
-
-    // static void RemoveIfEnabled(string propertyName, string[] proppertiesToRemove, List<MaterialProperty> propertyList, Material targetMat) {
-    //     if (targetMat.GetFloat(propertyName) == 1) {
-    //         foreach (string s in proppertiesToRemove) {
-    //             FindAndRemoveProperty(s, propertyList);
-    //         } 
-    //     }
-    // }
 
     public void DrawGlobalMaps(MaterialEditor materialEditor, MaterialProperty[] properties)
     {
@@ -236,8 +197,34 @@ public class MilkySSAOGUI : ShaderGUI
         Material material = materialEditor.target as Material;
         //Debug.Log(material.shader);
 
+        // {   // Experimental
+        //     bool frozen_shader = material.shader.name != "_equanimity/Milky_SSAO";
+        //     if (GUILayout.Button(frozen_shader ? "Use Original Shader" : "Bake Shader"))
+        //     {
+        //         if (!frozen_shader)
+        //         { 
+        //             MilkyOptimizer.BakeUniforms(material, properties);
+        //             return;
+        //         }
+        //         else
+        //         {
+        //             MilkyOptimizer.UseOriginalShader(material);
+        //         }
+        //     }
+
+        //     if (frozen_shader)
+        //     {
+        //         foreach (var prop in properties)
+        //         {
+        //             DrawProperty(materialEditor, prop);
+        //         }
+        //         return;
+        //     }
+        // }
+
         GConfig.Init(material.shader);                
-        DrawShaderHeader();        
+        DrawShaderHeader();   
+
         if (BeginSection(ref fo_basic, "Main Textures & Tint"))
         {
             MilkySSAOBasic.Draw(this, materialEditor, this.properties);
@@ -294,6 +281,11 @@ public class MilkySSAOGUI : ShaderGUI
     public void DrawProperty(MaterialEditor materialEditor, MaterialProperty prop)
     {
 
+        if (Event.current.type == EventType.MouseDown && Event.current.button == 1)
+        {
+            Event.current.Use(); // Ignore the default context menu
+        }
+
         if (prop.type == MaterialProperty.PropType.Texture)
         {
             DrawSingleLineTex(materialEditor, prop);
@@ -301,6 +293,22 @@ public class MilkySSAOGUI : ShaderGUI
         else
         {
             materialEditor.ShaderProperty(prop, prop.displayName);
+        }
+
+        Rect position = GUILayoutUtility.GetLastRect();
+        Event current = Event.current;
+
+        if(current.type == EventType.ContextClick && position.Contains(current.mousePosition))
+        {
+            //Do a thing, in this case a drop down menu
+
+            GenericMenu menu = new GenericMenu();
+
+            menu.AddDisabledItem(new GUIContent(prop.displayName));
+            menu.AddItem(new GUIContent("Bake to constant"), false, () => Debug.Log($"Bakeing {prop.displayName}"));
+            menu.ShowAsContext();
+
+            current.Use(); 
         }
     }
 

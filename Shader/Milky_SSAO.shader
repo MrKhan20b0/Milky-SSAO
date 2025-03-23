@@ -1,4 +1,3 @@
-
 Shader "_equanimity/Milky_SSAO"
 {
     // TODO: Add Wide, Medium, and Small radius kernels
@@ -579,12 +578,12 @@ Shader "_equanimity/Milky_SSAO"
                 {
                     diffuse_col = _Diffuse_Tint_0;
                     // Secondary diffuse bands are ratios of the primary band
-                    _Diffuse_Band_1 *= _Diffuse_Band_0;
-                    _Diffuse_Band_2 *= _Diffuse_Band_0;
+                    float dif_band_1 = _Diffuse_Band_1 * _Diffuse_Band_0;
+                    float dif_band_2 = _Diffuse_Band_2 * _Diffuse_Band_0;
                     
                     diffuse =              calc_diffuse_range(_Diffuse_Band_0, _Diffuse_Blur_0,  _Diffuse_Tint_0.a, _Diffuse_Noise_Amt_0,  i.uv);
-                    float diffuse_1 =      calc_diffuse_range(_Diffuse_Band_1, _Diffuse_Blur_1,  _Diffuse_Tint_1.a, _Diffuse_Noise_Amt_1, i.uv);
-                    float diffuse_2 =      calc_diffuse_range(_Diffuse_Band_2, _Diffuse_Blur_2,  _Diffuse_Tint_2.a, _Diffuse_Noise_Amt_2, i.uv);
+                    float diffuse_1 =      calc_diffuse_range(dif_band_1, _Diffuse_Blur_1,  _Diffuse_Tint_1.a, _Diffuse_Noise_Amt_1, i.uv);
+                    float diffuse_2 =      calc_diffuse_range(dif_band_2, _Diffuse_Blur_2,  _Diffuse_Tint_2.a, _Diffuse_Noise_Amt_2, i.uv);
                     float diffuse_border = calc_diffuse_range(_Diffuse_Band_0 - (_Diffuse_Band_0 *_Diffuse_Border), _Diffuse_Border_Blur, _Diffuse_Tint_0.a, _Diffuse_Noise_Amt_0, i.uv);
 
 
