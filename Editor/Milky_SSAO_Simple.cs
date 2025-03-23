@@ -85,6 +85,7 @@ public class MilkySSAOGUI : ShaderGUI
     static public bool fo_emiss = true;
     static public bool fo_aniso = true;
     static public bool fo_glitt = true;
+    static public bool fo_render = true;
 
     static public Color secondary_color = new Color(0.9f,0.8f,0.8f, 1f);  
     static public Color primary_color = new Color(0.9f,0.85f,0.85f, 1f);  
@@ -275,6 +276,11 @@ public class MilkySSAOGUI : ShaderGUI
         }
         EndSection(fo_glitt);
         
+        if (BeginSection(ref fo_render, "Rendering"))
+        {
+            MilkySSAORendering.Draw(this, materialEditor, this.properties);
+        }
+        EndSection(fo_render);
         return;
     }
 
