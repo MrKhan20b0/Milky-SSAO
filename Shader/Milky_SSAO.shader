@@ -139,6 +139,20 @@ Shader "_equanimity/Milky_SSAO"
          _Glitter_Dir_Light_Influence ("Directional Light Influence", Range(0, 1))= 1
          _Glitter_Specular_Power ("Specular Power", Range(0, 256))= 5
          _Glitter_Brightness ("Brightness", Range(0, 100)) =1
+
+
+        //
+        // Render Options
+        //
+        [KeywordEnum(Off, Front, Back)] _Cull ("Backface Culling", int) = 2
+        [KeywordEnum(Off, On)] _ZClip   ("Depth Cliping", int) = 1
+        [KeywordEnum(Off, On)] _ZWrite  ("Depth Writting", int) = 1
+
+        [Enum(UnityEngine.Rendering.CompareFunction)]   _ZTest         ("Depth Testing", int) = 4
+        [Enum(UnityEngine.Rendering.BlendMode)]         _SourceBlend      ("Source Blend", Int) = 1
+        [Enum(UnityEngine.Rendering.BlendMode)]         _DestinationBlend ("Destination Blend", Int) = 0
+        // [Enum(UnityEngine.Rendering.BlendMode)]         _SourceBlendAlpha ("Source Blend Alpha", Int) = 1
+        // [Enum(UnityEngine.Rendering.BlendMode)]         _DestinationBlendAlpha ("Destination Blend Alpha", Int) = 10
     }
 
     SubShader
@@ -148,7 +162,7 @@ Shader "_equanimity/Milky_SSAO"
         Pass
         {   // Write our mesh to the depth buffer
             Name "MilkyDepth"
-            Tags {"LightMode"="ShadowCaster"}
+            Tags {"Queue"="Geometry" "LightMode"="ShadowCaster"}
             ZWrite On
             CGPROGRAM
             #pragma vertex vert
@@ -176,8 +190,12 @@ Shader "_equanimity/Milky_SSAO"
 
         Pass
         {
-            Tags {"RenderType" = "Opaque" "Queue"="Geometry" "LightMode"="ForwardBase"}
-            Cull Off
+            Tags {"LightMode"="ForwardBase"}
+            Cull [_Cull]
+            ZClip [_ZClip]
+            ZWrite [_ZWrite]
+            ZTest [_ZTest]
+            Blend [_SourceBlend][_DestinationBlend]
             ZWrite On
             CGPROGRAM
 
@@ -506,7 +524,7 @@ Shader "_equanimity/Milky_SSAO"
                 
 
                 float4 albedo = tex2D(_MainTex, i.uv);
-                albedo = lerp(albedo, albedo * _MainTex_Tint, _MainTex_Tint.a);
+                albedo.rgb = lerp(albedo.rgb, albedo.rgb * _MainTex_Tint.rgb, _MainTex_Tint.a);
 
 #ifdef USE_MATCAP
                 {   // Mat cap
@@ -523,8 +541,8 @@ Shader "_equanimity/Milky_SSAO"
                     mat_col = lerp(mat_col, mat_col * _MatCap_Tint, _MatCap_Tint.a);
 
                     // Replace and add matcap
-                    albedo = lerp(albedo, mat_col, tex2D(_MatCapMask, i.uv));
-                    albedo += mat_col * tex2D(_MatCapMask, i.uv);
+                    albedo.rgb = lerp(albedo.rgb, mat_col.rgb, tex2D(_MatCapMask, i.uv));
+                    albedo.rgb += mat_col.rgb * tex2D(_MatCapMask, i.uv).rgb;
                 }
 #endif
 
@@ -567,7 +585,7 @@ Shader "_equanimity/Milky_SSAO"
                                         1);
 
                     specular *= _Specular_Tint * _Specular_Tint.a;
-                    albedo.xyz *= kD;
+                    albedo.rgb *= kD;
                 }
 #endif
 
@@ -644,13 +662,12 @@ Shader "_equanimity/Milky_SSAO"
                 //ambient = lerp(ambient, ambient * (-occlusion * ambient), _AO_Intensity *_AO_Color.a * occlusion);
 
 
-                float4 out_c = albedo + specular;
-                       out_c = out_c * (diffuse_col + ambient);
+                float4 out_c = albedo;
+                       out_c.rgb += specular.rgb;
+                       out_c.rgb = out_c.rgb * (diffuse_col.rgb + ambient.rgb);
                     
-                       out_c = lerp(out_c, out_c * (occlusion * _AO_Color), _SSAO_Intensity *_AO_Color.a * occlusion);
-                       out_c += emmision;
-
-                out_c.a = 1;
+                       out_c.rgb = lerp(out_c.rgb, out_c.rgb * (occlusion * _AO_Color.rgb), _SSAO_Intensity *_AO_Color.a * occlusion);
+                       out_c.rgb += emmision.rgb;
 
 
 #ifdef USE_GLITTER
@@ -711,6 +728,7 @@ Shader "_equanimity/Milky_SSAO"
                 }
 #endif
 
+                // out_c.a = 0.5;
                 return out_c;
 
 
