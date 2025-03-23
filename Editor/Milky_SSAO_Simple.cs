@@ -295,21 +295,6 @@ public class MilkySSAOGUI : ShaderGUI
             materialEditor.ShaderProperty(prop, prop.displayName);
         }
 
-        Rect position = GUILayoutUtility.GetLastRect();
-        Event current = Event.current;
-
-        if(current.type == EventType.ContextClick && position.Contains(current.mousePosition))
-        {
-            //Do a thing, in this case a drop down menu
-
-            GenericMenu menu = new GenericMenu();
-
-            menu.AddDisabledItem(new GUIContent(prop.displayName));
-            menu.AddItem(new GUIContent("Bake to constant"), false, () => Debug.Log($"Bakeing {prop.displayName}"));
-            menu.ShowAsContext();
-
-            current.Use(); 
-        }
     }
 
 }
