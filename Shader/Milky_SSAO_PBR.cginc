@@ -57,7 +57,7 @@ float3 PBR_Specular(float3 albedo,
 
 
     // calculate per-light radiance
-    float distance    = max(_light_distance, 0.000001);
+    float distance    = max(_light_distance, 0.005);
 
     // TODO: This is for point lights, for directional, let attenuation be linearly
     //       affected by distance
