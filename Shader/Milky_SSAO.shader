@@ -93,6 +93,7 @@ Shader "_equanimity/Milky_SSAO"
         [Toggle(USE_EMISION)] USE_EMISION ("Enable Emission", int) = 0
         _Emmission_Tint ("Emission Tint", Color) = (1, 1, 1, 1)
         _EmissionMap  ("Emission Map", 2D) = "white" {}
+        // TODO: we need srgb warning!
         _EmissionMask ("Emission Mask", 2D) = "white" {}
 
 
