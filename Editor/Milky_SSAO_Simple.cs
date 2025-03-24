@@ -99,26 +99,6 @@ public class MilkySSAOGUI : ShaderGUI
         return FindProperty(name, this.properties, false);
     }
 
-    public void DrawGlobalMaps(MaterialEditor materialEditor, MaterialProperty[] properties)
-    {
-        GUILayout.Label("Main Maps", EditorStyles.boldLabel);
-        bool show = EditorGUILayout.BeginFoldoutHeaderGroup(true, "status");
-        
-        if (show){
-        MaterialProperty mainTex = FindProperty("_MainTex", properties);
-		GUIContent albedoLabel = new GUIContent(mainTex.displayName);
-
-        MaterialProperty tint = FindProperty("_MainTex_Tint", properties);
-		materialEditor.TexturePropertySingleLine(albedoLabel, mainTex, tint);
-
-        MaterialProperty normalTex = FindProperty("_BumpMap", properties);
-		GUIContent normalLabel = new GUIContent(normalTex.displayName);
-
-		materialEditor.TexturePropertySingleLine(normalLabel, normalTex);
-        }
-        EditorGUILayout.EndFoldoutHeaderGroup();
-    }
-
     public void DrawSingleLineTex(MaterialEditor materialEditor, MaterialProperty property)
     {
 		GUIContent label = new GUIContent(property.displayName);
@@ -129,8 +109,10 @@ public class MilkySSAOGUI : ShaderGUI
 
     public void DrawSingleLineTexColor(MaterialEditor materialEditor, MaterialProperty property1, MaterialProperty property2)
     {
+        MaterialEditor.BeginProperty(property1);
         GUIContent label = new GUIContent(property1.displayName);
 		materialEditor.TexturePropertySingleLine(label, property1, property2);
+        MaterialEditor.EndProperty();
     }
 
     public bool BeginSection(ref bool fo_state, string name)

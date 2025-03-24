@@ -89,3 +89,17 @@ public class BakeDrawer : MilkySSAO_Drawer
         editor.DefaultShaderProperty(position, prop, label);
     }
 }
+
+public class LinearDecorator : MilkySSAO_Drawer
+{
+
+    public Linear() {}
+
+    public override void OnGUI (Rect position, MaterialProperty prop, String label, MaterialEditor editor)
+    {
+        // TODO: Should we display none linear textures warnings here?
+        //       If not, how do we know if a texture should be linear or not?
+        //       We can assume that if the name has the word "Mask" then it should be linear?
+
+    }
+}

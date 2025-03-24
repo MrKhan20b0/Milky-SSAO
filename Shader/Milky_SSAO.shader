@@ -9,7 +9,7 @@ Shader "_equanimity/Milky_SSAO"
         //
         // Basic Settings
         //
-        _MainTex ("Albedo", 2D) = "white" {}
+        [Header(HOWDY)]_MainTex ("Albedo", 2D) = "white" {}
         _MainTex_Tint    ("Albedo Tint", Color) = (1, 1, 1, 1)
         _BumpMap("Normal Map", 2D) = "bump" {}
         //_TransparencyHarshness ("Transparency Harshness", Range(0, 100)) = 0
