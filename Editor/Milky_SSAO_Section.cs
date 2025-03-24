@@ -41,7 +41,7 @@ namespace Equanimity
                 }
             }
 
-            EditorGUILayout.Space(10);
+            //EditorGUILayout.Space(10);
             return enabled;
         }
 

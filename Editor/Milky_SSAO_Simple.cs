@@ -99,21 +99,24 @@ public class MilkySSAOGUI : ShaderGUI
         return FindProperty(name, this.properties, false);
     }
 
-    public void DrawSingleLineTex(MaterialEditor materialEditor, MaterialProperty property)
-    {
-		GUIContent label = new GUIContent(property.displayName);
-        //MaterialProperty tint = FindProperty("_MainTex_Tint", properties);
+    // public void DrawSingleLineTex(MaterialEditor materialEditor, MaterialProperty property)
+    // {
+	// 	GUIContent label = new GUIContent(property.displayName);
+    //     //MaterialProperty tint = FindProperty("_MainTex_Tint", properties);
 
-		materialEditor.TexturePropertySingleLine(label, property);
-    }
+	// 	materialEditor.TexturePropertySingleLine(label, property);
+    // }
 
-    public void DrawSingleLineTexColor(MaterialEditor materialEditor, MaterialProperty property1, MaterialProperty property2)
-    {
-        MaterialEditor.BeginProperty(property1);
-        GUIContent label = new GUIContent(property1.displayName);
-		materialEditor.TexturePropertySingleLine(label, property1, property2);
-        MaterialEditor.EndProperty();
-    }
+    // public void DrawSingleLineTexColor(MaterialEditor materialEditor, MaterialProperty property1, MaterialProperty property2)
+    // {
+    //     Material mat = materialEditor.target as Material;
+    //     GUIContent label = new GUIContent(property1.displayName);
+	// 	materialEditor.TexturePropertySingleLine(label, property1, property2);
+
+    //     {
+            
+    //     }
+    // }
 
     public bool BeginSection(ref bool fo_state, string name)
     {
@@ -269,16 +272,16 @@ public class MilkySSAOGUI : ShaderGUI
     public void DrawProperty(MaterialEditor materialEditor, MaterialProperty prop)
     {
 
-        if (Event.current.type == EventType.MouseDown && Event.current.button == 1)
-        {
-            Event.current.Use(); // Ignore the default context menu
-        }
 
-        if (prop.type == MaterialProperty.PropType.Texture)
-        {
-            DrawSingleLineTex(materialEditor, prop);
-        }
-        else
+        // if (prop.type == MaterialProperty.PropType.Texture)
+        // {
+        //     DrawSingleLineTex(materialEditor, prop);
+        // }
+        // else
+        // {
+            
+        // }
+        if ((prop.flags & MaterialProperty.PropFlags.HideInInspector) == 0)
         {
             materialEditor.ShaderProperty(prop, prop.displayName);
         }

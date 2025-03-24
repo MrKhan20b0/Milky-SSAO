@@ -9,9 +9,9 @@ Shader "_equanimity/Milky_SSAO"
         //
         // Basic Settings
         //
-        [Header(HOWDY)]_MainTex ("Albedo", 2D) = "white" {}
-        _MainTex_Tint    ("Albedo Tint", Color) = (1, 1, 1, 1)
-        _BumpMap("Normal Map", 2D) = "bump" {}
+        [sRGBTex(_MainTex_Tint)] _MainTex ("Albedo", 2D) = "white" {}
+        [HideInInspector]        _MainTex_Tint    ("Albedo Tint", Color) = (1, 1, 1, 1)
+        [DataTex()]_BumpMap("Normal Map", 2D) = "bump" {}
         //_TransparencyHarshness ("Transparency Harshness", Range(0, 100)) = 0
 
 
@@ -68,10 +68,10 @@ Shader "_equanimity/Milky_SSAO"
         // PBR Metal & Specular
         //
         [Toggle(USE_PBR_SPECULAR)] USE_PBR_SPECULAR ("Enable Metallic & Specular", int) = 0
-        _MetallicMap ("MetallicMap", 2D) = "white" {}
+        [DataTex]_MetallicMap ("MetallicMap", 2D) = "white" {}
         _Metallic  ("Metalic", Range(0, 1)) = 0.5
         [Toggle(USE_GEOMETRIC_ROUGHNESS)] USE_GEOMETRIC_ROUGHNESS ("Use geometric roughness (use normal map)", int) = 0
-        _RoughnessMap ("Smoothness", 2D) = "white" {}
+        [DataTex]_RoughnessMap ("Smoothness", 2D) = "white" {}
         _Roughness ("Smoothness", Range(0.0, 1)) = 1
         [Toggle(INVERT_ROUGHNESS)] INVERT_ROUGHNESS ("INVERT SMOOTHNESS (Become Roughness)", int) = 0
         _Specular_Str ("Specular Str", Range(0.0, 1)) = 1
@@ -81,21 +81,19 @@ Shader "_equanimity/Milky_SSAO"
         //
         // Matcap
         //
-        [Toggle(USE_MATCAP)] USE_MATCAP ("Enable Mat Cap", int) = 0
-        _MatCap_Tint ("MatCap Tint", Color) = (1, 1, 1, 1)
-        _MatCapMap  ("MatCap", 2D) = "white" {}
-        _MatCapMask ("MatCapMask", 2D) = "white" {}
+        [Toggle(USE_MATCAP)]     USE_MATCAP ("Enable Mat Cap", int) = 0
+        [HideInInspector]       _MatCap_Tint ("MatCap Tint", Color) = (1, 1, 1, 1)
+        [sRGBTex(_MatCap_Tint)] _MatCapMap  ("MatCap", 2D) = "white" {}
+        [DataTex()]             _MatCapMask ("MatCapMask", 2D) = "white" {}
 
 
         //
         // Emission
         //
-        [Toggle(USE_EMISION)] USE_EMISION ("Enable Emission", int) = 0
-        _Emmission_Tint ("Emission Tint", Color) = (1, 1, 1, 1)
-        _EmissionMap  ("Emission Map", 2D) = "white" {}
-        // TODO: we need srgb warning!
-        _EmissionMask ("Emission Mask", 2D) = "white" {}
-
+        [Toggle(USE_EMISION)]       USE_EMISION ("Enable Emission", int) = 0
+        [HideInInspector]          _Emmission_Tint ("Emission Tint", Color) = (1, 1, 1, 1)
+        [sRGBTex(_Emmission_Tint)] _EmissionMap  ("Emission Map", 2D) = "white" {}
+        [DataTex]                  _EmissionMask ("Emission Mask", 2D) = "white" {}
 
         //
         // Anisotropic
@@ -120,7 +118,7 @@ Shader "_equanimity/Milky_SSAO"
         // Glitter
         //
         [Toggle(USE_GLITTER)] USE_GLITTER ("Enable Glitter", int) = 0
-         _Glitter_Mask ("Mask", 2D) = "white" {}
+        [DataTex]_Glitter_Mask ("Mask", 2D) = "white" {}
         [KeywordEnum(CIRCLE,SQUARE)] _GLITTER_SHAPE ("Glitter Shape", int) = 0
          _Glitter_Density ("Density", Range(0, 1000)) = 200
          _Glitter_Aspect   ("Aspect", Vector) = (1, 1, 0, 0)
