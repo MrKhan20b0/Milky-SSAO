@@ -31,7 +31,7 @@ namespace Equanimity
                 EditorGUILayout.EndVertical();
                 
                 EditorGUILayout.BeginVertical(GUI.skin.box);
-                IsEnabledAndDrawSection(gui, materialEditor, ssao_toggle, use_ssao_props);
+                IsEnabledAndDrawSection(gui, materialEditor, ssao_toggle, use_ssao_props, MilkySSAORendering.SSAOTransprencyWarning);
                 EditorGUILayout.EndVertical();
 
                 GUI.backgroundColor = MilkySSAOGUI.default_bgColor;

@@ -12,6 +12,7 @@ Shader "_equanimity/Milky_SSAO"
         _MainTex ("Albedo", 2D) = "white" {}
         _MainTex_Tint    ("Albedo Tint", Color) = (1, 1, 1, 1)
         _BumpMap("Normal Map", 2D) = "bump" {}
+        //_TransparencyHarshness ("Transparency Harshness", Range(0, 100)) = 0
 
 
         //
@@ -151,6 +152,7 @@ Shader "_equanimity/Milky_SSAO"
         [Enum(UnityEngine.Rendering.CompareFunction)]   _ZTest         ("Depth Testing", int) = 4
         [Enum(UnityEngine.Rendering.BlendMode)]         _SourceBlend      ("Source Blend", Int) = 1
         [Enum(UnityEngine.Rendering.BlendMode)]         _DestinationBlend ("Destination Blend", Int) = 0
+        [Enum(UnityEngine.Rendering.BlendOp)]           _BlendOp ("Blend Operation", Int) = 0
         // [Enum(UnityEngine.Rendering.BlendMode)]         _SourceBlendAlpha ("Source Blend Alpha", Int) = 1
         // [Enum(UnityEngine.Rendering.BlendMode)]         _DestinationBlendAlpha ("Destination Blend Alpha", Int) = 10
     }
@@ -196,6 +198,7 @@ Shader "_equanimity/Milky_SSAO"
             ZWrite [_ZWrite]
             ZTest [_ZTest]
             Blend [_SourceBlend][_DestinationBlend]
+            BlendOp [_BlendOp]
             CGPROGRAM
 
             #pragma vertex vert
@@ -272,6 +275,7 @@ Shader "_equanimity/Milky_SSAO"
             sampler2D _MainTex;
             float4 _MainTex_Tint;
             sampler2D _BumpMap;
+            //float _TransparencyHarshness;
 
             sampler2D _Baked_AO_Map;
             float _Baked_AO_Intensity;
@@ -727,9 +731,11 @@ Shader "_equanimity/Milky_SSAO"
                 }
 #endif
 
-                // out_c.a = 0.5;
-                return out_c;
+                //out_c.a -= _TransparencyHarshness * (1 - out_c.a);
 
+                // Weird blending occurs when transparent objects have alpha outside of [0 - 1]
+                out_c.a = saturate(out_c.a);
+                return out_c;
 
             }
             ENDCG
