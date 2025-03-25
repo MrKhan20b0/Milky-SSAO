@@ -183,7 +183,6 @@ public class sRGBTexDrawer : DataTexDrawer
     protected override bool sRGBTexture { get {return true;} }
     protected override string warning_msg { get {return "Texture is stored in linear space; should be sRGB";}}
 
-
     public sRGBTexDrawer() : base() {}
     public sRGBTexDrawer(string tintName) : base(tintName) {}
 }

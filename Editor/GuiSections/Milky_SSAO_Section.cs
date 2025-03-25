@@ -11,7 +11,32 @@ namespace Equanimity
 {
     public class MilkySSAOSection
     {
-        
+        static private string anio_toggle = "USE_ANISO";
+        static private List<List<string>> use_aniso_props = new List<List<string>>() {
+            new List<string>() {
+                "_Anisio_Rotation_0"
+            },
+
+            new List<string>() {
+                "_Anisio_Band_0" ,
+                "_Anisio_Range_0",
+            },
+
+            new List<string>() {
+                "_Anisio_Band_1",
+                "_Anisio_Range_1",
+            },
+
+            new List<string>() {
+                "_Anisio_Tint_0",
+                "_Anisio_Tint_1",
+            },
+
+            new List<string>() {
+                "_Anisio_Amt"
+            },
+
+        };
 
         public static void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties) { }
 
