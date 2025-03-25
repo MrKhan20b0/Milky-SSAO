@@ -11,19 +11,21 @@ namespace Equanimity
 {
     public class MilkySSAOBasic : MilkySSAOSection
     {
-        static private List<string> props = new List<string>() {"_MainTex", "_MainTex_Tint", "_BumpMap"};
+        //static private List<string> props = new List<string>() {"_MainTex", "_MainTex_Tint", "_BumpMap"};
+
+        static private PropertyGroup prop_group = new PropertyGroup(
+            new List<PropertyGrouping>(){
+                    new Property("_MainTex"), 
+                    new Property("_MainTex_Tint"),
+                    new Property("_BumpMap"),
+            }
+        );
+
 
         new public static void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties)
         {
-            // MaterialProperty mainTex = gui.GetProp("_MainTex");
-            // MaterialProperty mainTex_Tint = gui.GetProp("_MainTex_Tint");
-            // MaterialProperty normal = gui.GetProp("_BumpMap");
-            
-            // gui.DrawSingleLineTexColor(materialEditor, mainTex, mainTex_Tint);
-            // gui.DrawSingleLineTex(materialEditor, normal);
-            // //gui.DrawProperty(materialEditor, gui.GetProp("_TransparencyHarshness"));
-
-            DrawSection(gui, materialEditor, props);
+            prop_group.Draw(gui, materialEditor);
+            //DrawSection(gui, materialEditor, props);
         }
     }
 }

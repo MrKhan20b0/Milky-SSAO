@@ -9,6 +9,99 @@ using System;
 
 namespace Equanimity
 {
+    public abstract class PropertyGrouping 
+    {
+        public abstract void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, int depth = 0);
+    }
+
+    public class PropertyGroup : PropertyGrouping
+    {
+        protected string toggle_name;
+        protected List<PropertyGrouping> properties;
+        protected List<PropertyGrouping> properties_if_disabled = null;
+        protected Action<object> warning;
+
+        public PropertyGroup(List<PropertyGrouping> props, Action<object> _warning = null) : this(string.Empty, props, _warning) {}
+        public PropertyGroup(string _toggle_name, List<PropertyGrouping> props, Action<object> _warning = null) : this(_toggle_name, props, null, _warning) {}
+        public PropertyGroup(string _toggle_name, List<PropertyGrouping> props, List<PropertyGrouping> _properties_if_disabled, Action<object> _warning = null)
+        {
+            toggle_name = _toggle_name;
+            properties = props;
+            properties_if_disabled = _properties_if_disabled;
+            warning = _warning;
+        }
+
+        public override void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, int depth = 0)
+        {
+            // If a toggle is assigned, draw that.
+            if (toggle_name != string.Empty)
+            {
+                gui.DrawProperty(materialEditor, gui.GetProp(toggle_name));
+            }
+
+            bool should_draw = toggle_name != string.Empty ? (materialEditor.target as Material).GetFloat(toggle_name) == 1 : true;
+
+            List<PropertyGrouping> props_to_draw = properties;
+            if (!should_draw && properties_if_disabled != null)
+            {
+                props_to_draw = properties_if_disabled;
+                should_draw = true;
+            }
+
+            // If the toggle is enabled, or no toggle was assigned Draw every prop
+            if (should_draw)
+            {
+                if (warning != null)
+                {
+                    warning(materialEditor.target);
+                }
+
+                if (depth > 0) {
+                    Color old_color = GUI.backgroundColor;
+                    GUI.backgroundColor = MilkySSAOGUI.secondary_color;
+                    EditorGUILayout.BeginVertical(GUI.skin.box);
+                
+                
+                    foreach (var p in props_to_draw)
+                    {
+                        p.Draw(gui, materialEditor, depth + 1);
+                    }
+    
+                    EditorGUILayout.EndVertical();
+                    GUI.backgroundColor = old_color;
+                
+                }
+                else
+                {
+                    foreach (var p in props_to_draw)
+                    {
+                        p.Draw(gui, materialEditor, depth + 1);
+                    }
+                }
+            }
+        }
+    }
+
+    public class Property : PropertyGrouping
+    {
+        protected string prop_name;
+
+        public Property(string _prop_name)
+        {
+            prop_name = _prop_name;
+        }
+
+        public override void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, int depth = 0)
+        {
+            gui.DrawProperty(materialEditor, gui.GetProp(prop_name));
+        }
+    }
+
+
+
+
+
+
     public class MilkySSAOSection
     {
         public static void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties) { }
