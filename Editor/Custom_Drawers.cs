@@ -108,7 +108,7 @@ public class DataTexDrawer : MaterialPropertyDrawer
 
     /// <summary>
     /// Will return the correct texture importer associated with this material property.
-    /// Only if the texture is changed will we actually gather the new texture import.
+    /// Only if the texture is different will we actually gather the new texture import.
     /// </summary>
     protected TextureImporter GetTexImporter(MaterialEditor editor, MaterialProperty prop)
     {
@@ -121,7 +121,7 @@ public class DataTexDrawer : MaterialPropertyDrawer
             // If so, is it the texture we think it is?
             if (texture.name != texture_name)
             {
-                // Debug.Log($"New Texture Found! Getting new importer for {prop.name}");
+                //Debug.Log($"Getting new importer for {prop.name} {texture_name}");
                 texture_name = texture.name;
                 string texturePath = AssetDatabase.GetAssetPath(texture);
                 importer = (TextureImporter) TextureImporter.GetAtPath(texturePath);
@@ -150,12 +150,10 @@ public class DataTexDrawer : MaterialPropertyDrawer
         GUIContent _label = new GUIContent(prop.displayName);
         editor.TexturePropertySingleLine(_label, prop, tint_prop);
 
-        // Only when this property field changes, or material validation call is made by unity do we gather the texture importer if needed.
-        if (EditorGUI.EndChangeCheck() || GConfig.force_texture_sRGB_check) {
-            // See if a texture has been assigned. if so, get the texture importer just once
-            importer = GetTexImporter(editor, prop);
-        }
+        //Debug.Log(texture_name);
 
+
+        importer = GetTexImporter(editor, prop);
         if (importer != null && importer.textureType == TextureImporterType.Default) {
             
             // Is the texture import settings configured correctly?

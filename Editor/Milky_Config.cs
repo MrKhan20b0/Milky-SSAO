@@ -31,10 +31,10 @@ public sealed class GConfig
 
     public static string version { get; private set; } = "?";
 
-    // Used by DataTexDrawer & sRGBTexDrawer
-    //      On each OnGUI, check if the texture is correct.
-    //      Otherwise, only when the texture is changed in the GUI
-    public static bool force_texture_sRGB_check = true;
+    // // Used by DataTexDrawer & sRGBTexDrawer
+    // //      On each OnGUI, check if the texture is correct.
+    // //      Otherwise, only when the texture is changed in the GUI
+    // public static bool force_texture_sRGB_check = true;
 
     // Explicit static constructor to tell C# compiler
     // not to mark type as beforefieldinit
