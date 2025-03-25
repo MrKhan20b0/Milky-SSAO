@@ -94,6 +94,16 @@ public class MilkySSAOGUI : ShaderGUI
         EditorGUILayout.EndVertical();
     }
 
+    public override void ValidateMaterial(Material material)
+    {
+        /*
+            When any texture import settings are changed, this function is called.
+            Force sRGB check for all texture drawers in case a texuture import 
+            settings were changed.
+        */
+        GConfig.force_texture_sRGB_check = true;
+    }
+
     public override void OnGUI(MaterialEditor materialEditor, MaterialProperty[] _properties)
     {
         properties = _properties;
@@ -185,6 +195,11 @@ public class MilkySSAOGUI : ShaderGUI
             MilkySSAORendering.Draw(this, materialEditor, this.properties);
         }
         EndSection(fo_render);
+
+
+
+
+        GConfig.force_texture_sRGB_check = false;
         return;
     }
 
