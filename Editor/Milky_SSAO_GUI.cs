@@ -15,21 +15,22 @@ namespace Equanimity
 public class MilkySSAOGUI : ShaderGUI
 {
 
-    static public bool foldout_Test {get; set;}
-    static public bool fo_ao = true;
-    static public bool fo_basic = true;
-    static public bool fo_diffuse = true;
-    static public bool fo_spec = true;
-    static public bool fo_matcap = true;
-    static public bool fo_emiss = true;
-    static public bool fo_aniso = true;
-    static public bool fo_glitt = true;
     static public bool fo_render = true;
 
     static public Color secondary_color = new Color(0.9f,0.8f,0.8f, 1f);  
     static public Color primary_color = new Color(0.9f,0.85f,0.85f, 1f);  
     static public Color default_bgColor;
 
+    static List<MilkySSAOSection> sections = new List<MilkySSAOSection>() {
+        new MilkySSAOBasic(),
+        new MilkySSAODiffuse(),
+        new MilkySSAOAO(),
+        new MilkySSAOSpecular(),
+        new MilkySSAOMatCap(),
+        new MilkySSAOEmission(),
+        new MilkySSAOAniso(),
+        new MilkySSAOGlitter()
+    };
 
     private MaterialProperty[] properties;
 
@@ -140,56 +141,18 @@ public class MilkySSAOGUI : ShaderGUI
         GConfig.Init(material.shader);                
         DrawShaderHeader();   
 
-        if (BeginSection(ref fo_basic, "Main Textures & Tint"))
+        // Render section
+        foreach (var section in sections)
         {
-            MilkySSAOBasic.Draw(this, materialEditor, this.properties);
+            if (BeginSection(ref section.fo_state, section.title))
+            {
+                section.Draw(this, materialEditor, this.properties);
+            }
+            EndSection(section.fo_state);
         }
-        EndSection(fo_basic);
         
-
-        if (BeginSection(ref fo_diffuse, "Diffuse Shading"))
-        {
-            MilkySSAODiffuse.Draw(this, materialEditor, this.properties);
-        }
-        EndSection(fo_diffuse);
-
-        if (BeginSection(ref fo_ao, "Ambient Occlusion"))
-        {
-            MilkySSAOAO.Draw(this, materialEditor, this.properties);
-        }
-        EndSection(fo_ao);
-
-        if (BeginSection(ref fo_spec, "Metallic and Specular"))
-        {
-            MilkySSAOSpecular.Draw(this, materialEditor, this.properties);
-        }
-        EndSection(fo_spec);
-
-        if (BeginSection(ref fo_matcap, "Mat Cap"))
-        {
-            MilkySSAOMatCap.Draw(this, materialEditor, this.properties);
-        }
-        EndSection(fo_matcap);
-
-        if (BeginSection(ref fo_emiss, "Emissions"))
-        {
-            MilkySSAOEmission.Draw(this, materialEditor, this.properties);
-        }
-        EndSection(fo_emiss);
-
-        if (BeginSection(ref fo_aniso, "Anisotropic Specular"))
-        {
-            MilkySSAOAniso.Draw(this, materialEditor, this.properties);
-        }
-        EndSection(fo_aniso);
-
-
-        if (BeginSection(ref fo_glitt, "Glitter"))
-        {
-            MilkySSAOGlitter.Draw(this, materialEditor, this.properties);
-        }
-        EndSection(fo_glitt);
-        
+        // Render static sections.
+        // Static sections are not generic enough to be rendered through MilkySSAOSection drawing
         if (BeginSection(ref fo_render, "Rendering"))
         {
             MilkySSAORendering.Draw(this, materialEditor, this.properties);

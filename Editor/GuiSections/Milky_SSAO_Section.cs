@@ -98,19 +98,27 @@ namespace Equanimity
     }
 
 
-
-
-
-
-    public class MilkySSAOSection
+    public abstract class MilkySSAOSection
     {
-        public static void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties) { }
+        public string title;
+        public bool fo_state = true;
+        protected PropertyGroup prop_group = null;
+        public virtual void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties) { prop_group.Draw(gui, materialEditor); }
+    }
+
+    public abstract class MilkySSAOStaticSection
+    {
+        public static void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties)
+        {
+            // Child classes must override this with "new"
+            throw new NotImplementedException();
+        }
 
         public static bool IsEnabledAndDrawSection(MilkySSAOGUI gui, 
-                                                   MaterialEditor materialEditor, 
-                                                   string name, 
-                                                   List<string> props, 
-                                                   Action<object> warning = null)
+                                            MaterialEditor materialEditor, 
+                                            string name, 
+                                            List<string> props, 
+                                            Action<object> warning = null)
         {
             Material targetMat = materialEditor.target as Material;
             MaterialProperty prop = gui.GetProp(name);
