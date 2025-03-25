@@ -198,8 +198,9 @@ public class MilkySSAOGUI : ShaderGUI
 
 
 
-
+        // By this point all textures drawers would have ran their check
         GConfig.force_texture_sRGB_check = false;
+
         return;
     }
 

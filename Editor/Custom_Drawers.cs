@@ -97,6 +97,8 @@ public class DataTexDrawer : MaterialPropertyDrawer
     protected string tint_name = string.Empty;
     protected MaterialProperty tint_prop = null;
     protected bool showWarning = false;
+    protected TextureImporter importer = null;
+    protected string texture_name = string.Empty;
 
     protected virtual bool sRGBTexture { get {return false;} }
     protected virtual string warning_msg { get {return "Texture is stored in sRGB space; should be linear";}}
@@ -104,15 +106,26 @@ public class DataTexDrawer : MaterialPropertyDrawer
     public DataTexDrawer() {}
     public DataTexDrawer(string tintName) {tint_name = tintName;}
 
+    /// <summary>
+    /// Will return the correct texture importer associated with this material property.
+    /// Only if the texture is changed will we actually gather the new texture import.
+    /// </summary>
     protected TextureImporter GetTexImporter(MaterialEditor editor, MaterialProperty prop)
     {
-        TextureImporter importer = null;
         Material mat = editor.target as Material;
         Texture2D texture = mat.GetTexture(prop.name) as Texture2D;
+        
+        // Is there a texture assigned?
         if (texture != null)
         {
-            string texturePath = AssetDatabase.GetAssetPath(texture);
-            importer = (TextureImporter) TextureImporter.GetAtPath(texturePath);
+            // If so, is it the texture we think it is?
+            if (texture.name != texture_name)
+            {
+                Debug.Log("New Texture Found! Getting new importer");
+                texture_name = texture.name;
+                string texturePath = AssetDatabase.GetAssetPath(texture);
+                importer = (TextureImporter) TextureImporter.GetAtPath(texturePath);
+            }
         }
         return importer;
     }
@@ -133,34 +146,35 @@ public class DataTexDrawer : MaterialPropertyDrawer
 
         EditorGUI.BeginChangeCheck();
 
-        // Draw texture and tint. if tint_prop is null it wont draw
+        // Draw texture and tint. if tint_prop is null it will only draw the texture
         GUIContent _label = new GUIContent(prop.displayName);
         editor.TexturePropertySingleLine(_label, prop, tint_prop);
 
-        // Check if texture is imported correctly
-        TextureImporter importer = null;
+        // Only when this property field changes, or material validation call is made by unity do we gather the texture importer if needed.
         if (EditorGUI.EndChangeCheck() || GConfig.force_texture_sRGB_check) {
+            // See if a texture has been assigned. if so, get the texture importer just once
             importer = GetTexImporter(editor, prop);
-            if (importer != null && importer.textureType == TextureImporterType.Default) {
-                showWarning = importer.sRGBTexture != this.sRGBTexture;
-            }
         }
 
-        if (showWarning)
-        {
-            if (editor.HelpBoxWithButton(new GUIContent(warning_msg), new GUIContent("FIX")))
+        if (importer != null && importer.textureType == TextureImporterType.Default) {
+            
+            // Is the texture import settings configured correctly?
+            if (importer.sRGBTexture != this.sRGBTexture)
             {
+                // If not, offer to fix it
+                if (editor.HelpBoxWithButton(new GUIContent(warning_msg), new GUIContent("FIX")))
+                {
 
-                // when forcing to check texture import settings, importer is arleady in hand
-                if (importer == null) { importer = GetTexImporter(editor, prop); }
-                if (importer != null) {
-                    importer.sRGBTexture = !importer.sRGBTexture;
-                    importer.SaveAndReimport();
-                }
-                showWarning = false;
-            } 
-        }
-    
+                    // when forcing to check texture import settings, importer is arleady in hand
+                    if (importer == null) { importer = GetTexImporter(editor, prop); }
+                    if (importer != null) {
+                        importer.sRGBTexture = !importer.sRGBTexture;
+                        importer.SaveAndReimport();
+                    }
+                    showWarning = false;
+                } 
+            }
+        }    
     }
 }
 
