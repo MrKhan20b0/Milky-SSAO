@@ -49,7 +49,6 @@ namespace Equanimity
                     EditorGUILayout.BeginVertical(GUI.skin.box);
                     DrawSection(gui, materialEditor, section);
                     EditorGUILayout.EndVertical();
-                    EditorGUILayout.Space(0);
                 }
                 GUI.backgroundColor = old_color;
             }

@@ -49,7 +49,7 @@ Shader "_equanimity/Milky_SSAO"
         _AO_Color ("AO color", Color) =   (0.3679245, 0.08851012, 0.1002957, 1)
 
         [Toggle(USE_BAKED_AO)] USE_BAKED_AO ("Enable Baked AO", int) = 0
-        _Baked_AO_Map ("AO Map", 2D) = "white" {}
+        [DataTex] _Baked_AO_Map ("AO Map", 2D) = "white" {}
         _Baked_AO_Intensity ("AO Map Intensity", Range(0.0, 1)) = 1
         
         [Toggle(USE_SSAO)] USE_SSAO ("Enable Screen Space AO", int) = 0

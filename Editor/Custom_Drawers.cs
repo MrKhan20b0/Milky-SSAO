@@ -116,7 +116,8 @@ public class DataTexDrawer : MaterialPropertyDrawer
         }
         return importer;
     }
-        
+
+    public override float GetPropertyHeight(MaterialProperty prop, string label, MaterialEditor editor) => 0;
 
     public override void OnGUI (Rect position, MaterialProperty prop, String label, MaterialEditor editor)
     {
@@ -132,13 +133,9 @@ public class DataTexDrawer : MaterialPropertyDrawer
 
         EditorGUI.BeginChangeCheck();
 
-        // Draw texture and tint
+        // Draw texture and tint. if tint_prop is null it wont draw
         GUIContent _label = new GUIContent(prop.displayName);
-        if (tint_prop == null){
-            editor.TexturePropertySingleLine(_label, prop);
-        } else {
-            editor.TexturePropertySingleLine(_label, prop, tint_prop);
-        }
+        editor.TexturePropertySingleLine(_label, prop, tint_prop);
 
         // Check if texture is imported correctly
         // TODO: We have made it such that the check is only performed when we change 
