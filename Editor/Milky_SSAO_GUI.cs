@@ -38,25 +38,6 @@ public class MilkySSAOGUI : ShaderGUI
         return FindProperty(name, this.properties, false);
     }
 
-    // public void DrawSingleLineTex(MaterialEditor materialEditor, MaterialProperty property)
-    // {
-	// 	GUIContent label = new GUIContent(property.displayName);
-    //     //MaterialProperty tint = FindProperty("_MainTex_Tint", properties);
-
-	// 	materialEditor.TexturePropertySingleLine(label, property);
-    // }
-
-    // public void DrawSingleLineTexColor(MaterialEditor materialEditor, MaterialProperty property1, MaterialProperty property2)
-    // {
-    //     Material mat = materialEditor.target as Material;
-    //     GUIContent label = new GUIContent(property1.displayName);
-	// 	materialEditor.TexturePropertySingleLine(label, property1, property2);
-
-    //     {
-            
-    //     }
-    // }
-
     public bool BeginSection(ref bool fo_state, string name)
     {
         GUIStyle largeLabelStyle = new GUIStyle(EditorStyles.foldoutHeader);
@@ -118,9 +99,8 @@ public class MilkySSAOGUI : ShaderGUI
         properties = _properties;
 
         MilkySSAOGUI.default_bgColor = GUI.backgroundColor;
-// Get the material associated with the shader
         Material material = materialEditor.target as Material;
-        //Debug.Log(material.shader);
+
 
         // {   // Experimental
         //     bool frozen_shader = material.shader.name != "_equanimity/Milky_SSAO";
@@ -210,23 +190,11 @@ public class MilkySSAOGUI : ShaderGUI
 
     public void DrawProperty(MaterialEditor materialEditor, MaterialProperty prop)
     {
-
-
-        // if (prop.type == MaterialProperty.PropType.Texture)
-        // {
-        //     DrawSingleLineTex(materialEditor, prop);
-        // }
-        // else
-        // {
-            
-        // }
         if ((prop.flags & MaterialProperty.PropFlags.HideInInspector) == 0)
         {
             materialEditor.ShaderProperty(prop, prop.displayName);
         }
-
     }
-
 }
 }
 #endif
