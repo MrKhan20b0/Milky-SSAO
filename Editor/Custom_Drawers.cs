@@ -121,7 +121,7 @@ public class DataTexDrawer : MaterialPropertyDrawer
             // If so, is it the texture we think it is?
             if (texture.name != texture_name)
             {
-                Debug.Log("New Texture Found! Getting new importer");
+                Debug.Log($"New Texture Found! Getting new importer for {prop.name}");
                 texture_name = texture.name;
                 string texturePath = AssetDatabase.GetAssetPath(texture);
                 importer = (TextureImporter) TextureImporter.GetAtPath(texturePath);
