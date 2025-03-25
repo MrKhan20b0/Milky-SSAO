@@ -90,14 +90,16 @@ public abstract class MilkySSAO_Drawer : MaterialPropertyDrawer
 //     }
 // }
 
-public class DataTexDrawer : MilkySSAO_Drawer
+
+
+public class DataTexDrawer : MaterialPropertyDrawer
 {
     protected string tint_name = string.Empty;
     protected MaterialProperty tint_prop = null;
-    protected bool sRGBTexture = false;
     protected bool showWarning = false;
 
-    protected readonly string warning_msg = "Texture is stored in sRGB space; should be linear";
+    protected virtual bool sRGBTexture { get {return false;} }
+    protected virtual string warning_msg { get {return "Texture is stored in sRGB space; should be linear";}}
 
     public DataTexDrawer() {}
     public DataTexDrawer(string tintName) {tint_name = tintName;}
@@ -126,10 +128,6 @@ public class DataTexDrawer : MilkySSAO_Drawer
             {
                 Debug.LogError($"Could not find {tint_name} in material props");
             }
-            else
-            {
-                Debug.Log("FOUND!");
-            }
         }
 
         EditorGUI.BeginChangeCheck();
@@ -143,11 +141,14 @@ public class DataTexDrawer : MilkySSAO_Drawer
         }
 
         // Check if texture is imported correctly
-        if (EditorGUI.EndChangeCheck()) {
-            TextureImporter importer = GetTexImporter(editor, prop);
-            if (importer != null) {
-                Debug.Log($"{prop.name}{importer.sRGBTexture}");
-                showWarning = importer.sRGBTexture == this.sRGBTexture;
+        // TODO: We have made it such that the check is only performed when we change 
+        //       the material proeprty, HOWEVER, this will not catch if the texture is changed
+        //       by some other means. So, should we alwasy just check?
+        TextureImporter importer = null;
+        if (EditorGUI.EndChangeCheck() || GConfig.force_texture_sRGB_check) {
+            importer = GetTexImporter(editor, prop);
+            if (importer != null && importer.textureType == TextureImporterType.Default) {
+                showWarning = importer.sRGBTexture != this.sRGBTexture;
             }
         }
 
@@ -155,8 +156,10 @@ public class DataTexDrawer : MilkySSAO_Drawer
         {
             if (editor.HelpBoxWithButton(new GUIContent(warning_msg), new GUIContent("FIX")))
             {
-                TextureImporter importer = GetTexImporter(editor, prop);
-                if (importer != null && importer.textureType == TextureImporterType.Default) {
+
+                // when forcing to check texture import settings, importer is arleady in hand
+                if (importer == null) { importer = GetTexImporter(editor, prop); }
+                if (importer != null) {
                     importer.sRGBTexture = !importer.sRGBTexture;
                     importer.SaveAndReimport();
                 }
@@ -169,8 +172,8 @@ public class DataTexDrawer : MilkySSAO_Drawer
 
 public class sRGBTexDrawer : DataTexDrawer
 {
-    new protected bool sRGBTexture = true;
-    new protected readonly string warning_msg = "Texture is stored in linear space; should be sRGB";
+    protected override bool sRGBTexture { get {return true;} }
+    protected override string warning_msg { get {return "Texture is stored in linear space; should be sRGB";}}
 
 
     public sRGBTexDrawer() : base() {}

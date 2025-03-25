@@ -69,9 +69,10 @@ Shader "_equanimity/Milky_SSAO"
         //
         [Toggle(USE_PBR_SPECULAR)] USE_PBR_SPECULAR ("Enable Metallic & Specular", int) = 0
         [DataTex]_MetallicMap ("MetallicMap", 2D) = "white" {}
+        [DataTex]_RoughnessMap ("Smoothness", 2D) = "white" {}
         _Metallic  ("Metalic", Range(0, 1)) = 0.5
         [Toggle(USE_GEOMETRIC_ROUGHNESS)] USE_GEOMETRIC_ROUGHNESS ("Use geometric roughness (use normal map)", int) = 0
-        [DataTex]_RoughnessMap ("Smoothness", 2D) = "white" {}
+        
         _Roughness ("Smoothness", Range(0.0, 1)) = 1
         [Toggle(INVERT_ROUGHNESS)] INVERT_ROUGHNESS ("INVERT SMOOTHNESS (Become Roughness)", int) = 0
         _Specular_Str ("Specular Str", Range(0.0, 1)) = 1
