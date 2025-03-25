@@ -138,9 +138,6 @@ public class DataTexDrawer : MaterialPropertyDrawer
         editor.TexturePropertySingleLine(_label, prop, tint_prop);
 
         // Check if texture is imported correctly
-        // TODO: We have made it such that the check is only performed when we change 
-        //       the material proeprty, HOWEVER, this will not catch if the texture is changed
-        //       by some other means. So, should we alwasy just check?
         TextureImporter importer = null;
         if (EditorGUI.EndChangeCheck() || GConfig.force_texture_sRGB_check) {
             importer = GetTexImporter(editor, prop);
