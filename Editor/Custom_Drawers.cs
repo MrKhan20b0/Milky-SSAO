@@ -96,9 +96,6 @@ public class DataTexDrawer : MaterialPropertyDrawer
 {
     protected string tint_name = string.Empty;
     protected MaterialProperty tint_prop = null;
-    protected bool showWarning = false;
-    protected TextureImporter importer = null;
-    protected string texture_name = string.Empty;
 
     protected virtual bool sRGBTexture { get {return false;} }
     protected virtual string warning_msg { get {return "Texture is stored in sRGB space; should be linear";}}
@@ -110,24 +107,10 @@ public class DataTexDrawer : MaterialPropertyDrawer
     /// Will return the correct texture importer associated with this material property.
     /// Only if the texture is different will we actually gather the new texture import.
     /// </summary>
-    protected TextureImporter GetTexImporter(MaterialEditor editor, MaterialProperty prop)
+    protected TextureImporter GetTexImporter(Texture2D texture)
     {
-        Material mat = editor.target as Material;
-        Texture2D texture = mat.GetTexture(prop.name) as Texture2D;
-        
-        // Is there a texture assigned?
-        if (texture != null)
-        {
-            // If so, is it the texture we think it is?
-            if (texture.name != texture_name)
-            {
-                //Debug.Log($"Getting new importer for {prop.name} {texture_name}");
-                texture_name = texture.name;
-                string texturePath = AssetDatabase.GetAssetPath(texture);
-                importer = (TextureImporter) TextureImporter.GetAtPath(texturePath);
-            }
-        }
-        return importer;
+        string texturePath = AssetDatabase.GetAssetPath(texture);
+        return (TextureImporter) TextureImporter.GetAtPath(texturePath);;
     }
 
     public override float GetPropertyHeight(MaterialProperty prop, string label, MaterialEditor editor) => 0;
@@ -144,35 +127,30 @@ public class DataTexDrawer : MaterialPropertyDrawer
             }
         }
 
-        EditorGUI.BeginChangeCheck();
-
         // Draw texture and tint. if tint_prop is null it will only draw the texture
-        GUIContent _label = new GUIContent(prop.displayName);
-        editor.TexturePropertySingleLine(_label, prop, tint_prop);
+        {
+            GUIContent _label = new GUIContent(prop.displayName);
+            editor.TexturePropertySingleLine(_label, prop, tint_prop);
+        }
 
-        //Debug.Log(texture_name);
-
-
-        importer = GetTexImporter(editor, prop);
-        if (importer != null && importer.textureType == TextureImporterType.Default) {
-            
-            // Is the texture import settings configured correctly?
-            if (importer.sRGBTexture != this.sRGBTexture)
+        // Perform sRGB/Linear check
+        {
+            Material mat = editor.target as Material;
+            Texture2D texture = mat.GetTexture(prop.name) as Texture2D;
+            if (texture != null)
             {
-                // If not, offer to fix it
-                if (editor.HelpBoxWithButton(new GUIContent(warning_msg), new GUIContent("FIX")))
+                if (texture.isDataSRGB != this.sRGBTexture)
                 {
-
-                    // when forcing to check texture import settings, importer is arleady in hand
-                    if (importer == null) { importer = GetTexImporter(editor, prop); }
-                    if (importer != null) {
-                        importer.sRGBTexture = !importer.sRGBTexture;
+                    // If not, offer to fix it
+                    if (editor.HelpBoxWithButton(new GUIContent(warning_msg), new GUIContent("FIX")))
+                    {
+                        TextureImporter importer = GetTexImporter(texture); 
+                        importer.sRGBTexture = this.sRGBTexture;
                         importer.SaveAndReimport();
-                    }
-                    showWarning = false;
-                } 
+                    } 
+                }
             }
-        }    
+        }
     }
 }
 
