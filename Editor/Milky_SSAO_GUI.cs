@@ -12,7 +12,7 @@ using Newtonsoft.Json.Linq;
 namespace Equanimity
 {
         
-public class MilkySSAOGUI : ShaderGUI
+public sealed class MilkySSAOGUI : ShaderGUI
 {
 
     static public bool fo_render = true;
@@ -20,6 +20,8 @@ public class MilkySSAOGUI : ShaderGUI
     static public Color secondary_color = new Color(0.9f,0.8f,0.8f, 1f);  
     static public Color primary_color = new Color(0.9f,0.85f,0.85f, 1f);  
     static public Color default_bgColor;
+    static public Color disabled_color = new Color(0.5f, 0.5f, 0.5f);
+    static public Color enabled_color = new Color(0.9f, 0.9f, 0.9f);
 
     static List<MilkySSAOSection> sections = new List<MilkySSAOSection>() {
         new MilkySSAOBasic(),
@@ -33,75 +35,102 @@ public class MilkySSAOGUI : ShaderGUI
     };
 
     private MaterialProperty[] properties;
+    private Material currentMat;
 
     public MaterialProperty GetProp(string name)
     {
         return FindProperty(name, this.properties, false);
     }
 
-    public bool BeginSection(ref bool fo_state, string name, MilkySSAOSection section, Material mat)
+    public bool KeyWordEnabled(string keyword)
     {
-        // GUIStyle largeLabelStyle = new GUIStyle(EditorStyles.foldoutHeader);
-        // largeLabelStyle.fontSize = 15;
-        // largeLabelStyle.fontStyle = FontStyle.Bold; 
-        // largeLabelStyle.normal.textColor = Color.white; 
+        return currentMat.IsKeywordEnabled(keyword);
+    }
 
-
-        // fo_state = EditorGUILayout.BeginFoldoutHeaderGroup(fo_state, name, largeLabelStyle);
-
-        // EditorGUI.BeginChangeCheck();
-        // if (fo_state)
-        //     {BeginWindow();}
-        // return fo_state;
-
-        var rect = EditorGUILayout.GetControlRect();
-        var toggle_rect = new Rect(rect.x + 8f, rect.y + 7f, 13f, 13f);
-
-        bool toggle_value = mat.GetFloat(section.GetToggleName()) == 1;
-
-        if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && toggle_rect.Contains(Event.current.mousePosition))
+    public void SetShaderKeyword(MaterialEditor editor, string keyword, bool enable)
+    {
+        foreach (Material mat in editor.targets)
         {
-            toggle_value = !toggle_value;
-            mat.SetFloat(section.GetToggleName(), toggle_value ? 1 : 0);
-            if (toggle_value)
+            mat.SetFloat(keyword, enable ? 1 : 0);
+            if (enable)
             {
-                mat.EnableKeyword(section.GetToggleName());
+                mat.EnableKeyword(keyword);
             }
             else
             {
-                mat.DisableKeyword(section.GetToggleName());
+                mat.DisableKeyword(keyword);
             }
-            Event.current.Use();
         }
-		
+    }
 
-        var style = new GUIStyle(EditorStyles.miniButton)
-            {
-                contentOffset = new Vector2(22, 0),
-                fixedHeight = 27,
-                alignment = TextAnchor.MiddleLeft,
-            };
-
-        if (GUI.Button(rect, new GUIContent(name), style))
+    public bool ShouldShowToggleMixedValue(MaterialEditor editor, string keyword)
+    {
+        float value = (editor.targets[0] as Material).GetFloat(keyword);
+        foreach (Material mat in editor.targets)
         {
-            fo_state = !fo_state;
+            if (value != mat.GetFloat(keyword))
+            {
+                return true;
+            }
         }
+        return false;
+    }
+
+    public bool BeginSection(ref bool fo_state, string name, MilkySSAOSection section, Material mat, MaterialEditor editor)
+    {
+        GUIStyle largeLabelStyle = new GUIStyle(EditorStyles.foldoutHeader);
+        largeLabelStyle.fontSize = 15;
+        largeLabelStyle.fontStyle = FontStyle.Bold; 
+        largeLabelStyle.normal.textColor = Color.white; 
+
+        var rect = EditorGUILayout.GetControlRect();
+        var toggle_rect = new Rect(rect.x, rect.y, 13f, 13f);
+
+        bool has_toggle = section.HasKeywordToggle();
+        bool toggle_value = true;
+        bool show_mixed = false;
         
-			
-        EditorGUI.Toggle(toggle_rect, string.Empty, toggle_value);
-        
-        EditorGUILayout.Space();
+        if (has_toggle)
+        {
+            largeLabelStyle.contentOffset = new Vector2(15, 0);
+            largeLabelStyle.normal.textColor = KeyWordEnabled(section.GetToggleName()) ? Color.white : new Color(0.5f,0.5f,0.5f); 
+
+            toggle_value = mat.GetFloat(section.GetToggleName()) == 1;
+            
+            // need to consume click event if it is over the toggle before the BeginFoldoutHeaderGroup can
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && toggle_rect.Contains(Event.current.mousePosition))
+            {
+                toggle_value = !toggle_value;
+                SetShaderKeyword(editor, section.GetToggleName(), toggle_value);
+                Event.current.Use();
+            }
+            show_mixed = ShouldShowToggleMixedValue(editor, section.GetToggleName());
+        }
+
+       
+        GUI.contentColor = toggle_value || show_mixed ? enabled_color : disabled_color;
+        fo_state = EditorGUI.BeginFoldoutHeaderGroup(rect, fo_state, name, largeLabelStyle);
+        GUI.contentColor = enabled_color;
+        EditorGUI.BeginChangeCheck();
+        if (fo_state)
+            {BeginWindow();}
+
+        if (has_toggle) {
+            EditorGUI.showMixedValue = show_mixed;
+            EditorGUI.Toggle(rect, string.Empty, toggle_value);
+            EditorGUI.showMixedValue = false;
+        }
         return fo_state;
     }
 
     public void EndSection(bool fo_state)
     {
-        // if (fo_state)
-        //     { EndWindow(); }
+        if (fo_state)
+            { EndWindow(); }
 
-        // EditorGUILayout.EndFoldoutHeaderGroup();
-        // //EditorGUI.indentLevel--;
-        // EditorGUI.EndChangeCheck();
+        EditorGUILayout.EndFoldoutHeaderGroup();
+        //EditorGUI.indentLevel--;
+        EditorGUI.EndChangeCheck();
         EditorGUILayout.Space(20);
     }
 
@@ -149,7 +178,7 @@ public class MilkySSAOGUI : ShaderGUI
         properties = _properties;
 
         MilkySSAOGUI.default_bgColor = GUI.backgroundColor;
-        Material material = materialEditor.target as Material;
+        currentMat = materialEditor.target as Material;
 
 
         // {   // Experimental
@@ -177,13 +206,13 @@ public class MilkySSAOGUI : ShaderGUI
         //     }
         // }
 
-        GConfig.Init(material.shader);                
+        GConfig.Init(currentMat.shader);                
         DrawShaderHeader();   
 
         // Render section
         foreach (var section in sections)
         {
-            if (BeginSection(ref section.fo_state, section.title, section, material))
+            if (BeginSection(ref section.fo_state, section.title, section, currentMat, materialEditor))
             {
                 section.Draw(this, materialEditor, this.properties);
             }
