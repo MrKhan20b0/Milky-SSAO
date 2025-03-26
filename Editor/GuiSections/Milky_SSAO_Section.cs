@@ -16,7 +16,8 @@ namespace Equanimity
 
     public class PropertyGroup : PropertyGrouping
     {
-        protected string toggle_name;
+        protected bool draw_toggle = true;
+        public string toggle_name {get; protected set;}
         protected List<PropertyGrouping> properties;
         protected List<PropertyGrouping> properties_if_disabled = null;
         protected Action<object> warning;
@@ -31,10 +32,16 @@ namespace Equanimity
             warning = _warning;
         }
 
+        public PropertyGroup DontDrawToggle()
+        {
+            draw_toggle = false;
+            return this;
+        }
+
         public override void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, int depth = 0)
         {
             // If a toggle is assigned, draw that.
-            if (toggle_name != string.Empty)
+            if (toggle_name != string.Empty && draw_toggle)
             {
                 gui.DrawProperty(materialEditor, gui.GetProp(toggle_name));
             }
@@ -56,7 +63,7 @@ namespace Equanimity
                     warning(materialEditor.target);
                 }
 
-                if (depth > 0) {
+                if (depth >= 0) {
                     Color old_color = GUI.backgroundColor;
                     GUI.backgroundColor = MilkySSAOGUI.secondary_color;
                     EditorGUILayout.BeginVertical(GUI.skin.box);
@@ -102,8 +109,11 @@ namespace Equanimity
     {
         public string title;
         public bool fo_state = true;
+        protected string toggle_name;
         protected PropertyGroup prop_group = null;
         public virtual void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties) { prop_group.Draw(gui, materialEditor); }
+
+        public string GetToggleName() {return prop_group.toggle_name;}
     }
 
     public abstract class MilkySSAOStaticSection

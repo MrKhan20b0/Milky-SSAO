@@ -39,30 +39,69 @@ public class MilkySSAOGUI : ShaderGUI
         return FindProperty(name, this.properties, false);
     }
 
-    public bool BeginSection(ref bool fo_state, string name)
+    public bool BeginSection(ref bool fo_state, string name, MilkySSAOSection section, Material mat)
     {
-        GUIStyle largeLabelStyle = new GUIStyle(EditorStyles.foldoutHeader);
-        largeLabelStyle.fontSize = 15;
-        largeLabelStyle.fontStyle = FontStyle.Bold; 
-        largeLabelStyle.normal.textColor = Color.white; 
+        // GUIStyle largeLabelStyle = new GUIStyle(EditorStyles.foldoutHeader);
+        // largeLabelStyle.fontSize = 15;
+        // largeLabelStyle.fontStyle = FontStyle.Bold; 
+        // largeLabelStyle.normal.textColor = Color.white; 
 
 
-        fo_state = EditorGUILayout.BeginFoldoutHeaderGroup(fo_state, name, largeLabelStyle);
+        // fo_state = EditorGUILayout.BeginFoldoutHeaderGroup(fo_state, name, largeLabelStyle);
 
-        EditorGUI.BeginChangeCheck();
-        if (fo_state)
-            {BeginWindow();}
+        // EditorGUI.BeginChangeCheck();
+        // if (fo_state)
+        //     {BeginWindow();}
+        // return fo_state;
+
+        var rect = EditorGUILayout.GetControlRect();
+        var toggle_rect = new Rect(rect.x + 8f, rect.y + 7f, 13f, 13f);
+
+        bool toggle_value = mat.GetFloat(section.GetToggleName()) == 1;
+
+        if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && toggle_rect.Contains(Event.current.mousePosition))
+        {
+            toggle_value = !toggle_value;
+            mat.SetFloat(section.GetToggleName(), toggle_value ? 1 : 0);
+            if (toggle_value)
+            {
+                mat.EnableKeyword(section.GetToggleName());
+            }
+            else
+            {
+                mat.DisableKeyword(section.GetToggleName());
+            }
+            Event.current.Use();
+        }
+		
+
+        var style = new GUIStyle(EditorStyles.miniButton)
+            {
+                contentOffset = new Vector2(22, 0),
+                fixedHeight = 27,
+                alignment = TextAnchor.MiddleLeft,
+            };
+
+        if (GUI.Button(rect, new GUIContent(name), style))
+        {
+            fo_state = !fo_state;
+        }
+        
+			
+        EditorGUI.Toggle(toggle_rect, string.Empty, toggle_value);
+        
+        EditorGUILayout.Space();
         return fo_state;
     }
 
     public void EndSection(bool fo_state)
     {
-        if (fo_state)
-            { EndWindow(); }
+        // if (fo_state)
+        //     { EndWindow(); }
 
-        EditorGUILayout.EndFoldoutHeaderGroup();
-        //EditorGUI.indentLevel--;
-        EditorGUI.EndChangeCheck();
+        // EditorGUILayout.EndFoldoutHeaderGroup();
+        // //EditorGUI.indentLevel--;
+        // EditorGUI.EndChangeCheck();
         EditorGUILayout.Space(20);
     }
 
@@ -144,7 +183,7 @@ public class MilkySSAOGUI : ShaderGUI
         // Render section
         foreach (var section in sections)
         {
-            if (BeginSection(ref section.fo_state, section.title))
+            if (BeginSection(ref section.fo_state, section.title, section, material))
             {
                 section.Draw(this, materialEditor, this.properties);
             }
@@ -153,11 +192,11 @@ public class MilkySSAOGUI : ShaderGUI
         
         // Render static sections.
         // Static sections are not generic enough to be rendered through MilkySSAOSection drawing
-        if (BeginSection(ref fo_render, "Rendering"))
-        {
-            MilkySSAORendering.Draw(this, materialEditor, this.properties);
-        }
-        EndSection(fo_render);
+        // if (BeginSection(ref fo_render, "Rendering"))
+        // {
+        //     MilkySSAORendering.Draw(this, materialEditor, this.properties);
+        // }
+        // EndSection(fo_render);
         return;
     }
 

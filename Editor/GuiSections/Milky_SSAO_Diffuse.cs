@@ -59,7 +59,7 @@ namespace Equanimity
                 new List<PropertyGrouping>(){
                         new Property("_Flat_Diffuse_Tint"), 
                 }
-            );
+            ).DontDrawToggle();
         }
     }
 }

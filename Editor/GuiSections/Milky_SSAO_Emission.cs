@@ -22,7 +22,7 @@ namespace Equanimity
                     new Property("_EmissionMask"),
                     }
                 )}
-            );
+            ).DontDrawToggle();
         }
     }
 }
