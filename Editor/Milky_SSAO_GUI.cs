@@ -20,8 +20,8 @@ public sealed class MilkySSAOGUI : ShaderGUI
     static public Color secondary_color = new Color(0.9f,0.8f,0.8f, 1f);  
     static public Color primary_color = new Color(0.9f,0.85f,0.85f, 1f);  
     static public Color default_bgColor;
-    static public Color disabled_color = new Color(0.5f, 0.5f, 0.5f);
-    static public Color enabled_color = new Color(0.9f, 0.9f, 0.9f);
+    static public Color disabled_color = new Color(0.75f, 0.75f, 0.75f);
+    static public Color enabled_color = new Color(1f, 1f, 1f);
 
     static List<MilkySSAOSection> sections = new List<MilkySSAOSection>() {
         new MilkySSAOBasic(),
@@ -175,6 +175,7 @@ public sealed class MilkySSAOGUI : ShaderGUI
 
     public override void OnGUI(MaterialEditor materialEditor, MaterialProperty[] _properties)
     {
+        Debug.Log(GUI.contentColor);
         properties = _properties;
 
         MilkySSAOGUI.default_bgColor = GUI.backgroundColor;
