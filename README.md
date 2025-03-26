@@ -34,6 +34,7 @@ When selecting a shader in a material inspector window; the shader will be acces
 * [Anisotropic Specular Rendering](#anisotropic-specular-rendering)
 * [Mat Cap](#mat-cap)
 * [Emission](#emission)
+* [Glitter](#glitter)
 
 ## Multilayer Diffuse Shading
 <p align="middle">
@@ -153,6 +154,48 @@ Baked ambient occlusion may be used alongside SSAO.
 * Controls the color of the emission with a texture.
 #### `Emission Mask`
 * Controls which portions of the mesh should have the emission applied to.
+
+## Glitter
+<p align="middle">
+  <img src="./Showcase/glitter.png" width="300" /> 
+</p>
+
+#### `Shape`
+* Glitter may be of either squares or circle.
+#### `Density`
+* Controls amount of glitter.
+#### `Aspect`
+* Controls the shape of the glitter. With circles, can control x & y aspect. Squares size controlled by largest aspect factor
+
+#### `Rotation`
+* Controls individual rotation of each glitter.
+#### `Rotation Jitter`
+* Controls how much to randomly rotate each glitter.
+#### `Offset`
+* Controls how much to randomly offset each glitter.
+#### `Size Jitter`
+* Controls how much to randomly vary the size of each glitter.
+#### `Animation Speed`
+* Controls how fast the glitter should sparkle. A value of `0` will disable the animation.
+
+#### `Glow Size`
+* Controls the range of each glitters glow is.
+#### `Glow Amt`
+* Controls the brightness of the glow.
+#### `Glow Anim`
+* Controls the how much the glow size should be influenced by the animation speed.
+
+##### `Glitter & Glow Tint`
+* Controls color and glitter and glow.
+
+#### `View Angle Influence`
+* Controls the visibility of the glitter based on the view angle.
+#### `Directional Light Influence`
+* Controls the visibility of the glitter based on the directional light (like specular lighting).
+#### `Specular Power`
+* Range of influence of both View Angle and Directional Light Influences.
+#### `Brightness`
+* Controls overall brightness.
 
 # References
 [Learn OpenGL Screen Space Ambient Occlusion](https://learnopengl.com/Advanced-Lighting/SSAO)
