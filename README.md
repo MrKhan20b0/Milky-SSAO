@@ -157,7 +157,7 @@ Baked ambient occlusion may be used alongside SSAO.
 
 ## Glitter
 <p align="middle">
-  <img src="./Showcase/glitter.png" width="300" /> 
+  <img src="./Showcase/Glitter.png" width="300" /> 
 </p>
 
 #### `Shape`
