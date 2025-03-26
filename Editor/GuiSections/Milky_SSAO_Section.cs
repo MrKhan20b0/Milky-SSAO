@@ -55,6 +55,9 @@ namespace Equanimity
                 should_draw = true;
             }
 
+            
+
+
             // If the toggle is enabled, or no toggle was assigned Draw every prop
             if (should_draw)
             {
@@ -63,7 +66,7 @@ namespace Equanimity
                     warning(materialEditor.target);
                 }
 
-                if (depth >= 0) {
+                if (depth > 0) {
                     Color old_color = GUI.backgroundColor;
                     GUI.backgroundColor = MilkySSAOGUI.secondary_color;
                     EditorGUILayout.BeginVertical(GUI.skin.box);
@@ -73,7 +76,7 @@ namespace Equanimity
                     {
                         p.Draw(gui, materialEditor, depth + 1);
                     }
-    
+
                     EditorGUILayout.EndVertical();
                     GUI.backgroundColor = old_color;
                 
@@ -88,6 +91,7 @@ namespace Equanimity
             }
         }
     }
+
 
     public class Property : PropertyGrouping
     {
@@ -109,11 +113,11 @@ namespace Equanimity
     {
         public string title;
         public bool fo_state = true;
-        protected string toggle_name;
         protected PropertyGroup prop_group = null;
         public virtual void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties) { prop_group.Draw(gui, materialEditor); }
 
         public string GetToggleName() {return prop_group.toggle_name;}
+        public bool   HasKeywordToggle()     {return prop_group.toggle_name != string.Empty;}
     }
 
     public abstract class MilkySSAOStaticSection
