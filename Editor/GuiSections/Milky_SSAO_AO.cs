@@ -39,7 +39,7 @@ namespace Equanimity
                     )
                     
                 }
-            );
+            ).DontDrawToggle();
         }
     }
 }
