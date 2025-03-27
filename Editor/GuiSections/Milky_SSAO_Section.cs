@@ -11,7 +11,19 @@ namespace Equanimity
 {
     public abstract class PropertyGrouping 
     {
+        // TODO: need a way to now if a parent group is enabled or not.
+        //       From there we can change how disabled portions are rendered.
+        //       The diffuse section may have a different way of rendering, may want to give it 
+        //       two root PropertyGroupings that it chooses to draw based on keywords
+
+        public PropertyGrouping parent;
+
+        public bool is_enabled;  // is this grouping enabled?
+        public bool propigated_enabled; // is the chain to the root enabled?
+
+        public abstract void SetUpParents();
         public abstract void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, int depth = 0);
+
     }
 
     public class PropertyGroup : PropertyGrouping
@@ -26,10 +38,33 @@ namespace Equanimity
         public PropertyGroup(string _toggle_name, List<PropertyGrouping> props, Action<object> _warning = null) : this(_toggle_name, props, null, _warning) {}
         public PropertyGroup(string _toggle_name, List<PropertyGrouping> props, List<PropertyGrouping> _properties_if_disabled, Action<object> _warning = null)
         {
+            parent = null;
             toggle_name = _toggle_name;
             properties = props;
             properties_if_disabled = _properties_if_disabled;
             warning = _warning;
+
+            SetUpParents();
+        }
+
+        public override void SetUpParents()
+        {
+            if (properties != null)
+            {
+                foreach (var p in properties)
+                {
+                    p.parent = this;
+                    p.SetUpParents();
+                } 
+            }
+            if (properties_if_disabled != null)
+            {
+                foreach (var p in properties_if_disabled)
+                {
+                    p.parent = this;
+                    p.SetUpParents();
+                } 
+            }
         }
 
         public PropertyGroup DontDrawToggle()
@@ -40,55 +75,62 @@ namespace Equanimity
 
         public override void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, int depth = 0)
         {
+            // If we have a toggle, are we enabled? otherwise assume yes.
+            this.is_enabled = toggle_name != string.Empty ? (materialEditor.target as Material).GetFloat(toggle_name) == 1 : true;
+            
+            // If we have a perent, have our foreparents been all enabled?
+            if (this.parent == null)
+            {
+                this.propigated_enabled = this.is_enabled;
+            }
+            else
+            {
+                this.propigated_enabled = this.parent.propigated_enabled && this.is_enabled;
+            }
+
+            List<PropertyGrouping> props_to_draw = properties;
+
             // If a toggle is assigned, draw that.
             if (toggle_name != string.Empty && draw_toggle)
             {
                 gui.DrawProperty(materialEditor, gui.GetProp(toggle_name));
             }
-
-            bool should_draw = toggle_name != string.Empty ? (materialEditor.target as Material).GetFloat(toggle_name) == 1 : true;
-
-            List<PropertyGrouping> props_to_draw = properties;
-            if (!should_draw && properties_if_disabled != null)
-            {
-                props_to_draw = properties_if_disabled;
-                should_draw = true;
-            }
-
             
-
-
-            // If the toggle is enabled, or no toggle was assigned Draw every prop
-            if (should_draw)
+            // If we have a potential warning to display, invoke it
+            if (warning != null)
             {
-                if (warning != null)
+                warning(materialEditor.target);
+            }
+
+            // Don't let user edit disabled portions of shader
+            EditorGUI.BeginDisabledGroup(!this.propigated_enabled);
+            
+            // If we have rendered at a certain depth, render within boxes to better distinguish fields
+            if (depth > 0) {
+                Color old_color = GUI.backgroundColor;
+                GUI.backgroundColor = MilkySSAOGUI.secondary_color;
+                EditorGUILayout.BeginVertical(GUI.skin.box);
+            
+            
+                foreach (var p in props_to_draw)
                 {
-                    warning(materialEditor.target);
+                    
+                    p.Draw(gui, materialEditor, depth + 1);
                 }
 
-                if (depth > 0) {
-                    Color old_color = GUI.backgroundColor;
-                    GUI.backgroundColor = MilkySSAOGUI.secondary_color;
-                    EditorGUILayout.BeginVertical(GUI.skin.box);
-                
-                
-                    foreach (var p in props_to_draw)
-                    {
-                        p.Draw(gui, materialEditor, depth + 1);
-                    }
-
-                    EditorGUILayout.EndVertical();
-                    GUI.backgroundColor = old_color;
-                
-                }
-                else
+                EditorGUILayout.EndVertical();
+                GUI.backgroundColor = old_color;
+            
+            }
+            else
+            {
+                foreach (var p in props_to_draw)
                 {
-                    foreach (var p in props_to_draw)
-                    {
-                        p.Draw(gui, materialEditor, depth + 1);
-                    }
+                    p.Draw(gui, materialEditor, depth + 1);
                 }
             }
+            
+            EditorGUI.EndDisabledGroup();
         }
     }
 
@@ -97,6 +139,11 @@ namespace Equanimity
     {
         protected string prop_name;
 
+        public override void SetUpParents()
+        {
+            // Do nothing, we don't have children
+        }
+
         public Property(string _prop_name)
         {
             prop_name = _prop_name;
@@ -104,6 +151,7 @@ namespace Equanimity
 
         public override void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, int depth = 0)
         {
+            //GUI.contentColor = this.parent.propigated_enabled ? MilkySSAOGUI.enabled_color : MilkySSAOGUI.text_disabled_color;
             gui.DrawProperty(materialEditor, gui.GetProp(prop_name));
         }
     }
