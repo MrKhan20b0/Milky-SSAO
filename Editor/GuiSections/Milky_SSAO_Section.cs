@@ -71,8 +71,6 @@ namespace Equanimity
             {
                 this.propigated_enabled = this.parent.propigated_enabled && this.is_enabled;
             }
-
-            List<PropertyGrouping> props_to_draw = properties;
             
             // If we have a potential warning to display, invoke it
             if (warning != null)
@@ -90,7 +88,7 @@ namespace Equanimity
                 EditorGUILayout.BeginVertical(GUI.skin.box);
             
             
-                foreach (var p in props_to_draw)
+                foreach (var p in properties)
                 {
                     
                     p.Draw(gui, materialEditor, depth + 1);
@@ -102,7 +100,7 @@ namespace Equanimity
             }
             else
             {
-                foreach (var p in props_to_draw)
+                foreach (var p in properties)
                 {
                     p.Draw(gui, materialEditor, depth + 1);
                 }

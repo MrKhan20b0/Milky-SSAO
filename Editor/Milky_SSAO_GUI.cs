@@ -48,7 +48,7 @@ public sealed class MilkySSAOGUI : ShaderGUI
         return currentMat.IsKeywordEnabled(keyword);
     }
 
-    public void SetShaderKeyword(MaterialEditor editor, string keyword, bool enable)
+    public void SetShaderKeywordForTargets(MaterialEditor editor, string keyword, bool enable)
     {
         foreach (Material mat in editor.targets)
         {
@@ -102,15 +102,17 @@ public sealed class MilkySSAOGUI : ShaderGUI
         largeLabelStyle.fontStyle = FontStyle.Bold; 
         largeLabelStyle.normal.textColor = Color.white; 
 
+        // Get rects for header and toggles
         var rect = EditorGUILayout.GetControlRect();
-        var toggle_rect = new Rect(rect.x, rect.y, 13f, 13f);
+        var toggle_rect = new Rect(rect.x, rect.y, 17f, 18f);
 
         bool has_toggle = section.HasKeywordToggle();
         bool toggle_value = true;
-        bool show_mixed = false;
+        bool show_mixed = false; // show mixed values when multiple mats selcted
         
         if (has_toggle)
         {
+            // Offset header and change color of header depending if section is enabled or not
             largeLabelStyle.contentOffset = new Vector2(15, 0);
             largeLabelStyle.normal.textColor = KeyWordEnabled(section.GetToggleName()) ? Color.white : header_disabled_color; 
 
@@ -120,25 +122,29 @@ public sealed class MilkySSAOGUI : ShaderGUI
             if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && toggle_rect.Contains(Event.current.mousePosition))
             {
                 toggle_value = !toggle_value;
-                SetShaderKeyword(editor, section.GetToggleName(), toggle_value);
+                SetShaderKeywordForTargets(editor, section.GetToggleName(), toggle_value);
                 Event.current.Use();
             }
+
             show_mixed = ShouldShowToggleMixedValue(editor, section.GetToggleName());
         }
 
-       
-        GUI.contentColor = toggle_value || show_mixed ? enabled_color : header_disabled_color;
+        // Draw foldout header, color it depending if enabled or if any are enabled if multiple mats selected
+        GUI.contentColor = (toggle_value || show_mixed) ? enabled_color : header_disabled_color;
         fo_state = EditorGUI.BeginFoldoutHeaderGroup(rect, fo_state, name, largeLabelStyle);
         GUI.contentColor = enabled_color;
-        EditorGUI.BeginChangeCheck();
-        if (fo_state)
-            {BeginWindow();}
 
+        // Draw toggle
         if (has_toggle) {
             EditorGUI.showMixedValue = show_mixed;
             EditorGUI.Toggle(rect, string.Empty, toggle_value);
             EditorGUI.showMixedValue = false;
         }
+        
+        // If this section is folded out, draw window
+        if (fo_state)
+            {BeginWindow();}
+
         return fo_state;
     }
 
@@ -149,7 +155,6 @@ public sealed class MilkySSAOGUI : ShaderGUI
 
         EditorGUILayout.EndFoldoutHeaderGroup();
         //EditorGUI.indentLevel--;
-        EditorGUI.EndChangeCheck();
         EditorGUILayout.Space(20);
     }
 
