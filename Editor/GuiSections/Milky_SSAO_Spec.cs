@@ -36,7 +36,7 @@ namespace Equanimity
                         new Property("_Specular_Tint"),
                     })
                 }
-            ).DontDrawToggle();
+            );
         }
     }
 }

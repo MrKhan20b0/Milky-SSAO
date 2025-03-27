@@ -56,13 +56,13 @@ namespace Equanimity
                         }
                     ),
                 }
-            ).DontDrawToggle();
+            );
 
             flat_shade_group = new PropertyGroup(
                 new List<PropertyGrouping>(){
                         new Property("_Flat_Diffuse_Tint"), 
                 }
-            ).DontDrawToggle();
+            );
 
         }
 

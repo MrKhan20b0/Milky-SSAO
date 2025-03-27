@@ -25,7 +25,7 @@ namespace Equanimity
                         new Property("_MatCapMask"),
                         }
                     )}
-            ).DontDrawToggle();
+            );
         }
     }
 }

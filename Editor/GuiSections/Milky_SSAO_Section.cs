@@ -28,7 +28,6 @@ namespace Equanimity
 
     public class PropertyGroup : PropertyGrouping
     {
-        protected bool draw_toggle = true;
         public string toggle_name {get; protected set;}
         
         protected List<PropertyGrouping> properties;
@@ -58,12 +57,6 @@ namespace Equanimity
             }
         }
 
-        public PropertyGroup DontDrawToggle()
-        {
-            draw_toggle = false;
-            return this;
-        }
-
         public override void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, int depth = 0)
         {
             // If we have a toggle, are we enabled? otherwise assume yes.
@@ -80,12 +73,6 @@ namespace Equanimity
             }
 
             List<PropertyGrouping> props_to_draw = properties;
-
-            // If a toggle is assigned, draw that.
-            if (toggle_name != string.Empty && draw_toggle)
-            {
-                gui.DrawProperty(materialEditor, gui.GetProp(toggle_name));
-            }
             
             // If we have a potential warning to display, invoke it
             if (warning != null)

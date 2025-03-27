@@ -55,7 +55,7 @@ namespace Equanimity
                         }
                     ),
                 }
-            ).DontDrawToggle();
+            );
         }
     }
 }

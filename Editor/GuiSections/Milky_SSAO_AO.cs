@@ -19,11 +19,13 @@ namespace Equanimity
                 new List<PropertyGrouping>(){
                     new Property("_AO_Color"),
 
+                    new Property("USE_BAKED_AO"),
                     new PropertyGroup("USE_BAKED_AO", new List<PropertyGrouping>(){
                         new Property("_Baked_AO_Map"), 
                         new Property("_Baked_AO_Intensity")}
                     ),
 
+                    new Property("USE_SSAO"),
                     new PropertyGroup("USE_SSAO", new List<PropertyGrouping>(){
                         new Property("_SSAO_Intensity"), 
                         new Property("_Kernel_Samples"), 
@@ -39,7 +41,7 @@ namespace Equanimity
                     )
                     
                 }
-            ).DontDrawToggle();
+            );
         }
     }
 }

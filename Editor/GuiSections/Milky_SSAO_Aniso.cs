@@ -29,7 +29,7 @@ namespace Equanimity
 
                     new PropertyGroup(new List<PropertyGrouping>(){new Property("_Anisio_Amt")})
                 }
-            ).DontDrawToggle();
+            );
         }
     }
 }
