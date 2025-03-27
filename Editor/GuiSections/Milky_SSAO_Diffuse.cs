@@ -11,6 +11,7 @@ namespace Equanimity
 {
     public class MilkySSAODiffuse : MilkySSAOSection
     {
+        PropertyGroup flat_shade_group;
 
         public MilkySSAODiffuse()  {
             title = "Diffuse Shading";
@@ -54,12 +55,24 @@ namespace Equanimity
                         new Property("DIFFUSE_AFFECTED_BY_SHADOW"), 
                         }
                     ),
-                },
+                }
+            ).DontDrawToggle();
 
+            flat_shade_group = new PropertyGroup(
                 new List<PropertyGrouping>(){
                         new Property("_Flat_Diffuse_Tint"), 
                 }
             ).DontDrawToggle();
+
+        }
+
+        public override void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties) { 
+            // TODO: This should be controlled by a keyword selection
+            if (gui.KeyWordEnabled(prop_group.toggle_name)) {
+                prop_group.Draw(gui, materialEditor); 
+            } else {
+                flat_shade_group.Draw(gui, materialEditor);
+            }
         }
     }
 }
