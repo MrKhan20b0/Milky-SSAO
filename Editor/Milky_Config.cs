@@ -30,6 +30,7 @@ public sealed class GConfig
     }
 
     public static string version { get; private set; } = "?";
+    public static string github_url { get; private set; } = "https://github.com/MrKhan20b0/Milky-SSAO";
 
     // // Used by DataTexDrawer & sRGBTexDrawer
     // //      On each OnGUI, check if the texture is correct.
@@ -65,6 +66,14 @@ public sealed class GConfig
                 else
                 {
                     Debug.LogWarning("package.json does not contain \"version\"");
+                }
+
+                if (data.ContainsKey("url")) {
+                    github_url = data["url"].ToString();
+                }
+                else
+                {
+                    Debug.LogWarning("package.json does not contain \"url\"");
                 }
             }
             else

@@ -20,7 +20,8 @@ public sealed class MilkySSAOGUI : ShaderGUI
     static public Color secondary_color = new Color(0.9f,0.8f,0.8f, 1f);  
     static public Color primary_color = new Color(0.9f,0.85f,0.85f, 1f);  
     static public Color default_bgColor;
-    static public Color disabled_color = new Color(0.75f, 0.75f, 0.75f);
+    static public Color text_disabled_color = new Color(0.45f, 0.45f, 0.45f);
+    static public Color header_disabled_color = new Color(0.75f, 0.75f, 0.75f);
     static public Color enabled_color = new Color(1f, 1f, 1f);
 
     static List<MilkySSAOSection> sections = new List<MilkySSAOSection>() {
@@ -76,6 +77,24 @@ public sealed class MilkySSAOGUI : ShaderGUI
         return false;
     }
 
+    public bool BeginStaticSection(ref bool fo_state, string name)
+    {
+        GUIStyle largeLabelStyle = new GUIStyle(EditorStyles.foldoutHeader);
+        largeLabelStyle.fontSize = 15;
+        largeLabelStyle.fontStyle = FontStyle.Bold; 
+        largeLabelStyle.normal.textColor = Color.white; 
+
+        var rect = EditorGUILayout.GetControlRect();
+
+        fo_state = EditorGUI.BeginFoldoutHeaderGroup(rect, fo_state, name, largeLabelStyle);
+        GUI.contentColor = enabled_color;
+        EditorGUI.BeginChangeCheck();
+        if (fo_state)
+            {BeginWindow();}
+
+        return fo_state;
+    }
+
     public bool BeginSection(ref bool fo_state, string name, MilkySSAOSection section, Material mat, MaterialEditor editor)
     {
         GUIStyle largeLabelStyle = new GUIStyle(EditorStyles.foldoutHeader);
@@ -93,7 +112,7 @@ public sealed class MilkySSAOGUI : ShaderGUI
         if (has_toggle)
         {
             largeLabelStyle.contentOffset = new Vector2(15, 0);
-            largeLabelStyle.normal.textColor = KeyWordEnabled(section.GetToggleName()) ? Color.white : new Color(0.5f,0.5f,0.5f); 
+            largeLabelStyle.normal.textColor = KeyWordEnabled(section.GetToggleName()) ? Color.white : header_disabled_color; 
 
             toggle_value = mat.GetFloat(section.GetToggleName()) == 1;
             
@@ -108,7 +127,7 @@ public sealed class MilkySSAOGUI : ShaderGUI
         }
 
        
-        GUI.contentColor = toggle_value || show_mixed ? enabled_color : disabled_color;
+        GUI.contentColor = toggle_value || show_mixed ? enabled_color : header_disabled_color;
         fo_state = EditorGUI.BeginFoldoutHeaderGroup(rect, fo_state, name, largeLabelStyle);
         GUI.contentColor = enabled_color;
         EditorGUI.BeginChangeCheck();
@@ -151,16 +170,23 @@ public sealed class MilkySSAOGUI : ShaderGUI
         GUIStyle largeLabelStyle = new GUIStyle(GUI.skin.label);
         largeLabelStyle.fontSize = 15; // Set the font size to 40 (you can adjust this value)
         largeLabelStyle.fontStyle = FontStyle.Bold; // Optional: set the font style to bold
-        largeLabelStyle.normal.textColor = Color.white; // Optional: change the text color
         largeLabelStyle.alignment = TextAnchor.MiddleCenter;
         largeLabelStyle.normal.textColor = MilkySSAOGUI.secondary_color;
 
-        // Use the custom style to display a large label
-        EditorGUILayout.BeginVertical();
-        GUILayout.FlexibleSpace();
-        EditorGUILayout.LabelField($"Milky SSAO    {GConfig.version}", largeLabelStyle);
-        GUILayout.FlexibleSpace();
-        EditorGUILayout.EndVertical();
+        Rect rect = EditorGUILayout.GetControlRect();
+        if (rect.Contains(Event.current.mousePosition))
+        {
+            // On mouse hover, make the header white
+            largeLabelStyle.normal.textColor = Color.white;
+
+            // On click, open up github page
+            if (Event.current.type == EventType.MouseDown)
+            {
+                Application.OpenURL(GConfig.github_url);
+            }
+        }
+        
+        EditorGUI.LabelField(rect, $"Milky SSAO    {GConfig.version}", largeLabelStyle);
     }
 
     // public override void ValidateMaterial(Material material)
@@ -175,7 +201,6 @@ public sealed class MilkySSAOGUI : ShaderGUI
 
     public override void OnGUI(MaterialEditor materialEditor, MaterialProperty[] _properties)
     {
-        Debug.Log(GUI.contentColor);
         properties = _properties;
 
         MilkySSAOGUI.default_bgColor = GUI.backgroundColor;
@@ -222,11 +247,11 @@ public sealed class MilkySSAOGUI : ShaderGUI
         
         // Render static sections.
         // Static sections are not generic enough to be rendered through MilkySSAOSection drawing
-        // if (BeginSection(ref fo_render, "Rendering"))
-        // {
-        //     MilkySSAORendering.Draw(this, materialEditor, this.properties);
-        // }
-        // EndSection(fo_render);
+        if (BeginStaticSection(ref fo_render, "Rendering"))
+        {
+            MilkySSAORendering.Draw(this, materialEditor, this.properties);
+        }
+        EndSection(fo_render);
         return;
     }
 
