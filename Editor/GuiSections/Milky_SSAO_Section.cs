@@ -30,18 +30,17 @@ namespace Equanimity
     {
         protected bool draw_toggle = true;
         public string toggle_name {get; protected set;}
+        
         protected List<PropertyGrouping> properties;
         protected List<PropertyGrouping> properties_if_disabled = null;
         protected Action<object> warning;
 
         public PropertyGroup(List<PropertyGrouping> props, Action<object> _warning = null) : this(string.Empty, props, _warning) {}
-        public PropertyGroup(string _toggle_name, List<PropertyGrouping> props, Action<object> _warning = null) : this(_toggle_name, props, null, _warning) {}
-        public PropertyGroup(string _toggle_name, List<PropertyGrouping> props, List<PropertyGrouping> _properties_if_disabled, Action<object> _warning = null)
+        public PropertyGroup(string _toggle_name, List<PropertyGrouping> props, Action<object> _warning = null) 
         {
             parent = null;
             toggle_name = _toggle_name;
             properties = props;
-            properties_if_disabled = _properties_if_disabled;
             warning = _warning;
 
             SetUpParents();
@@ -52,14 +51,6 @@ namespace Equanimity
             if (properties != null)
             {
                 foreach (var p in properties)
-                {
-                    p.parent = this;
-                    p.SetUpParents();
-                } 
-            }
-            if (properties_if_disabled != null)
-            {
-                foreach (var p in properties_if_disabled)
                 {
                     p.parent = this;
                     p.SetUpParents();
