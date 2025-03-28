@@ -9,7 +9,7 @@ using System;
 
 namespace Equanimity
 {
-    public class MilkySSAOAO : MilkySSAOSection
+    public class MilkySSAOAO : MilkySection
     {
         public MilkySSAOAO() {
             title = "Ambient Occlusion";

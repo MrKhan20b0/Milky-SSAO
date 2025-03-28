@@ -15,7 +15,7 @@ namespace Equanimity
         public void DrawSection(MilkySSAOGUI gui, MaterialEditor materialEditor);
     }
 
-    public abstract class MilkySSAOSection : IMilkySection
+    public abstract class MilkySection : IMilkySection
     {
         public string title;
         public bool fo_state = true;
@@ -101,7 +101,7 @@ namespace Equanimity
         }
     }
 
-    public abstract class MilkySSAOStaticSection : IMilkySection
+    public abstract class MilkyStaticSection : IMilkySection
     {
         public bool fo_state = true;
         public string name = "Rendering";

@@ -9,7 +9,7 @@ using System;
 
 namespace Equanimity
 {
-    public class MilkySSAOMatCap : MilkySSAOSection
+    public class MilkySSAOMatCap : MilkySection
     {
 
         public MilkySSAOMatCap()  {

@@ -9,7 +9,7 @@ using System;
 
 namespace Equanimity
 {
-    public class MilkySSAODiffuse : MilkySSAOSection
+    public class MilkySSAODiffuse : MilkySection
     {
         PropertyGroup flat_shade_group;
 

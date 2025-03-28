@@ -9,7 +9,7 @@ using System;
 
 namespace Equanimity
 {
-    public class MilkySSAOGlitter : MilkySSAOSection
+    public class MilkySSAOGlitter : MilkySection
     {
         public MilkySSAOGlitter() {
 

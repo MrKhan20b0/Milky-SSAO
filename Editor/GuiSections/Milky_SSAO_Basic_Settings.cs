@@ -9,7 +9,7 @@ using System;
 
 namespace Equanimity
 {
-    public class MilkySSAOBasic : MilkySSAOSection
+    public class MilkySSAOBasic : MilkySection
     {
         //static private List<string> props = new List<string>() {"_MainTex", "_MainTex_Tint", "_BumpMap"};
         public MilkySSAOBasic() {

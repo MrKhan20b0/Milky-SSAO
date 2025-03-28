@@ -9,7 +9,7 @@ using System;
 
 namespace Equanimity
 {
-    public class MilkySSAORendering : MilkySSAOStaticSection
+    public class MilkySSAORendering : MilkyStaticSection
     {
         // Mirror of RenderQueue, but has additional queues
         enum ExtRenderQueue

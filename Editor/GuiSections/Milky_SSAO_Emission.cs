@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 
 namespace Equanimity
 {
-    public class MilkySSAOEmission : MilkySSAOSection
+    public class MilkySSAOEmission : MilkySection
     {
         public MilkySSAOEmission() 
         {
