@@ -18,9 +18,9 @@ namespace Equanimity
 
 
             prop_group = new PropertyGroup(
-                "USE_MATCAP",
                 new List<PropertyGrouping>(){
-                    new PropertyGroup(new List<PropertyGrouping>(){
+                    new Property("USE_MATCAP"),
+                    new PropertyGroup("USE_MATCAP", new List<PropertyGrouping>(){
                         new Property("_MatCap_Tint"), 
                         new Property("_MatCapMap"),
                         new Property("_MatCapMask"),

@@ -86,7 +86,7 @@ Shader "_equanimity/Milky_SSAO"
         //
         // Matcap
         //
-        [Toggle(USE_MATCAP)]     USE_MATCAP ("Enable Mat Cap", int) = 0
+        [Toggle(USE_MATCAP)]     USE_MATCAP ("1st Mat Cap", int) = 0
         [HideInInspector]       _MatCap_Tint ("MatCap Tint", Color) = (1, 1, 1, 1)
         [sRGBTex(_MatCap_Tint)] _MatCapMap  ("MatCap", 2D) = "white" {}
         [DataTex()]             _MatCapMask ("MatCapMask", 2D) = "white" {}
@@ -95,7 +95,7 @@ Shader "_equanimity/Milky_SSAO"
                                 _MatCap_Multiply ("Multiply", Range(0.0, 1)) = 0
 
 
-        [Toggle(USE_MATCAP_1)]  USE_MATCAP_1 ("Secondary Mat Cap", int) = 0
+        [Toggle(USE_MATCAP_1)]  USE_MATCAP_1 ("2nd Mat Cap", int) = 0
         [HideInInspector]       _MatCap_Tint_1 ("MatCap Tint", Color) = (1, 1, 1, 1)
         [sRGBTex(_MatCap_Tint_1)] _MatCapMap_1  ("MatCap", 2D) = "white" {}
         [DataTex()]             _MatCapMask_1 ("MatCapMask", 2D) = "white" {}
@@ -362,7 +362,7 @@ Shader "_equanimity/Milky_SSAO"
             float _MatCap_Replace;
             float _MatCap_Multiply;
 #endif
-#if defined(USE_MATCAP) && defined(USE_MATCAP_1)
+#if defined(USE_MATCAP_1)
             sampler2D _MatCapMap_1;
             sampler2D _MatCapMask_1;
             float4    _MatCap_Tint_1;
@@ -584,7 +584,7 @@ Shader "_equanimity/Milky_SSAO"
                 float4 albedo = tex2D(_MainTex, i.uv);
                 albedo.rgb = lerp(albedo.rgb, albedo.rgb * _MainTex_Tint.rgb, _MainTex_Tint.a);
 
-#ifdef USE_MATCAP
+#if defined(USE_MATCAP) || defined(USE_MATCAP_1)
                 {   // Mat cap
 
                     // create prjected basis vectors given the view direction s.t. viewProjUp is orthogonal to viewDir.
@@ -595,7 +595,8 @@ Shader "_equanimity/Milky_SSAO"
                     // Map normal relations to projected view to uv range. [-1,1] -> [0, 1]
                     float2 capUV = float2(dot(gLightData.N, viewProjRight), dot(gLightData.N, viewProjUp)) * 0.5 + float2(0.5, 0.5);
 
-                    {   // Matcap 1
+                    #ifdef USE_MATCAP
+                    {   // Matcap 0
                         float4 mat_col = tex2D(_MatCapMap, capUV);
                         mat_col = lerp(mat_col, mat_col * _MatCap_Tint, _MatCap_Tint.a);
 
@@ -609,9 +610,10 @@ Shader "_equanimity/Milky_SSAO"
                         // Add
                         albedo.rgb += mask * mat_col.rgb * _MatCap_Add;
                     }
+                    #endif
 
                     #ifdef USE_MATCAP_1
-                    {   // Matcap 2
+                    {   // Matcap 1
                         float4 mat_col = tex2D(_MatCapMap_1, capUV);
                         mat_col = lerp(mat_col, mat_col * _MatCap_Tint_1, _MatCap_Tint_1.a);
 
