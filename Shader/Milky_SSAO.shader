@@ -277,19 +277,33 @@ Shader "_equanimity/Milky_SSAO"
             sampler2D _BumpMap;
             //float _TransparencyHarshness;
 
+
+#if defined(USE_AO) && (defined(USE_BAKED_AO) || defined(USE_SSAO))
+            float4 _AO_Color;
+            float _SSAO_Intensity;
+#endif
+
+#if defined(USE_AO) && defined(USE_BAKED_AO)
             sampler2D _Baked_AO_Map;
             float _Baked_AO_Intensity;
+#endif
+
+#if defined(USE_AO) && defined(USE_SSAO)
             float _KernelRadius;
-            float _SSAO_Intensity;
+
             float _Bias;
-            float4 _AO_Color;
+
             float _Noise_Bias;
             float _Noise_Amount;
             float _Normal_Map_Depth_Str;
             float _Glow;
             float _SSAO_Drive;
             int _Kernel_Samples;
+            UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
+#endif
 
+
+#ifdef USE_DIFFUSE_SHADING
             float4 _Diffuse_Tint_0;
             float  _Diffuse_Band_0;
             float  _Diffuse_Blur_0;
@@ -308,24 +322,36 @@ Shader "_equanimity/Milky_SSAO"
             float _Diffuse_Border;
             float4 _Diffuse_Boarder_Tint;
             float _Diffuse_Border_Blur;
-
+#else
             float4 _Flat_Diffuse_Tint;
+#endif
 
+
+#ifdef USE_PBR_SPECULAR
             float _Metallic;
             sampler2D _MetallicMap;
             float _Roughness;
             float _Specular_Str;
             sampler2D _RoughnessMap;
             float4 _Specular_Tint;
+#endif
 
+
+#ifdef USE_MATCAP
             sampler2D _MatCapMap;
             sampler2D _MatCapMask;
             float4    _MatCap_Tint;
+#endif
 
+
+#ifdef USE_EMISION
             sampler2D _EmissionMap;
             sampler2D _EmissionMask;
             float4    _Emmission_Tint;
+#endif
 
+
+#ifdef USE_ANISO
             float _Anisio_Band_0;
             float _Anisio_Range_0;
             float _Anisio_Rotation_0;
@@ -335,7 +361,10 @@ Shader "_equanimity/Milky_SSAO"
             float4 _Anisio_Tint_0;
             float4 _Anisio_Tint_1;
             float _Anisio_Amt;
+#endif
 
+
+#ifdef USE_GLITTER
             float _Glitter_Density;
             float2 _Glitter_Aspect;
             float2 _Glitter_Offset;
@@ -353,9 +382,7 @@ Shader "_equanimity/Milky_SSAO"
             float _Glitter_Specular_Power;
             float _Glitter_Glow_Anim;
             sampler2D _Glitter_Mask;
-
-            UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
-            float4 _CameraDepthTexture_TexelSize;
+#endif
 
             // </UNIFORMS>
             v2f vert (appdata v)
@@ -659,6 +686,7 @@ Shader "_equanimity/Milky_SSAO"
                 // {   // OLD Style. Creates a marble like effect.
                 //     fixed4 base_color = lerp(_MainTex_Tint, _AO_Color, occlusion + diffuse);
                 //     return (base_color);
+
                 // }
 
                 float4 ambient = float4(unity_SHAr.w, unity_SHAg.w, unity_SHAb.w, 1);
@@ -669,7 +697,9 @@ Shader "_equanimity/Milky_SSAO"
                        out_c.rgb += specular.rgb;
                        out_c.rgb = out_c.rgb * (diffuse_col.rgb + ambient.rgb);
                     
+#if defined(USE_AO) && (defined(USE_BAKED_AO) || defined(USE_SSAO))
                        out_c.rgb = lerp(out_c.rgb, out_c.rgb * (occlusion * _AO_Color.rgb), _SSAO_Intensity *_AO_Color.a * occlusion);
+#endif
                        out_c.rgb += emmision.rgb;
 
 
