@@ -90,6 +90,18 @@ Shader "_equanimity/Milky_SSAO"
         [HideInInspector]       _MatCap_Tint ("MatCap Tint", Color) = (1, 1, 1, 1)
         [sRGBTex(_MatCap_Tint)] _MatCapMap  ("MatCap", 2D) = "white" {}
         [DataTex()]             _MatCapMask ("MatCapMask", 2D) = "white" {}
+                                _MatCap_Replace ("Replace", Range(0.0, 1)) = 1
+                                _MatCap_Add ("Add", Range(0.0, 1)) = 0
+                                _MatCap_Multiply ("Multiply", Range(0.0, 1)) = 0
+
+
+        [Toggle(USE_MATCAP_1)]  USE_MATCAP_1 ("Secondary Mat Cap", int) = 0
+        [HideInInspector]       _MatCap_Tint_1 ("MatCap Tint", Color) = (1, 1, 1, 1)
+        [sRGBTex(_MatCap_Tint_1)] _MatCapMap_1  ("MatCap", 2D) = "white" {}
+        [DataTex()]             _MatCapMask_1 ("MatCapMask", 2D) = "white" {}
+                                _MatCap_Replace_1 ("Replace", Range(0.0, 1)) = 1
+                                _MatCap_Add_1 ("Add", Range(0.0, 1)) = 0
+                                _MatCap_Multiply_1 ("Multiply", Range(0.0, 1)) = 0
 
 
         //
@@ -223,6 +235,7 @@ Shader "_equanimity/Milky_SSAO"
             #pragma shader_feature_local USE_DIFFUSE_SHADING
             #pragma shader_feature_local USE_PBR_SPECULAR
             #pragma shader_feature_local USE_MATCAP
+            #pragma shader_feature_local USE_MATCAP_1
             #pragma shader_feature_local INVERT_ROUGHNESS
             #pragma shader_feature_local USE_EMISION
             #pragma shader_feature_local USE_ANISO
@@ -345,6 +358,17 @@ Shader "_equanimity/Milky_SSAO"
             sampler2D _MatCapMap;
             sampler2D _MatCapMask;
             float4    _MatCap_Tint;
+            float _MatCap_Add;
+            float _MatCap_Replace;
+            float _MatCap_Multiply;
+#endif
+#if defined(USE_MATCAP) && defined(USE_MATCAP_1)
+            sampler2D _MatCapMap_1;
+            sampler2D _MatCapMask_1;
+            float4    _MatCap_Tint_1;
+            float _MatCap_Add_1;
+            float _MatCap_Replace_1;
+            float _MatCap_Multiply_1;
 #endif
 
 
@@ -571,12 +595,37 @@ Shader "_equanimity/Milky_SSAO"
                     // Map normal relations to projected view to uv range. [-1,1] -> [0, 1]
                     float2 capUV = float2(dot(gLightData.N, viewProjRight), dot(gLightData.N, viewProjUp)) * 0.5 + float2(0.5, 0.5);
 
-                    float4 mat_col = tex2D(_MatCapMap, capUV);
-                    mat_col = lerp(mat_col, mat_col * _MatCap_Tint, _MatCap_Tint.a);
+                    {   // Matcap 1
+                        float4 mat_col = tex2D(_MatCapMap, capUV);
+                        mat_col = lerp(mat_col, mat_col * _MatCap_Tint, _MatCap_Tint.a);
 
-                    // Replace and add matcap
-                    albedo.rgb = lerp(albedo.rgb, mat_col.rgb, tex2D(_MatCapMask, i.uv));
-                    albedo.rgb += mat_col.rgb * tex2D(_MatCapMask, i.uv).rgb;
+                        float mask = tex2D(_MatCapMask, i.uv);
+                        // Replace
+                        albedo.rgb = lerp(albedo.rgb, mat_col.rgb, _MatCap_Replace * mask);
+
+                        // multiply
+                        albedo.rgb = lerp(albedo.rgb, albedo.rgb*mat_col.rgb, _MatCap_Multiply * mask);
+
+                        // Add
+                        albedo.rgb += mask * mat_col.rgb * _MatCap_Add;
+                    }
+
+                    #ifdef USE_MATCAP_1
+                    {   // Matcap 2
+                        float4 mat_col = tex2D(_MatCapMap_1, capUV);
+                        mat_col = lerp(mat_col, mat_col * _MatCap_Tint_1, _MatCap_Tint_1.a);
+
+                        float mask = tex2D(_MatCapMask_1, i.uv);
+                        // Replace
+                        albedo.rgb = lerp(albedo.rgb, mat_col.rgb, _MatCap_Replace_1 * mask);
+
+                        // multiply
+                        albedo.rgb = lerp(albedo.rgb, albedo.rgb*mat_col.rgb, _MatCap_Multiply_1 * mask);
+
+                        // Add
+                        albedo.rgb += mask * mat_col.rgb * _MatCap_Add_1;
+                    }
+                    #endif
                 }
 #endif
 

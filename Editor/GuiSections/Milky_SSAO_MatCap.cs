@@ -16,6 +16,7 @@ namespace Equanimity
 
             title = "MatCap";
 
+
             prop_group = new PropertyGroup(
                 "USE_MATCAP",
                 new List<PropertyGrouping>(){
@@ -23,9 +24,22 @@ namespace Equanimity
                         new Property("_MatCap_Tint"), 
                         new Property("_MatCapMap"),
                         new Property("_MatCapMask"),
+                        new Property("_MatCap_Replace"),
+                        new Property("_MatCap_Multiply"),
+                        new Property("_MatCap_Add"),
+                        }),
+
+                    new Property("USE_MATCAP_1"),
+                    new PropertyGroup("USE_MATCAP_1", new List<PropertyGrouping>(){
+                        new Property("_MatCap_Tint_1"), 
+                        new Property("_MatCapMap_1"),
+                        new Property("_MatCapMask_1"),
+                        new Property("_MatCap_Replace_1"),
+                        new Property("_MatCap_Multiply_1"),
+                        new Property("_MatCap_Add_1"),
                         }
-                    )}
-            );
+                    ),
+            });
         }
     }
 }
