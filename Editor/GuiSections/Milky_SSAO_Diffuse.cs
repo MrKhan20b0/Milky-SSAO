@@ -66,7 +66,7 @@ namespace Equanimity
 
         }
 
-        public override void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties) { 
+        protected override void DrawContent(MilkySSAOGUI gui, MaterialEditor materialEditor) { 
             // TODO: This should be controlled by a keyword selection
             if (gui.KeyWordEnabled(prop_group.toggle_name)) {
                 prop_group.Draw(gui, materialEditor); 

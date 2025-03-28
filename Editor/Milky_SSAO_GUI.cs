@@ -24,7 +24,7 @@ public sealed class MilkySSAOGUI : ShaderGUI
     static public Color header_disabled_color = new Color(0.75f, 0.75f, 0.75f);
     static public Color enabled_color = new Color(1f, 1f, 1f);
 
-    static List<MilkySSAOSection> sections = new List<MilkySSAOSection>() {
+    static List<IMilkySection> sections = new List<IMilkySection>() {
         new MilkySSAOBasic(),
         new MilkySSAODiffuse(),
         new MilkySSAOAO(),
@@ -32,7 +32,9 @@ public sealed class MilkySSAOGUI : ShaderGUI
         new MilkySSAOMatCap(),
         new MilkySSAOEmission(),
         new MilkySSAOAniso(),
-        new MilkySSAOGlitter()
+        new MilkySSAOGlitter(),
+
+        new MilkySSAORendering()
     };
 
     private MaterialProperty[] properties;
@@ -77,98 +79,7 @@ public sealed class MilkySSAOGUI : ShaderGUI
         return false;
     }
 
-    public bool BeginStaticSection(ref bool fo_state, string name)
-    {
-        GUIStyle largeLabelStyle = new GUIStyle(EditorStyles.foldoutHeader);
-        largeLabelStyle.fontSize = 15;
-        largeLabelStyle.fontStyle = FontStyle.Bold; 
-        largeLabelStyle.normal.textColor = Color.white; 
 
-        var rect = EditorGUILayout.GetControlRect();
-
-        fo_state = EditorGUI.BeginFoldoutHeaderGroup(rect, fo_state, name, largeLabelStyle);
-        GUI.contentColor = enabled_color;
-        EditorGUI.BeginChangeCheck();
-        if (fo_state)
-            {BeginWindow();}
-
-        return fo_state;
-    }
-
-    public bool BeginSection(ref bool fo_state, string name, MilkySSAOSection section, Material mat, MaterialEditor editor)
-    {
-        GUIStyle largeLabelStyle = new GUIStyle(EditorStyles.foldoutHeader);
-        largeLabelStyle.fontSize = 15;
-        largeLabelStyle.fontStyle = FontStyle.Bold; 
-        largeLabelStyle.normal.textColor = Color.white; 
-
-        // Get rects for header and toggles
-        var rect = EditorGUILayout.GetControlRect();
-        var toggle_rect = new Rect(rect.x, rect.y, 17f, 18f);
-
-        bool has_toggle = section.HasKeywordToggle();
-        bool toggle_value = true;
-        bool show_mixed = false; // show mixed values when multiple mats selcted
-        
-        if (has_toggle)
-        {
-            // Offset header and change color of header depending if section is enabled or not
-            largeLabelStyle.contentOffset = new Vector2(15, 0);
-            largeLabelStyle.normal.textColor = KeyWordEnabled(section.GetToggleName()) ? Color.white : header_disabled_color; 
-
-            toggle_value = mat.GetFloat(section.GetToggleName()) == 1;
-            
-            // need to consume click event if it is over the toggle before the BeginFoldoutHeaderGroup can
-            if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && toggle_rect.Contains(Event.current.mousePosition))
-            {
-                toggle_value = !toggle_value;
-                SetShaderKeywordForTargets(editor, section.GetToggleName(), toggle_value);
-                Event.current.Use();
-            }
-
-            show_mixed = ShouldShowToggleMixedValue(editor, section.GetToggleName());
-        }
-
-        // Draw foldout header, color it depending if enabled or if any are enabled if multiple mats selected
-        GUI.contentColor = (toggle_value || show_mixed) ? enabled_color : header_disabled_color;
-        fo_state = EditorGUI.BeginFoldoutHeaderGroup(rect, fo_state, name, largeLabelStyle);
-        GUI.contentColor = enabled_color;
-
-        // Draw toggle
-        if (has_toggle) {
-            EditorGUI.showMixedValue = show_mixed;
-            EditorGUI.Toggle(rect, string.Empty, toggle_value);
-            EditorGUI.showMixedValue = false;
-        }
-        
-        // If this section is folded out, draw window
-        if (fo_state)
-            {BeginWindow();}
-
-        return fo_state;
-    }
-
-    public void EndSection(bool fo_state)
-    {
-        if (fo_state)
-            { EndWindow(); }
-
-        EditorGUILayout.EndFoldoutHeaderGroup();
-        //EditorGUI.indentLevel--;
-        EditorGUILayout.Space(20);
-    }
-
-    public void BeginWindow()
-    {
-        GUI.backgroundColor = MilkySSAOGUI.primary_color;
-        EditorGUILayout.BeginVertical(GUI.skin.window);
-    }
-
-    public void EndWindow()
-    {
-        EditorGUILayout.EndVertical();
-        GUI.backgroundColor = MilkySSAOGUI.default_bgColor;
-    }
 
     public void DrawShaderHeader()
     {
@@ -204,6 +115,45 @@ public sealed class MilkySSAOGUI : ShaderGUI
     //     //GConfig.force_texture_sRGB_check = true;
     // }
 
+    public static void BeginWindow()
+    {
+        GUI.backgroundColor = MilkySSAOGUI.primary_color;
+        EditorGUILayout.BeginVertical(GUI.skin.window);
+    }
+
+    public static void EndWindow()
+    {
+        EditorGUILayout.EndVertical();
+        GUI.backgroundColor = MilkySSAOGUI.default_bgColor;
+    }
+
+    private void ExperimentalBakeUniforms(Material material, MaterialEditor materialEditor)
+    {
+        bool frozen_shader = material.shader.name != "_equanimity/Milky_SSAO";
+        if (GUILayout.Button(frozen_shader ? "Use Original Shader" : "Bake Shader"))
+        {
+            if (!frozen_shader)
+            { 
+                MilkyOptimizer.BakeUniforms(material, properties);
+                return;
+            }
+            else
+            {
+                MilkyOptimizer.UseOriginalShader(material);
+            }
+        }
+
+        if (frozen_shader)
+        {
+            foreach (var prop in properties)
+            {
+                DrawProperty(materialEditor, prop);
+            }
+            return;
+        }
+    }
+
+
     public override void OnGUI(MaterialEditor materialEditor, MaterialProperty[] _properties)
     {
         properties = _properties;
@@ -212,51 +162,15 @@ public sealed class MilkySSAOGUI : ShaderGUI
         currentMat = materialEditor.target as Material;
 
 
-        // {   // Experimental
-        //     bool frozen_shader = material.shader.name != "_equanimity/Milky_SSAO";
-        //     if (GUILayout.Button(frozen_shader ? "Use Original Shader" : "Bake Shader"))
-        //     {
-        //         if (!frozen_shader)
-        //         { 
-        //             MilkyOptimizer.BakeUniforms(material, properties);
-        //             return;
-        //         }
-        //         else
-        //         {
-        //             MilkyOptimizer.UseOriginalShader(material);
-        //         }
-        //     }
-
-        //     if (frozen_shader)
-        //     {
-        //         foreach (var prop in properties)
-        //         {
-        //             DrawProperty(materialEditor, prop);
-        //         }
-        //         return;
-        //     }
-        // }
-
         GConfig.Init(currentMat.shader);                
         DrawShaderHeader();   
 
         // Render section
         foreach (var section in sections)
         {
-            if (BeginSection(ref section.fo_state, section.title, section, currentMat, materialEditor))
-            {
-                section.Draw(this, materialEditor, this.properties);
-            }
-            EndSection(section.fo_state);
+            section.DrawSection(this, materialEditor);
         }
         
-        // Render static sections.
-        // Static sections are not generic enough to be rendered through MilkySSAOSection drawing
-        if (BeginStaticSection(ref fo_render, "Rendering"))
-        {
-            MilkySSAORendering.Draw(this, materialEditor, this.properties);
-        }
-        EndSection(fo_render);
         return;
     }
 

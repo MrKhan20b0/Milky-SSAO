@@ -43,7 +43,7 @@ namespace Equanimity
             }
         }
 
-        new public static void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties)
+        protected override void DrawStaticContent(MilkySSAOGUI gui, MaterialEditor materialEditor)
         {
             Color old_color = GUI.backgroundColor;
 

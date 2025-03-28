@@ -9,150 +9,144 @@ using System;
 
 namespace Equanimity
 {
-    public abstract class PropertyGrouping 
+    
+    public interface IMilkySection
     {
-        // TODO: need a way to now if a parent group is enabled or not.
-        //       From there we can change how disabled portions are rendered.
-        //       The diffuse section may have a different way of rendering, may want to give it 
-        //       two root PropertyGroupings that it chooses to draw based on keywords
-
-        public PropertyGrouping parent;
-
-        public bool is_enabled;  // is this grouping enabled?
-        public bool propigated_enabled; // is the chain to the root enabled?
-
-        public abstract void SetUpParents();
-        public abstract void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, int depth = 0);
-
+        public void DrawSection(MilkySSAOGUI gui, MaterialEditor materialEditor);
     }
 
-    public class PropertyGroup : PropertyGrouping
-    {
-        public string toggle_name {get; protected set;}
-        
-        protected List<PropertyGrouping> properties;
-        protected List<PropertyGrouping> properties_if_disabled = null;
-        protected Action<object> warning;
-
-        public PropertyGroup(List<PropertyGrouping> props, Action<object> _warning = null) : this(string.Empty, props, _warning) {}
-        public PropertyGroup(string _toggle_name, List<PropertyGrouping> props, Action<object> _warning = null) 
-        {
-            parent = null;
-            toggle_name = _toggle_name;
-            properties = props;
-            warning = _warning;
-
-            SetUpParents();
-        }
-
-        public override void SetUpParents()
-        {
-            if (properties != null)
-            {
-                foreach (var p in properties)
-                {
-                    p.parent = this;
-                    p.SetUpParents();
-                } 
-            }
-        }
-
-        public override void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, int depth = 0)
-        {
-            // If we have a toggle, are we enabled? otherwise assume yes.
-            this.is_enabled = toggle_name != string.Empty ? (materialEditor.target as Material).GetFloat(toggle_name) == 1 : true;
-            
-            // If we have a perent, have our foreparents been all enabled?
-            if (this.parent == null)
-            {
-                this.propigated_enabled = this.is_enabled;
-            }
-            else
-            {
-                this.propigated_enabled = this.parent.propigated_enabled && this.is_enabled;
-            }
-            
-            // If we have a potential warning to display, invoke it
-            if (warning != null)
-            {
-                warning(materialEditor.target);
-            }
-
-            // Don't let user edit disabled portions of shader
-            EditorGUI.BeginDisabledGroup(!this.propigated_enabled);
-            
-            // If we have rendered at a certain depth, render within boxes to better distinguish fields
-            if (depth > 0) {
-                Color old_color = GUI.backgroundColor;
-                GUI.backgroundColor = MilkySSAOGUI.secondary_color;
-                EditorGUILayout.BeginVertical(GUI.skin.box);
-            
-            
-                foreach (var p in properties)
-                {
-                    
-                    p.Draw(gui, materialEditor, depth + 1);
-                }
-
-                EditorGUILayout.EndVertical();
-                GUI.backgroundColor = old_color;
-            
-            }
-            else
-            {
-                foreach (var p in properties)
-                {
-                    p.Draw(gui, materialEditor, depth + 1);
-                }
-            }
-            
-            EditorGUI.EndDisabledGroup();
-        }
-    }
-
-
-    public class Property : PropertyGrouping
-    {
-        protected string prop_name;
-
-        public override void SetUpParents()
-        {
-            // Do nothing, we don't have children
-        }
-
-        public Property(string _prop_name)
-        {
-            prop_name = _prop_name;
-        }
-
-        public override void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, int depth = 0)
-        {
-            //GUI.contentColor = this.parent.propigated_enabled ? MilkySSAOGUI.enabled_color : MilkySSAOGUI.text_disabled_color;
-            gui.DrawProperty(materialEditor, gui.GetProp(prop_name));
-        }
-    }
-
-
-    public abstract class MilkySSAOSection
+    public abstract class MilkySSAOSection : IMilkySection
     {
         public string title;
         public bool fo_state = true;
         protected PropertyGroup prop_group = null;
-        public virtual void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties) { prop_group.Draw(gui, materialEditor); }
+
+
+        public void DrawSection(MilkySSAOGUI gui, MaterialEditor materialEditor)
+        {
+            if (BeginSection(gui, materialEditor.target as Material, materialEditor)) {
+               DrawContent(gui, materialEditor);
+            }
+            EndSection();
+        }
+
+        protected virtual void DrawContent(MilkySSAOGUI gui, MaterialEditor materialEditor) { 
+                prop_group.Draw(gui, materialEditor); 
+        }
 
         public string GetToggleName() {return prop_group.toggle_name;}
         public bool   HasKeywordToggle()     {return prop_group.toggle_name != string.Empty;}
-    }
 
-    public abstract class MilkySSAOStaticSection
-    {
-        public static void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, MaterialProperty[] properties)
+        protected bool BeginSection(MilkySSAOGUI gui, Material mat, MaterialEditor editor)
         {
-            // Child classes must override this with "new"
-            throw new NotImplementedException();
+            GUIStyle largeLabelStyle = new GUIStyle(EditorStyles.foldoutHeader);
+            largeLabelStyle.fontSize = 15;
+            largeLabelStyle.fontStyle = FontStyle.Bold; 
+            largeLabelStyle.normal.textColor = Color.white; 
+
+            // Get rects for header and toggles
+            var rect = EditorGUILayout.GetControlRect();
+            var toggle_rect = new Rect(rect.x, rect.y, 17f, 18f);
+
+            bool has_toggle = HasKeywordToggle();
+            bool toggle_value = true;
+            bool show_mixed = false; // show mixed values when multiple mats selcted
+            
+            if (has_toggle)
+            {
+                // Offset header and change color of header depending if section is enabled or not
+                largeLabelStyle.contentOffset = new Vector2(15, 0);
+                largeLabelStyle.normal.textColor = gui.KeyWordEnabled(GetToggleName()) ? Color.white : MilkySSAOGUI.header_disabled_color; 
+
+                toggle_value = mat.GetFloat(GetToggleName()) == 1;
+                
+                // need to consume click event if it is over the toggle before the BeginFoldoutHeaderGroup can
+                if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && toggle_rect.Contains(Event.current.mousePosition))
+                {
+                    toggle_value = !toggle_value;
+                    gui.SetShaderKeywordForTargets(editor, GetToggleName(), toggle_value);
+                    Event.current.Use();
+                }
+
+                show_mixed = gui.ShouldShowToggleMixedValue(editor, GetToggleName());
+            }
+
+            // Draw foldout header, color it depending if enabled or if any are enabled if multiple mats selected
+            GUI.contentColor = (toggle_value || show_mixed) ? MilkySSAOGUI.enabled_color : MilkySSAOGUI.header_disabled_color;
+            fo_state = EditorGUI.BeginFoldoutHeaderGroup(rect, fo_state, title, largeLabelStyle);
+            GUI.contentColor = MilkySSAOGUI.enabled_color;
+
+            // Draw toggle
+            if (has_toggle) {
+                EditorGUI.showMixedValue = show_mixed;
+                EditorGUI.Toggle(rect, string.Empty, toggle_value);
+                EditorGUI.showMixedValue = false;
+            }
+            
+            // If this section is folded out, draw window
+            if (fo_state)
+                {MilkySSAOGUI.BeginWindow();}
+
+            return fo_state;
         }
 
-        public static bool IsEnabledAndDrawSection(MilkySSAOGUI gui, 
+        protected void EndSection()
+        {
+            if (fo_state)
+                { MilkySSAOGUI.EndWindow(); }
+
+            EditorGUILayout.EndFoldoutHeaderGroup();
+            //EditorGUI.indentLevel--;
+            EditorGUILayout.Space(20);
+        }
+    }
+
+    public abstract class MilkySSAOStaticSection : IMilkySection
+    {
+        public bool fo_state = true;
+        public string name = "Rendering";
+
+
+        public void DrawSection(MilkySSAOGUI gui, MaterialEditor materialEditor)
+        {
+            if (BeginStaticSection()) {
+               DrawStaticContent(gui, materialEditor);
+            }
+            EndStaticSection();
+        }
+
+        protected abstract void DrawStaticContent(MilkySSAOGUI gui, MaterialEditor materialEditor);
+
+
+        protected bool BeginStaticSection()
+        {
+            GUIStyle largeLabelStyle = new GUIStyle(EditorStyles.foldoutHeader);
+            largeLabelStyle.fontSize = 15;
+            largeLabelStyle.fontStyle = FontStyle.Bold; 
+            largeLabelStyle.normal.textColor = Color.white; 
+
+            var rect = EditorGUILayout.GetControlRect();
+
+            fo_state = EditorGUI.BeginFoldoutHeaderGroup(rect, fo_state, name, largeLabelStyle);
+            GUI.contentColor = MilkySSAOGUI.enabled_color;
+            EditorGUI.BeginChangeCheck();
+            if (fo_state)
+                {MilkySSAOGUI.BeginWindow();}
+
+            return fo_state;
+        }
+
+        protected void EndStaticSection()
+        {
+            if (fo_state)
+                { MilkySSAOGUI.EndWindow(); }
+
+            EditorGUILayout.EndFoldoutHeaderGroup();
+            //EditorGUI.indentLevel--;
+            EditorGUILayout.Space(20);
+        }
+
+        public bool IsEnabledAndDrawSection(MilkySSAOGUI gui, 
                                             MaterialEditor materialEditor, 
                                             string name, 
                                             List<string> props, 
@@ -182,7 +176,7 @@ namespace Equanimity
             return enabled;
         }
 
-        public static bool IsEnabledAndDrawToggle(MilkySSAOGUI gui, MaterialEditor materialEditor, string name)
+        public bool IsEnabledAndDrawToggle(MilkySSAOGUI gui, MaterialEditor materialEditor, string name)
         {
             Material targetMat = materialEditor.target as Material;
             MaterialProperty prop = gui.GetProp(name);
@@ -191,7 +185,7 @@ namespace Equanimity
             return targetMat.GetFloat(name) == 1;
         }
 
-        public static void DrawSection(MilkySSAOGUI gui, MaterialEditor materialEditor, List<string> props)
+        public void DrawSection(MilkySSAOGUI gui, MaterialEditor materialEditor, List<string> props)
         {
             foreach (string s in props)
             {
