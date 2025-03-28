@@ -9,6 +9,10 @@ Shader "_equanimity/Milky_SSAO"
         //
         // Basic Settings
         //
+        // TODO: we could organize properties by denoting their path in their display name
+        //       For ex: [sRGBTex(_MainTex_Tint)] _MainTex ("Albedo$Primary Textures", 2D) = "white" {}
+        //               _Diffuse_Tint_0   ("Diffuse Primary Tint$Diffuse Shading::Layer1", Color) = (0.8745099, 0.764706, 0.9568627, 0.9019608)
+        //       Otherwise we could make decorators, but that is more involved than string parsing
         [sRGBTex(_MainTex_Tint)] _MainTex ("Albedo", 2D) = "white" {}
         [HideInInspector]        _MainTex_Tint    ("Albedo Tint", Color) = (1, 1, 1, 1)
         [DataTex()]_BumpMap("Normal Map", 2D) = "bump" {}
@@ -92,8 +96,8 @@ Shader "_equanimity/Milky_SSAO"
         // Emission
         //
         [Toggle(USE_EMISION)]       USE_EMISION ("Enable Emission", int) = 0
-        [HideInInspector]          _Emmission_Tint ("Emission Tint", Color) = (1, 1, 1, 1)
         [sRGBTex(_Emmission_Tint)] _EmissionMap  ("Emission Map", 2D) = "white" {}
+        [HideInInspector]          _Emmission_Tint ("Emission Tint", Color) = (1, 1, 1, 1)
         [DataTex]                  _EmissionMask ("Emission Mask", 2D) = "white" {}
 
         //
