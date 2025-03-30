@@ -28,6 +28,7 @@ public sealed class MilkySSAOGUI : ShaderGUI
     // TODO: need a mapping from a materials properties name to its actula display name.
     static private Dictionary<string, string> propNameToDisplayName = new Dictionary<string, string>();
 
+    static private bool sections_built = false;
     static List<IMilkySection> sections = new List<IMilkySection>() {
         new MilkySSAOBasic(),
         new MilkySSAODiffuse(),
@@ -157,6 +158,55 @@ public sealed class MilkySSAOGUI : ShaderGUI
         }
     }
 
+    private void BuildSections()
+    {
+        if (!sections_built)
+        {
+            foreach (var p in properties)
+            {
+                int path_idx = p.displayName.IndexOf('$');
+                int conditional_path_idx = p.displayName.IndexOf('?');
+
+                List<string> path = null;
+                List<string> conditonal_path = null;
+                
+                // A path exists for this prop
+                if (path_idx > -1)
+                {
+                    // a conditional path exists for this prop
+                    if (conditional_path_idx > -1)
+                    {
+                        path = p.displayName.Substring(path_idx + 1, conditional_path_idx).Split('/').ToList();
+                        conditonal_path = p.displayName.Substring(conditional_path_idx + 1).Split('/').ToList();
+                    }
+                    else
+                    {
+                        path = p.displayName.Substring(path_idx + 1).Split('/').ToList();
+                    }
+
+                    propNameToDisplayName.Add(prop.name, prop.displayName.Substring(0, path_idx));
+
+                    foreach (var s in sections)
+                    {
+                        if (s.title == path[0])
+                        {
+                            s.AddProperty(p, path);
+                            if (conditonal_path != null) {
+                                s.AssigneToggleToGroup(p, conditonal_path);
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    propNameToDisplayName.Add(prop.name, prop.displayName);
+                }
+            }
+
+            sections_built = true;
+        }
+    }
+
 
     public override void OnGUI(MaterialEditor materialEditor, MaterialProperty[] _properties)
     {
@@ -166,7 +216,10 @@ public sealed class MilkySSAOGUI : ShaderGUI
         currentMat = materialEditor.target as Material;
 
 
-        GConfig.Init(currentMat.shader);                
+        GConfig.Init(currentMat.shader);
+
+        BuildSections()
+
         DrawShaderHeader();   
 
         // Render section

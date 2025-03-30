@@ -23,12 +23,12 @@ namespace Equanimity
 
         public void AddProperty(MaterialProperty prop, list<string> prop_paths)
         {
-            prop_group.AddProperty(prop, prop_paths, 0);
+            prop_group.AddProperty(prop, prop_paths, 1);
         }
 
-        public void AssigneToggleToGroup(string toggle_name, list<string> prop_paths)
+        public void AssignToggleToGroup(string toggle_name, list<string> prop_paths)
         {
-            
+            prop_group.AssigneToggleToGroup(prop, prop_paths, 1);
         }
 
         public void DrawSection(MilkySSAOGUI gui, MaterialEditor materialEditor)
