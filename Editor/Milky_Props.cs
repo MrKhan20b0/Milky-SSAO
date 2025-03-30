@@ -73,6 +73,40 @@ namespace Equanimity
             }
         }
 
+        public void AssigneToggleToGroup(string toggle_name, list<string> prop_paths, int path_idx)
+        {
+            // We found where we should place this group!
+            if (path_idx > properties.Count)
+            {
+                this.toggle_name = toggle_name;
+                return;
+            }
+            else
+            {
+                // Search for a property group that has to correct name in our path
+                bool found = false;
+                foreach(var p in properties)
+                {
+                    if (p is PropertyGroup && p.group_name == prop_paths[path_idx])
+                    {
+                        p.AssigneToggleToGroup(toggle_name, prop_paths, path_idx + 1);
+                        found = true;
+                        return;
+                    }
+                }
+
+                // If we could not find it, then you need to add it!
+                if (!found)
+                {
+                    var propGroup = new PropertyGroup();
+                    propGroup.group_name = prop_paths[path_idx];
+                    this.properties.Add(propGroup);
+                    propGroup.AssigneToggleToGroup(toggle_name, prop_paths, path_idx + 1);
+                }
+
+            }
+        }
+
         public override void SetUpParents()
         {
             if (properties != null)

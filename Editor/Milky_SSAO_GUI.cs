@@ -24,6 +24,10 @@ public sealed class MilkySSAOGUI : ShaderGUI
     static public Color header_disabled_color = new Color(0.75f, 0.75f, 0.75f);
     static public Color enabled_color = new Color(1f, 1f, 1f);
 
+
+    // TODO: need a mapping from a materials properties name to its actula display name.
+    static private Dictionary<string, string> propNameToDisplayName = new Dictionary<string, string>();
+
     static List<IMilkySection> sections = new List<IMilkySection>() {
         new MilkySSAOBasic(),
         new MilkySSAODiffuse(),

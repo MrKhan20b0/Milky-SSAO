@@ -26,6 +26,11 @@ namespace Equanimity
             prop_group.AddProperty(prop, prop_paths, 0);
         }
 
+        public void AssigneToggleToGroup(string toggle_name, list<string> prop_paths)
+        {
+            
+        }
+
         public void DrawSection(MilkySSAOGUI gui, MaterialEditor materialEditor)
         {
             if (BeginSection(gui, materialEditor.target as Material, materialEditor)) {
