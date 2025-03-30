@@ -21,6 +21,10 @@ namespace Equanimity
         public bool fo_state = true;
         protected PropertyGroup prop_group = null;
 
+        public void AddProperty(MaterialProperty prop, list<string> prop_paths)
+        {
+            prop_group.AddProperty(prop, prop_paths, 0);
+        }
 
         public void DrawSection(MilkySSAOGUI gui, MaterialEditor materialEditor)
         {

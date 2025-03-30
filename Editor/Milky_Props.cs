@@ -23,10 +23,11 @@ namespace Equanimity
 
     public class PropertyGroup : PropertyGrouping
     {
+        public string group_name;
         public string toggle_name {get; protected set;}
         
         protected List<PropertyGrouping> properties;
-        protected List<PropertyGrouping> properties_if_disabled = null;
+
         protected Action<object> warning;
 
         public PropertyGroup(List<PropertyGrouping> props, Action<object> _warning = null) : this(string.Empty, props, _warning) {}
@@ -38,6 +39,38 @@ namespace Equanimity
             warning = _warning;
 
             SetUpParents();
+        }
+
+        public void AddProperty(MaterialProperty prop, list<string> prop_paths, int path_idx)
+        {
+            // We found where we should place this group!
+            if (path_idx > properties.Count)
+            {
+                properties.Add(new Property(prop.name));
+            }
+            else
+            {
+                // Search for a property group that has to correct name in our path
+                bool found = false;
+                foreach(var p in properties)
+                {
+                    if (p is PropertyGroup && p.group_name == prop_paths[path_idx])
+                    {
+                        p.AddProperty(prop, prop_paths, path_idx + 1);
+                        found = true;
+                        break;
+                    }
+                }
+
+                // If we could not find it, then you need to add it!
+                if (!found)
+                {
+                    var propGroup = new PropertyGroup();
+                    propGroup.group_name = prop_paths[path_idx];
+                    this.properties.Add(propGroup);
+                    propGroup.AddProperty(prop, prop_paths, path_idx + 1);
+                }
+            }
         }
 
         public override void SetUpParents()
