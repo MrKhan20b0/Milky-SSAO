@@ -29,6 +29,8 @@ namespace Equanimity
         protected List<PropertyGrouping> properties_if_disabled = null;
         protected Action<object> warning;
 
+        protected Color old_color;
+        
         public PropertyGroup(List<PropertyGrouping> props, Action<object> _warning = null) : this(string.Empty, props, _warning) {}
         public PropertyGroup(string _toggle_name, List<PropertyGrouping> props, Action<object> _warning = null) 
         {
@@ -52,10 +54,24 @@ namespace Equanimity
             }
         }
 
+        protected void BeginBox()
+        {
+            old_color = GUI.backgroundColor;
+            GUI.backgroundColor = MilkySSAOGUI.secondary_color;
+            EditorGUILayout.BeginVertical(GUI.skin.box);
+        }
+
+        protected void EndBox()
+        {
+            EditorGUILayout.EndVertical();
+            GUI.backgroundColor = old_color;
+        }
+
         public override void Draw(MilkySSAOGUI gui, MaterialEditor materialEditor, int depth = 0)
         {
             // If we have a toggle, are we enabled? otherwise assume yes.
-            this.is_enabled = toggle_name != string.Empty ? (materialEditor.target as Material).GetFloat(toggle_name) == 1 : true;
+            Material material = materialEditor.target as Material;
+            this.is_enabled = toggle_name != string.Empty ? material.GetFloat(toggle_name) == 1 : true;
             
             // If we have a perent, have our foreparents been all enabled?
             if (this.parent == null)
@@ -77,21 +93,15 @@ namespace Equanimity
             EditorGUI.BeginDisabledGroup(!this.propigated_enabled);
             
             // If we have rendered at a certain depth, render within boxes to better distinguish fields
-            if (depth > 0) {
-                Color old_color = GUI.backgroundColor;
-                GUI.backgroundColor = MilkySSAOGUI.secondary_color;
-                EditorGUILayout.BeginVertical(GUI.skin.box);
-            
-            
+            if (depth > 0)
+            {   
+                BeginBox();
                 foreach (var p in properties)
                 {
                     
                     p.Draw(gui, materialEditor, depth + 1);
                 }
-
-                EditorGUILayout.EndVertical();
-                GUI.backgroundColor = old_color;
-            
+                EndBox();
             }
             else
             {

@@ -19,9 +19,31 @@ namespace Equanimity
                 new List<PropertyGrouping>(){
                         new Property("_MainTex"), 
                         new Property("_MainTex_Tint"),
+                        new Property("OKLAB_HSV_SHIFT"),
+                        new PropertyGroup("OKLAB_HSV_SHIFT", new List<PropertyGrouping>(){
+                                new Property("_HSV_Mask"),
+                                new Property("_Hue_Shift"),
+                                new Property("_Saturation_Shift"),
+                                new Property("_Value_Shift")
+                            },
+                            ShowBakeHSVButton
+                        ),
                         new Property("_BumpMap"),
                 }
             );
+        }
+
+        static public void ShowBakeHSVButton(object _mat)
+        {
+            Material mat = _mat as Material; 
+            if (mat.GetFloat("OKLAB_HSV_SHIFT") == 1){
+                if (GUILayout.Button("Bake HSV into new texture"));
+                {
+                    Debug.LogError("Not implemented!");
+                }
+                EditorGUILayout.HelpBox(@"Baking HSV into a new texture is recommended", MessageType.Info);
+
+            }
         }
     }
 }
