@@ -15,6 +15,11 @@ Shader "_equanimity/Milky_SSAO"
         //       Otherwise we could make decorators, but that is more involved than string parsing
         [sRGBTex(_MainTex_Tint)] _MainTex ("Albedo", 2D) = "white" {}
         [HideInInspector]        _MainTex_Tint    ("Albedo Tint", Color) = (1, 1, 1, 1)
+        [Toggle(OKLAB_HSV_SHIFT)] OKLAB_HSV_SHIFT ("Adjust Hue Saturation Value", int) = 0
+        [DataTex] _HSV_Mask ("Mask", 2D) = "white" {}
+        _Hue_Shift  ("Hue", Range(-6.12, 6.12)) = 0 
+        _Saturation_Shift  ("Saturation", Range(0, 2)) = 1
+        _Value_Shift  ("Value", Range(0, 2)) = 1
         [DataTex()]_BumpMap("Normal Map", 2D) = "bump" {}
         //_TransparencyHarshness ("Transparency Harshness", Range(0, 100)) = 0
 
@@ -243,6 +248,7 @@ Shader "_equanimity/Milky_SSAO"
             #pragma shader_feature_local USE_GEOMETRIC_ROUGHNESS
             #pragma shader_feature_local USE_GLITTER
             #pragma shader_feature_local _GLITTER_SHAPE_CIRCLE _GLITTER_SHAPE_SQUARE
+            #pragma shader_feature_local OKLAB_HSV_SHIFT
             
 
             #include "UnityCG.cginc"
@@ -253,6 +259,7 @@ Shader "_equanimity/Milky_SSAO"
             #include "Milky_SSAO_Util.cginc"
             #include "Milky_SSAO_PBR.cginc"
             #include "Kajiya_Kay.cginc"
+            #include "oklab.cginc"
             
 
 
@@ -292,6 +299,10 @@ Shader "_equanimity/Milky_SSAO"
             sampler2D _MainTex;
             float4 _MainTex_Tint;
             sampler2D _BumpMap;
+            sampler2D _HSV_Mask;
+            float _Hue_Shift;
+            float _Value_Shift;
+            float _Saturation_Shift;
             //float _TransparencyHarshness;
 
 
@@ -581,9 +592,17 @@ Shader "_equanimity/Milky_SSAO"
 #endif
                 
 
-                float4 albedo = tex2D(_MainTex, i.uv);
+                float4 albedo = tex2D(_MainTex, i.uv);                
                 albedo.rgb = lerp(albedo.rgb, albedo.rgb * _MainTex_Tint.rgb, _MainTex_Tint.a);
 
+#ifdef OKLAB_HSV_SHIFT
+                // OKLab Hue, Saturation, Value
+                {
+                    float3 oklab_color = linear_srgb_to_oklab(albedo.xyz);
+                    oklab_color = oklab_hue_shift(oklab_color, _Hue_Shift, _Value_Shift, _Saturation_Shift);
+                    albedo.xyz = lerp(albedo.xyz, saturate(oklab_to_linear_srgb(oklab_color)), tex2D(_HSV_Mask, i.uv));
+                }
+#endif
 #if defined(USE_MATCAP) || defined(USE_MATCAP_1)
                 {   // Mat cap
 
