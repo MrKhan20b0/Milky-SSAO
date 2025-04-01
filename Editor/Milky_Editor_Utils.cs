@@ -16,6 +16,8 @@ public static class MilkyUtils
     {
         foreach (Material mat in editor.targets)
         {
+            EditorUtility.DisplayProgressBar("Baking Textures", "Preparing to bake", 1f);
+
             // Get main texture
             Texture2D albedo = mat.GetTexture("_MainTex") as Texture2D;
             if (albedo == null)
@@ -85,6 +87,7 @@ public static class MilkyUtils
             }
         }
 
+        EditorUtility.ClearProgressBar();
     }
 }
 }
