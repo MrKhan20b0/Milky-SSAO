@@ -46,6 +46,9 @@ Shader "Unlit/Milky_HSV_Baker"
             float _Value_Shift;
             float _Saturation_Shift;
 
+            #include "Milky_SSAO_Globals.cginc"
+            #include "Milky_SSAO_Util.cginc"
+
             v2f vert (appdata v)
             {
                 v2f o;
@@ -56,17 +59,7 @@ Shader "Unlit/Milky_HSV_Baker"
 
             fixed4 frag (v2f i) : SV_Target
             {
-                float4 albedo = tex2D(_MainTex, i.uv);                
-                albedo.rgb = lerp(albedo.rgb, albedo.rgb * _MainTex_Tint.rgb, _MainTex_Tint.a);
-
-                // OKLab Hue, Saturation, Value
-                {
-                    float3 oklab_color = linear_srgb_to_oklab(albedo.xyz);
-                    oklab_color = oklab_hue_shift(oklab_color, _Hue_Shift, _Value_Shift, _Saturation_Shift);
-                    albedo.xyz = lerp(albedo.xyz, saturate(oklab_to_linear_srgb(oklab_color)), tex2D(_HSV_Mask, i.uv));
-                }
-
-                return albedo;
+                return get_albedo_oklab(i.uv);
             }
             ENDCG
         }

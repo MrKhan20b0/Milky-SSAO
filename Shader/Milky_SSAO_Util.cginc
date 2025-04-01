@@ -61,3 +61,25 @@ inline float calc_diffuse_range(in float _band,
     diffuse = lerp(diffuse, noisy_diffuse, _noise_amt);
     return diffuse;
 }
+
+inline float4 get_albedo(float2 uv)
+{
+    float4 albedo = tex2D(_MainTex, uv);                
+    albedo.rgb = lerp(albedo.rgb, albedo.rgb * _MainTex_Tint.rgb, _MainTex_Tint.a);
+    return albedo;
+}
+
+inline float4 get_albedo_oklab(float2 uv)
+{
+    float4 albedo = tex2D(_MainTex, uv);                
+    albedo.rgb = lerp(albedo.rgb, albedo.rgb * _MainTex_Tint.rgb, _MainTex_Tint.a);
+
+    // OKLab Hue, Saturation, Value
+    {
+        float3 oklab_color = linear_srgb_to_oklab(albedo.xyz);
+        oklab_color = oklab_hue_shift(oklab_color, _Hue_Shift, _Value_Shift, _Saturation_Shift);
+        albedo.xyz = lerp(albedo.xyz, saturate(oklab_to_linear_srgb(oklab_color)), tex2D(_HSV_Mask, uv));
+    }
+
+    return albedo;
+}
