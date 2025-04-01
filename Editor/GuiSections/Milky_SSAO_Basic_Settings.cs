@@ -5,7 +5,8 @@ using UnityEngine;
 using UnityEditor;
 using UnityEngine.Rendering;
 using System;
-
+using Path = System.IO.Path;
+using Directory = System.IO.Directory;
 
 namespace Equanimity
 {
@@ -33,16 +34,16 @@ namespace Equanimity
             );
         }
 
-        static public void ShowBakeHSVButton(object _mat)
+        static public void ShowBakeHSVButton(object _matEditor)
         {
-            Material mat = _mat as Material; 
+            Material mat = (_matEditor as MaterialEditor).target as Material; 
             if (mat.GetFloat("OKLAB_HSV_SHIFT") == 1){
-                if (GUILayout.Button("Bake HSV into new texture"));
+                if (GUILayout.Button("Bake HSV into new texture"))
                 {
                     Debug.LogError("Not implemented!");
+                    MilkyUtils.BakeHSVIntoNewTexture(_matEditor as MaterialEditor);
                 }
-                EditorGUILayout.HelpBox(@"Baking HSV into a new texture is recommended", MessageType.Info);
-
+                EditorGUILayout.HelpBox(@"Baking HSV changes into a new texture is recommended!", MessageType.Info);
             }
         }
     }

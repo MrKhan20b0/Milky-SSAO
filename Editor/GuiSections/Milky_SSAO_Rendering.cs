@@ -33,9 +33,10 @@ namespace Equanimity
             },
         };
 
-        static public void SSAOTransprencyWarning(object _mat)
+        static public void SSAOTransprencyWarning(object _matEditor)
         {
-            Material mat = _mat as Material; 
+            MaterialEditor matEditer = _matEditor as MaterialEditor;
+            Material mat = matEditer.target as Material;
             // TODO: Keywords should be read into a object at start of GUI, easier to change toggle names int he future
             if (mat.GetFloat("USE_AO") == 1 && mat.GetFloat("USE_SSAO") == 1 && mat.renderQueue > (int) ExtRenderQueue.SSAO_Transparent) {
                 EditorGUILayout.HelpBox(@"Screen Space Ambient Occlusion will not as intended with transparent materials.
@@ -48,7 +49,7 @@ namespace Equanimity
             Color old_color = GUI.backgroundColor;
 
             Material mat = materialEditor.target as Material;
-            SSAOTransprencyWarning(mat);
+            SSAOTransprencyWarning(materialEditor);
 
             {   // Render Presets
 

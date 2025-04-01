@@ -17,7 +17,7 @@ Shader "_equanimity/Milky_SSAO"
         [HideInInspector]        _MainTex_Tint    ("Albedo Tint", Color) = (1, 1, 1, 1)
         [Toggle(OKLAB_HSV_SHIFT)] OKLAB_HSV_SHIFT ("Adjust Hue Saturation Value", int) = 0
         [DataTex] _HSV_Mask ("Mask", 2D) = "white" {}
-        _Hue_Shift  ("Hue", Range(-6.12, 6.12)) = 0 
+        _Hue_Shift  ("Hue", Range(-6.28318531, 6.28318531)) = 0 
         _Saturation_Shift  ("Saturation", Range(0, 2)) = 1
         _Value_Shift  ("Value", Range(0, 2)) = 1
         [DataTex()]_BumpMap("Normal Map", 2D) = "bump" {}

@@ -86,7 +86,7 @@ namespace Equanimity
             // If we have a potential warning to display, invoke it
             if (warning != null)
             {
-                warning(materialEditor.target);
+                warning(materialEditor);
             }
 
             // Don't let user edit disabled portions of shader
