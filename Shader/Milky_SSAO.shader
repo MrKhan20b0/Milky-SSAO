@@ -250,18 +250,10 @@ Shader "_equanimity/Milky_SSAO"
             #pragma shader_feature_local _GLITTER_SHAPE_CIRCLE _GLITTER_SHAPE_SQUARE
             #pragma shader_feature_local OKLAB_HSV_SHIFT
             
-
             #include "UnityCG.cginc"
-            #include "Milky_SSAO_Globals.cginc"
-            #include "UnityLightingCommon.cginc"
             #include "Lighting.cginc"
             #include "AutoLight.cginc"
-            #include "Milky_SSAO_Util.cginc"
-            #include "Milky_SSAO_PBR.cginc"
-            #include "Kajiya_Kay.cginc"
-            #include "oklab.cginc"
-            
-
+            #include "UnityLightingCommon.cginc"
 
             struct appdata
             {
@@ -422,6 +414,14 @@ Shader "_equanimity/Milky_SSAO"
             float _Glitter_Glow_Anim;
             sampler2D _Glitter_Mask;
 #endif
+
+
+            #include "oklab.cginc"
+            #include "Milky_SSAO_Globals.cginc"
+            #include "Milky_SSAO_Util.cginc"
+            #include "Milky_SSAO_PBR.cginc"
+            #include "Kajiya_Kay.cginc"
+            
 
             // </UNIFORMS>
             v2f vert (appdata v)
@@ -591,18 +591,12 @@ Shader "_equanimity/Milky_SSAO"
                 }
 #endif
                 
-
-                float4 albedo = tex2D(_MainTex, i.uv);                
-                albedo.rgb = lerp(albedo.rgb, albedo.rgb * _MainTex_Tint.rgb, _MainTex_Tint.a);
-
 #ifdef OKLAB_HSV_SHIFT
-                // OKLab Hue, Saturation, Value
-                {
-                    float3 oklab_color = linear_srgb_to_oklab(albedo.xyz);
-                    oklab_color = oklab_hue_shift(oklab_color, _Hue_Shift, _Value_Shift, _Saturation_Shift);
-                    albedo.xyz = lerp(albedo.xyz, saturate(oklab_to_linear_srgb(oklab_color)), tex2D(_HSV_Mask, i.uv));
-                }
+                float4 albedo = get_albedo_oklab(i.uv);
+#else
+                float4 albedo = get_albedo(i.uv);
 #endif
+
 #if defined(USE_MATCAP) || defined(USE_MATCAP_1)
                 {   // Mat cap
 
