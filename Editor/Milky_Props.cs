@@ -26,13 +26,12 @@ namespace Equanimity
         public string toggle_name {get; protected set;}
         
         protected List<PropertyGrouping> properties;
-        protected List<PropertyGrouping> properties_if_disabled = null;
-        protected Action<object> warning;
+        protected Action<MaterialEditor> warning;
 
         protected Color old_color;
         
-        public PropertyGroup(List<PropertyGrouping> props, Action<object> _warning = null) : this(string.Empty, props, _warning) {}
-        public PropertyGroup(string _toggle_name, List<PropertyGrouping> props, Action<object> _warning = null) 
+        public PropertyGroup(List<PropertyGrouping> props, Action<MaterialEditor> _warning = null) : this(string.Empty, props, _warning) {}
+        public PropertyGroup(string _toggle_name, List<PropertyGrouping> props, Action<MaterialEditor> _warning = null) 
         {
             parent = null;
             toggle_name = _toggle_name;
@@ -98,7 +97,6 @@ namespace Equanimity
                 BeginBox();
                 foreach (var p in properties)
                 {
-                    
                     p.Draw(gui, materialEditor, depth + 1);
                 }
                 EndBox();
