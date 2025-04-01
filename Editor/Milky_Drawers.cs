@@ -95,13 +95,12 @@ public abstract class MilkySSAO_Drawer : MaterialPropertyDrawer
 public class DataTexDrawer : MaterialPropertyDrawer
 {
     protected string tint_name = string.Empty;
-    protected MaterialProperty tint_prop = null;
 
-    protected virtual bool sRGBTexture { get {return false;} }
-    protected virtual string warning_msg { get {return "Texture is stored in sRGB space; should be linear";}}
+    protected virtual bool sRGBTexture { get { return false; } }
+    protected virtual string warning_msg { get { return "Texture is stored in sRGB space; should be linear"; } }
 
-    public DataTexDrawer() {}
-    public DataTexDrawer(string tintName) {tint_name = tintName;}
+    public DataTexDrawer() { }
+    public DataTexDrawer(string tintName) { tint_name = tintName; }
 
     /// <summary>
     /// Will return the correct texture importer associated with this material property.
@@ -110,25 +109,32 @@ public class DataTexDrawer : MaterialPropertyDrawer
     protected TextureImporter GetTexImporter(Texture2D texture)
     {
         string texturePath = AssetDatabase.GetAssetPath(texture);
-        return (TextureImporter) TextureImporter.GetAtPath(texturePath);;
+        return (TextureImporter)TextureImporter.GetAtPath(texturePath); ;
     }
 
     public override float GetPropertyHeight(MaterialProperty prop, string label, MaterialEditor editor) => 0;
 
-    public override void OnGUI (Rect position, MaterialProperty prop, String label, MaterialEditor editor)
+    public override void OnGUI(Rect position, MaterialProperty prop, String label, MaterialEditor editor)
     {
+        // TODO: Need this to work when multiple are selected
         // Find the tint property if we havn't
-        if (tint_prop == null && tint_name != string.Empty)
+        MaterialProperty tint_prop = null;
+        if (tint_name != string.Empty)
         {
-            tint_prop = Array.Find(MaterialEditor.GetMaterialProperties(new UnityEngine.Object[]{editor.target}), item => item.name == tint_name);
+            tint_prop = Array.Find(MaterialEditor.GetMaterialProperties(editor.targets), item => item.name == tint_name);
             if (tint_prop == null)
             {
                 Debug.LogError($"Could not find {tint_name} in material props");
             }
         }
+        else
+        {
+            tint_prop = null;
+        }
 
         // Draw texture and tint. if tint_prop is null it will only draw the texture
         {
+            Debug.Log($"{prop.targets.Length} {tint_prop?.targets.Length}");
             GUIContent _label = new GUIContent(prop.displayName);
             editor.TexturePropertySingleLine(_label, prop, tint_prop);
         }
@@ -144,10 +150,10 @@ public class DataTexDrawer : MaterialPropertyDrawer
                     // If not, offer to fix it
                     if (editor.HelpBoxWithButton(new GUIContent(warning_msg), new GUIContent("FIX")))
                     {
-                        TextureImporter importer = GetTexImporter(texture); 
+                        TextureImporter importer = GetTexImporter(texture);
                         importer.sRGBTexture = this.sRGBTexture;
                         importer.SaveAndReimport();
-                    } 
+                    }
                 }
             }
         }
@@ -156,9 +162,9 @@ public class DataTexDrawer : MaterialPropertyDrawer
 
 public class sRGBTexDrawer : DataTexDrawer
 {
-    protected override bool sRGBTexture { get {return true;} }
-    protected override string warning_msg { get {return "Texture is stored in linear space; should be sRGB";}}
+    protected override bool sRGBTexture { get { return true; } }
+    protected override string warning_msg { get { return "Texture is stored in linear space; should be sRGB"; } }
 
-    public sRGBTexDrawer() : base() {}
-    public sRGBTexDrawer(string tintName) : base(tintName) {}
+    public sRGBTexDrawer() : base() { }
+    public sRGBTexDrawer(string tintName) : base(tintName) { }
 }
