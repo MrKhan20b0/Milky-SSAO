@@ -77,6 +77,7 @@ public static class MilkyUtils
                     if (loaded_texture != null)
                     {
                         mat.SetTexture("_MainTex", loaded_texture);
+                        mat.SetColor("_MainTex_Tint", new Color(1f, 1f, 1f, 1f));
                         mat.SetFloat("OKLAB_HSV_SHIFT", 0);
                         mat.DisableKeyword("OKLAB_HSV_SHIFT");
                     }
