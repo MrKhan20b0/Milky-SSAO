@@ -134,7 +134,6 @@ public class DataTexDrawer : MaterialPropertyDrawer
 
         // Draw texture and tint. if tint_prop is null it will only draw the texture
         {
-            Debug.Log($"{prop.targets.Length} {tint_prop?.targets.Length}");
             GUIContent _label = new GUIContent(prop.displayName);
             editor.TexturePropertySingleLine(_label, prop, tint_prop);
         }
