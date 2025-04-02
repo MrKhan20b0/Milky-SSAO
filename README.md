@@ -35,6 +35,8 @@ When selecting a shader in a material inspector window; the shader will be acces
 * [Mat Cap](#mat-cap)
 * [Emission](#emission)
 * [Glitter](#glitter)
+* Rim Lighting
+* Albedo HSV Realtime Adjustments & Baking
 
 ## Multilayer Diffuse Shading
 <p align="middle">
@@ -207,6 +209,8 @@ Baked ambient occlusion may be used alongside SSAO.
 [Kajiya Kay Hair Rendering](https://zhuanlan.zhihu.com/p/363829203)
 
 [Advanced VR Rendering by Alex Vlachos](https://youtu.be/JO7G38_pxU4?si=qQ14Q_5pUAS6RAmg&t=2921)
+
+[OKLab Color Space](https://bottosson.github.io/posts/oklab/)
 
 # License
 [MIT](./LICENSE)
