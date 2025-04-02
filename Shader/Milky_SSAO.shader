@@ -167,7 +167,7 @@ Shader "_equanimity/Milky_SSAO"
         // Rim light
         //
         [Toggle(USE_RIM_LIGHT)] USE_RIM_LIGHT ("Enable Rim Light", int) = 0
-        [KeywordEnum(Multiply, Add)] _Rim_Light_Mode ("Operation", int) = 1
+        [KeywordEnum(Multiply, Add, Replace)] _Rim_Light_Mode ("Operation", int) = 1
         _Rim_Light_Tint   ("In-Light Tint", Color) = (1, 1, 1, 1)
         _Rim_Light_Shadow_Tint   ("In-Shadow Tint", Color) = (1, 1, 1, 1)
         _Rim_Light_Band   ("Band", Range(0, 20)) = 1.39
@@ -875,6 +875,12 @@ Shader "_equanimity/Milky_SSAO"
                         UNITY_BRANCH
                         if (_Rim_Light_Mode == 1) {
                             out_c.xyz += (rim_color * rim_amt * _Rim_Light_Intensity);
+                        }
+
+                        // Replace
+                        UNITY_BRANCH
+                        if (_Rim_Light_Mode == 2) {
+                            out_c.xyz = lerp(out_c.xyz, rim_color * _Rim_Light_Intensity, rim_amt);
                         }
                     }
 
