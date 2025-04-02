@@ -52,14 +52,17 @@ float3 oklab_to_linear_srgb(float3 c)
 inline
 float3 oklab_hue_shift(float3 c, float hue_shift, float luminance, float saturation)
 {
+
     float L = c.x * luminance;
     float a = c.y;
     float b = c.z;
 
+    float hue_start = atan2(b, a);
+
     float C = sqrt(a*a + b*b) * saturation;
 
-    a = C * cos(hue_shift);
-    b = C * sin(hue_shift);
+    a = C * cos(hue_start + hue_shift);
+    b = C * sin(hue_start + hue_shift);
 
     return float3(L, a, b);
 }
