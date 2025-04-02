@@ -164,6 +164,18 @@ Shader "_equanimity/Milky_SSAO"
 
 
         //
+        // Rim light
+        //
+        [Toggle(USE_RIM_LIGHT)] USE_RIM_LIGHT ("Enable Rim Light", int) = 0
+        [KeywordEnum(Multiply, Add)] _Rim_Light_Mode ("Operation", int) = 1
+        _Rim_Light_Tint   ("In-Light Tint", Color) = (1, 1, 1, 1)
+        _Rim_Light_Shadow_Tint   ("In-Shadow Tint", Color) = (1, 1, 1, 1)
+        _Rim_Light_Band   ("Band", Range(0, 20)) = 1.39
+        _Rim_Light_Blur   ("Blur", Range(0.0001, 20)) = 2.8
+        _Rim_Light_Shadow_Blur ("Shadow Border", Range(0.0, 1)) = 0.8
+        _Rim_Light_Intensity ("Saturation", Range(0.0, 2)) = 1
+
+        //
         // Render Options
         //
         [KeywordEnum(Off, Front, Back)] _Cull ("Backface Culling", int) = 2
@@ -249,6 +261,7 @@ Shader "_equanimity/Milky_SSAO"
             #pragma shader_feature_local USE_GLITTER
             #pragma shader_feature_local _GLITTER_SHAPE_CIRCLE _GLITTER_SHAPE_SQUARE
             #pragma shader_feature_local OKLAB_HSV_SHIFT
+            #pragma shader_feature_local USE_RIM_LIGHT
             
             #include "UnityCG.cginc"
             #include "Lighting.cginc"
@@ -415,6 +428,15 @@ Shader "_equanimity/Milky_SSAO"
             sampler2D _Glitter_Mask;
 #endif
 
+#ifdef USE_RIM_LIGHT
+            float4 _Rim_Light_Tint;
+            float4 _Rim_Light_Shadow_Tint; 
+            float _Rim_Light_Band; 
+            float _Rim_Light_Blur;
+            float _Rim_Light_Shadow_Blur;
+            int _Rim_Light_Mode;
+            float _Rim_Light_Intensity;
+#endif
 
             #include "oklab.cginc"
             #include "Milky_SSAO_Globals.cginc"
@@ -829,6 +851,41 @@ Shader "_equanimity/Milky_SSAO"
                 }
 #endif
 
+#ifdef USE_RIM_LIGHT
+                {   // Rim lighting
+
+                    float3 rim_color = lerp(_Rim_Light_Shadow_Tint *  _Rim_Light_Shadow_Tint.a,  _Rim_Light_Tint * _Rim_Light_Tint.a, smoothstep(_Rim_Light_Shadow_Blur, 1, gLightData.L_unity_att));
+                           //rim_color = saturate(rim_color);
+                    float  rim_amt   = exp(-pow(_Rim_Light_Band*saturate(gLightData.dotNV), _Rim_Light_Blur));
+                    
+
+                    // We want these branches to actually be dynamic. the cost of the lerp and the multiplications should be avoided.
+                    // We wont diverge in a wavefront since _Rim_Light_Mode is same for every instance.
+                    // Dynamic branches with D3D11+ have neglibale performance hits if the branch is take by all instances.
+                    // 
+                    // Using a trenary operation would evaluate both conditional values, then use a conditional move which is what I
+                    // want to avoid.
+                    {
+                        // Multiply
+                        UNITY_BRANCH // Don't let compiler flatten this
+                        if (_Rim_Light_Mode == 0) {
+                            out_c.xyz = lerp(out_c.xyz, out_c.xyz * rim_color * _Rim_Light_Intensity, rim_amt);
+                        }
+                        // Add
+                        UNITY_BRANCH
+                        if (_Rim_Light_Mode == 1) {
+                            out_c.xyz += (rim_color * rim_amt * _Rim_Light_Intensity);
+                        }
+                    }
+
+                    
+                    // {
+                    //     out_c.xyz = _Rim_Light_Mode == 0 ? 
+                    //                 lerp(out_c.xyz, out_c.xyz * rim_color * _Rim_Light_Intensity, rim_amt) : // Multiply
+                    //                 out_c.xyz + (rim_color * rim_amt * _Rim_Light_Intensity);                // Add
+                    // }
+                }
+#endif
                 //out_c.a -= _TransparencyHarshness * (1 - out_c.a);
 
                 // Weird blending occurs when transparent objects have alpha outside of [0 - 1]
