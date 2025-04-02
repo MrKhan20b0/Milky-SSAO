@@ -54,7 +54,7 @@ inline float calc_diffuse_range(in float _band,
                                 in float2 _uv)
 {
     // If no directional light is found, just assume the light is directly above us
-    float light_dot = exp(-pow(_band*(1 - gLightData.dotNL), _blur));
+    float light_dot = exp(-pow(_band*saturate(1 - gLightData.dotNL), _blur));
     float diffuse = (_diff_amt * (1 - smoothstep(0, 1, light_dot)));
     diffuse = saturate(diffuse);
     float noisy_diffuse = diffuse * (saturate(random_1_01(_uv + _Time.x)));

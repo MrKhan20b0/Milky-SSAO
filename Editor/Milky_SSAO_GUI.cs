@@ -33,6 +33,7 @@ public sealed class MilkySSAOGUI : ShaderGUI
         new MilkySSAOEmission(),
         new MilkySSAOAniso(),
         new MilkySSAOGlitter(),
+        new MilkySSAORimLight(),
 
         new MilkySSAORendering()
     };
