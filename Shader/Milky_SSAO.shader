@@ -503,9 +503,14 @@ Shader "_equanimity/Milky_SSAO"
                     worldNormal.x = dot(i.tspace0, tnormal);
                     worldNormal.y = dot(i.tspace1, tnormal);
                     worldNormal.z = dot(i.tspace2, tnormal);
+                    worldNormal = normalize(worldNormal);
 
                     gLightData.L_col = max(_LightColor0, float4(MIN_DIR_LIGHT_AMT, MIN_DIR_LIGHT_AMT, MIN_DIR_LIGHT_AMT, _LightColor0.w ));
-                    gLightData.L_col.xyz += max(ShadeSH9(normalize(unity_SHAr + unity_SHAg + unity_SHAb)), 0); // Get baked light direction color
+                    gLightData.L_col.xyz += ShadeSH9(normalize(unity_SHAr + unity_SHAg + unity_SHAb)); // Get baked light direction color
+                    gLightData.L_col = saturate(gLightData.L_col);
+
+                    // Note: ShadeSH9 already accounts for ambient color
+                    gLightData.ambient_col = 0;// float4(unity_SHAr.w, unity_SHAg.w, unity_SHAb.w, 1);
 
                     // TODO: Which light do we prefer? The baked direction or the real directional light
                     gLightData.L = normalize(unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz + _WorldSpaceLightPos0.xyz); // get baked light direction
@@ -779,13 +784,11 @@ Shader "_equanimity/Milky_SSAO"
 
                 // }
 
-                float4 ambient = float4(unity_SHAr.w, unity_SHAg.w, unity_SHAb.w, 1);
-                //ambient = lerp(ambient, ambient * (-occlusion * ambient), _AO_Intensity *_AO_Color.a * occlusion);
-
+                
 
                 float4 out_c = albedo;
                        out_c.rgb += specular.rgb;
-                       out_c.rgb = out_c.rgb * (diffuse_col.rgb + ambient.rgb);
+                       out_c.rgb = out_c.rgb * (diffuse_col.rgb + gLightData.ambient_col.rgb);
                     
 #if defined(USE_AO) && (defined(USE_BAKED_AO) || defined(USE_SSAO))
                        out_c.rgb = lerp(out_c.rgb, out_c.rgb * (occlusion * _AO_Color.rgb), _SSAO_Intensity *_AO_Color.a * occlusion);
@@ -895,7 +898,7 @@ Shader "_equanimity/Milky_SSAO"
                 //out_c.a -= _TransparencyHarshness * (1 - out_c.a);
 
                 // Weird blending occurs when transparent objects have alpha outside of [0 - 1]
-                out_c.a = saturate(out_c.a);
+                out_c = saturate(out_c);
                 return out_c;
 
             }
