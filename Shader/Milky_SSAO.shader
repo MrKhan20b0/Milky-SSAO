@@ -77,6 +77,11 @@ Shader "_equanimity/Milky_SSAO"
         // PBR Metal & Specular
         //
         [Toggle(USE_PBR_SPECULAR)] USE_PBR_SPECULAR ("Enable Metallic & Specular", int) = 0
+
+        // NOTE: while these are commonly linear. You can get different, potentially more appealing looks,
+        //       if you interpret them in gamma space.
+        //       The showcase images have these set to sRGB=true, which gives a nice look. However this look does not match what Substance Painter renders
+        //       ??? Should we add a toggle to swtich between ???
         [DataTex]_MetallicMap ("MetallicMap", 2D) = "white" {}
         [DataTex]_RoughnessMap ("Smoothness", 2D) = "white" {}
         _Metallic  ("Metalic", Range(0, 1)) = 0.5
