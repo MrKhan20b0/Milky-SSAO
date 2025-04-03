@@ -510,7 +510,7 @@ Shader "_equanimity/Milky_SSAO"
                     gLightData.L_col = saturate(gLightData.L_col);
 
                     // Note: ShadeSH9 already accounts for ambient color
-                    gLightData.ambient_col = 0;// float4(unity_SHAr.w, unity_SHAg.w, unity_SHAb.w, 1);
+                    gLightData.ambient_col =  float4(unity_SHAr.w, unity_SHAg.w, unity_SHAb.w, 1);
 
                     // TODO: Which light do we prefer? The baked direction or the real directional light
                     gLightData.L = normalize(unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz + _WorldSpaceLightPos0.xyz); // get baked light direction
