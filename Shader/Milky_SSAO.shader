@@ -802,8 +802,9 @@ Shader "_equanimity/Milky_SSAO"
                 
 
                 float4 out_c = albedo;
+                        out_c.rgb += specular.rgb;
                        out_c.rgb = out_c.rgb * saturate(diffuse_col.rgb + gLightData.ambient_col.rgb);
-                       out_c.rgb += specular.rgb;
+                       
                     
 #if defined(USE_AO) && (defined(USE_BAKED_AO) || defined(USE_SSAO))
                        out_c.rgb = lerp(out_c.rgb, out_c.rgb * (occlusion * _AO_Color.rgb), _SSAO_Intensity *_AO_Color.a * occlusion);
@@ -913,6 +914,7 @@ Shader "_equanimity/Milky_SSAO"
                 //out_c.a -= _TransparencyHarshness * (1 - out_c.a);
 
                 // Weird blending occurs when transparent objects have alpha outside of [0 - 1]
+                // TODO: Let this be configurable
                 out_c = saturate(out_c);
                 return out_c;
 
