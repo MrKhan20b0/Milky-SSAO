@@ -21,6 +21,8 @@ Shader "_equanimity/Milky_SSAO"
         _Saturation_Shift  ("Saturation", Range(0, 2)) = 1
         _Value_Shift  ("Value", Range(0, 2)) = 1
         [DataTex()]_BumpMap("Normal Map", 2D) = "bump" {}
+
+        _SH_Baked_Mix ("Spherical Harmonic to Baked Ambient Mix", Range(0, 1)) = 1
         //_TransparencyHarshness ("Transparency Harshness", Range(0, 100)) = 0
 
 
@@ -247,6 +249,7 @@ Shader "_equanimity/Milky_SSAO"
             #define KERNEL_SIZE (64)
             #define PI (3.14159265359)
             #define MIN_DIR_LIGHT_AMT (0.05)
+            #define MAX_DIR_LIGHT_AMT (1.10)
             #define WORLD_UP (float3(0,1,0))
             #define CAM_FORWARD (UNITY_MATRIX_V[2].xyz)
 
@@ -313,6 +316,8 @@ Shader "_equanimity/Milky_SSAO"
             float _Hue_Shift;
             float _Value_Shift;
             float _Saturation_Shift;
+
+            float _SH_Baked_Mix;
             //float _TransparencyHarshness;
 
 
@@ -510,15 +515,20 @@ Shader "_equanimity/Milky_SSAO"
                     worldNormal.z = dot(i.tspace2, tnormal);
                     worldNormal = normalize(worldNormal);
 
-                    gLightData.L_col = max(_LightColor0, float4(MIN_DIR_LIGHT_AMT, MIN_DIR_LIGHT_AMT, MIN_DIR_LIGHT_AMT, _LightColor0.w ));
-                    gLightData.L_col.xyz += ShadeSH9(normalize(unity_SHAr + unity_SHAg + unity_SHAb)); // Get baked light direction color
-                    gLightData.L_col = saturate(gLightData.L_col);
 
-                    // Note: ShadeSH9 already accounts for ambient color
-                    gLightData.ambient_col =  float4(unity_SHAr.w, unity_SHAg.w, unity_SHAb.w, 1);
+                    {
+                        float3 baked_light_dir = get_baked_light_dir();
 
-                    // TODO: Which light do we prefer? The baked direction or the real directional light
-                    gLightData.L = normalize(unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz + _WorldSpaceLightPos0.xyz); // get baked light direction
+                        gLightData.L_col = _LightColor0 + get_SH_col(baked_light_dir);
+                        gLightData.L_col = clamp(gLightData.L_col, MIN_DIR_LIGHT_AMT, MAX_DIR_LIGHT_AMT);
+                        
+                        // Note that if a directional light is enabled, the baked_light_dir should be _WorldSpaceLightPos0
+                        gLightData.L = normalize(baked_light_dir + _WorldSpaceLightPos0.xyz);
+                    }
+
+                    
+                    // This is jsut the ambient color
+                    gLightData.ambient_col =  saturate(get_SH_ambient_lighting(worldNormal));
 
                     gLightData.V = normalize(_WorldSpaceCameraPos.xyz - i.worldSpacePos.xyz);
 

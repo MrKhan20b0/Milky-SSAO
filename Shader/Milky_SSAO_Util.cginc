@@ -47,6 +47,52 @@ inline float rangeFlip01(float a)
     return (1 - a);
 }
 
+
+/*  Get baked light prominent direction.
+*   This seems to inlcude _WorldSpaceLightPos0 along with what is baked
+*/
+inline float3 get_baked_light_dir()
+{
+    return normalize(unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz );
+}
+
+/*  Gets ambient lighting of scene only. Just a flat color
+*  
+*/
+inline float4 get_baked_ambient_lighting()
+{
+    return float4(unity_SHAr.w, unity_SHAg.w, unity_SHAb.w, 1);
+}
+
+/*  Gets ambient lighting from spherical harmonics (SH). Includes some lighting
+*   Info from directional lights.
+*   More expensive that get_baked_ambient_lighting, but looks nicer
+*  
+*   In ForwardAdd passes, some point light info can be gathered from SHs.
+*/
+inline float4 get_SH_ambient_lighting(float3 worldNormal)
+{
+    return float4(ShadeSH9(half4(worldNormal, 1)), 1);
+}
+
+/*  Gets color encoded in spherical harmonics pointed to by dir
+*   Note; This does not seem to inlcude _LightColor0.
+*/
+inline float4 get_SH_col(float3 world_dir)
+{
+    return float4(
+                ShadeSH9(half4(world_dir, 1)),
+                1
+            );
+}
+
+// // https://stackoverflow.com/questions/596216/formula-to-determine-perceived-brightness-of-rgb-color
+// inline float rgb_luminance(float3 col)
+// {
+//     return dot(col, float3(0.299, 0.587, 0.114));
+// }
+
+
 inline float calc_diffuse_range(in float _band, 
                                 in float _blur, 
                                 in float _diff_amt, 
