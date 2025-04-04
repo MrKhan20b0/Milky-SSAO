@@ -86,11 +86,22 @@ inline float4 get_SH_col(float3 world_dir)
             );
 }
 
-// // https://stackoverflow.com/questions/596216/formula-to-determine-perceived-brightness-of-rgb-color
-// inline float rgb_luminance(float3 col)
-// {
-//     return dot(col, float3(0.299, 0.587, 0.114));
-// }
+// https://stackoverflow.com/questions/596216/formula-to-determine-perceived-brightness-of-rgb-color
+inline float rgb_to_luminance(float3 col)
+{
+    return dot(col, float3(0.299, 0.587, 0.114));
+}
+
+
+inline float3 luminance_clamp(float3 col, float _min, float _max)
+{
+    float lum = rgb_to_luminance(col.xyz);
+    float clamped_lum = clamp(lum, _min, _max);
+
+    col.rgb *= (clamped_lum / lum);
+
+    return col;
+}
 
 
 inline float calc_diffuse_range(in float _band, 

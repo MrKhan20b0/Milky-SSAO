@@ -195,6 +195,12 @@ Shader "_equanimity/Milky_SSAO"
         [Enum(UnityEngine.Rendering.BlendOp)]           _BlendOp ("Blend Operation", Int) = 0
         // [Enum(UnityEngine.Rendering.BlendMode)]         _SourceBlendAlpha ("Source Blend Alpha", Int) = 1
         // [Enum(UnityEngine.Rendering.BlendMode)]         _DestinationBlendAlpha ("Destination Blend Alpha", Int) = 10
+
+        //
+        // Lighting Options
+        //
+        _Min_Luminance   ("Minimum Brightness", Range(0, 10)) = 0
+        _Max_Luminance   ("Maximum Brightness", Range(0, 10)) = 1
     }
 
     SubShader
@@ -448,6 +454,9 @@ Shader "_equanimity/Milky_SSAO"
             float _Rim_Light_Intensity;
 #endif
 
+            float _Min_Luminance;
+            float _Max_Luminance;
+
             #include "oklab.cginc"
             #include "Milky_SSAO_Globals.cginc"
             #include "Milky_SSAO_Util.cginc"
@@ -520,15 +529,16 @@ Shader "_equanimity/Milky_SSAO"
                         float3 baked_light_dir = get_baked_light_dir();
 
                         gLightData.L_col = _LightColor0 + get_SH_col(baked_light_dir);
-                        gLightData.L_col = clamp(gLightData.L_col, MIN_DIR_LIGHT_AMT, MAX_DIR_LIGHT_AMT);
+                        gLightData.L_col.rgb = luminance_clamp(gLightData.L_col.rgb, _Min_Luminance, _Max_Luminance);
                         
                         // Note that if a directional light is enabled, the baked_light_dir should be _WorldSpaceLightPos0
                         gLightData.L = normalize(baked_light_dir + _WorldSpaceLightPos0.xyz);
                     }
 
                     
-                    // This is jsut the ambient color
-                    gLightData.ambient_col =  saturate(get_SH_ambient_lighting(worldNormal));
+                    // Todo: Should we luminance clamp ambient lighting? Sometimes this can be greater than 1 in some worlds
+                    gLightData.ambient_col =  get_SH_ambient_lighting(worldNormal);
+                    //gLightData.ambient_col =  saturate(gLightData.ambient_col);
 
                     gLightData.V = normalize(_WorldSpaceCameraPos.xyz - i.worldSpacePos.xyz);
 
@@ -802,8 +812,8 @@ Shader "_equanimity/Milky_SSAO"
                 
 
                 float4 out_c = albedo;
-                        out_c.rgb += specular.rgb;
-                       out_c.rgb = out_c.rgb * saturate(diffuse_col.rgb + gLightData.ambient_col.rgb);
+                       out_c.rgb += specular.rgb;
+                       out_c.rgb = out_c.rgb * luminance_clamp(diffuse_col.rgb + gLightData.ambient_col.rgb, _Min_Luminance, _Max_Luminance);
                        
                     
 #if defined(USE_AO) && (defined(USE_BAKED_AO) || defined(USE_SSAO))
@@ -915,7 +925,7 @@ Shader "_equanimity/Milky_SSAO"
 
                 // Weird blending occurs when transparent objects have alpha outside of [0 - 1]
                 // TODO: Let this be configurable
-                out_c = saturate(out_c);
+                out_c.a = saturate(out_c.a);
                 return out_c;
 
             }
