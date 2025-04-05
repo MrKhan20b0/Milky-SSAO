@@ -53,6 +53,8 @@ inline float rangeFlip01(float a)
 */
 inline float3 get_baked_light_dir()
 {
+    // TODO: Should we scaled rgb factors by their percieved value???
+    //       Grey scale vector that is?
     return normalize(unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz );
 }
 
@@ -103,6 +105,10 @@ inline float3 luminance_clamp(float3 col, float _min, float _max)
     return col;
 }
 
+inline float4 luminance_clamp(float4 col, float _min, float _max)
+{
+    return float4(luminance_clamp(col.rgb, _min, _max), col.w);
+}
 
 inline float calc_diffuse_range(in float _band, 
                                 in float _blur, 

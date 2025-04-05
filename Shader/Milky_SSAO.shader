@@ -201,6 +201,7 @@ Shader "_equanimity/Milky_SSAO"
         //
         _Min_Luminance   ("Minimum Brightness", Range(0, 10)) = 0
         _Max_Luminance   ("Maximum Brightness", Range(0, 10)) = 1
+        _Ambient_Factor  ("Ambeint Lighting Influence", Range(0, 1)) = 0.6666666666666
     }
 
     SubShader
@@ -456,6 +457,7 @@ Shader "_equanimity/Milky_SSAO"
 
             float _Min_Luminance;
             float _Max_Luminance;
+            float _Ambient_Factor;
 
             #include "oklab.cginc"
             #include "Milky_SSAO_Globals.cginc"
@@ -529,6 +531,8 @@ Shader "_equanimity/Milky_SSAO"
                         float3 baked_light_dir = get_baked_light_dir();
 
                         gLightData.L_col = _LightColor0 + get_SH_col(baked_light_dir);
+
+                        // We clamp here since some specular calculations will be brighter without it
                         gLightData.L_col.rgb = luminance_clamp(gLightData.L_col.rgb, _Min_Luminance, _Max_Luminance);
                         
                         // Note that if a directional light is enabled, the baked_light_dir should be _WorldSpaceLightPos0
@@ -537,8 +541,7 @@ Shader "_equanimity/Milky_SSAO"
 
                     
                     // Todo: Should we luminance clamp ambient lighting? Sometimes this can be greater than 1 in some worlds
-                    gLightData.ambient_col =  get_SH_ambient_lighting(worldNormal);
-                    //gLightData.ambient_col =  saturate(gLightData.ambient_col);
+                    gLightData.ambient_col =  get_SH_ambient_lighting(worldNormal) * _Ambient_Factor;
 
                     gLightData.V = normalize(_WorldSpaceCameraPos.xyz - i.worldSpacePos.xyz);
 
