@@ -50,6 +50,10 @@ Shader "_equanimity/Milky_SSAO"
         _Diffuse_Border_Blur ("Diffuse Blur", Range(0.0, 10)) = 5.59
         _Diffuse_Boarder_Tint ("Diffuse Tint", Color) = (1, .0, .0, 1)
 
+        [Toggle(USE_FILM_GRAIN)] USE_FILM_GRAIN ("Film Grain overlay", int) = 0
+        _Noise_Grain_Opacity ("Noise Opacity", Range(0, 1)) = 1
+        _Noise_Grain_Density ("Noise Grain Density", Range(1, 10000)) = 500
+
         [Toggle(DIFFUSE_AFFECTED_BY_SHADOW)] DIFFUSE_AFFECTED_BY_SHADOW ("Affected By Shadows", int) = 0
 
   
@@ -277,6 +281,7 @@ Shader "_equanimity/Milky_SSAO"
             #pragma shader_feature_local _GLITTER_SHAPE_CIRCLE _GLITTER_SHAPE_SQUARE
             #pragma shader_feature_local OKLAB_HSV_SHIFT
             #pragma shader_feature_local USE_RIM_LIGHT
+            #pragma shader_feature_local USE_FILM_GRAIN
             
             #include "UnityCG.cginc"
             #include "Lighting.cginc"
@@ -307,6 +312,8 @@ Shader "_equanimity/Milky_SSAO"
                 float frustumFactor : TEXCOORD6;
                 float4 worldSpacePos : TEXCOORD7;
                 half3 worldSpaceTangent : TEXCOORD8;
+
+                float2 ScreenPos : TEXCOORD9;
                 LIGHTING_COORDS(9,10)
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -354,6 +361,8 @@ Shader "_equanimity/Milky_SSAO"
 
 
 #ifdef USE_DIFFUSE_SHADING
+            float _Noise_Grain_Opacity;
+            float _Noise_Grain_Density;
             float4 _Diffuse_Tint_0;
             float  _Diffuse_Band_0;
             float  _Diffuse_Blur_0;
@@ -474,6 +483,7 @@ Shader "_equanimity/Milky_SSAO"
 				UNITY_SETUP_INSTANCE_ID(v);
 
                 o.pos = UnityObjectToClipPos(v.vertex);
+                o.ScreenPos = ComputeScreenPos(o.pos);
                 o.worldSpacePos = mul(UNITY_MATRIX_M, v.vertex);
                 o.viewSpacePos = float4(UnityObjectToViewPos(v.vertex), 1);
                 // o.viewSpaceNormal = mul(UNITY_MATRIX_MV, v.normal);
@@ -559,6 +569,7 @@ Shader "_equanimity/Milky_SSAO"
                 }
 
                 
+
                 
 
                 float occlusion = 0;
@@ -651,6 +662,7 @@ Shader "_equanimity/Milky_SSAO"
 #else
                 float4 albedo = get_albedo(i.uv);
 #endif
+
 
 #if defined(USE_MATCAP) || defined(USE_MATCAP_1)
                 {   // Mat cap
@@ -775,6 +787,15 @@ Shader "_equanimity/Milky_SSAO"
                         float4 light_col_att = gLightData.L_col;
                     #endif 
                     diffuse_col = lerp(light_col_att,  light_col_att * diffuse_col, diffuse);
+
+#ifdef USE_FILM_GRAIN
+                    {
+                        float2 id = floor(ComputeScreenPos(i.pos)/_ScreenParams.xy * _Noise_Grain_Density);
+                        float4 rgb = random_2_rgb(id);
+
+                        diffuse_col = lerp(diffuse_col, diffuse_col * rgb, _Noise_Grain_Opacity * diffuse);
+                    }
+#endif
                 }
 #else           
                 {   // diffuse shading is disabled, just assume entire mesh is lit

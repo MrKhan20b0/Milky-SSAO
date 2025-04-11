@@ -14,6 +14,17 @@ float random_2_01 (float2 uv)
     return frac( sin(mul(uv,float2(12.9898,78.233)))*43758.5453123 );
 }
 
+inline
+float4 random_2_rgb(float2 id)
+{
+    return float4(
+        random_1_01(id / 415.),
+        random_1_01(id / 15.),
+        random_1_01(id / 19.),
+        1
+    );
+}
+
 float2 rotateUV(float2 uv, float angle) {
     float c = cos(angle);
     float s = sin(angle);
