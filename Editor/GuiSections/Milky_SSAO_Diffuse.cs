@@ -52,9 +52,13 @@ namespace Equanimity
                     ),
 
                     new PropertyGroup(new List<PropertyGrouping>(){
+                        new Property("USE_FILM_GRAIN"), 
+                        new PropertyGroup("USE_FILM_GRAIN", new List<PropertyGrouping>(){
+                            new Property("_Noise_Grain_Opacity"),
+                            new Property("_Noise_Grain_Density"),
+                            }),
                         new Property("DIFFUSE_AFFECTED_BY_SHADOW"), 
-                        }
-                    ),
+                    }),
                 }
             );
 
