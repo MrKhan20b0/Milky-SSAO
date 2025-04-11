@@ -53,6 +53,7 @@ Shader "_equanimity/Milky_SSAO"
         [Toggle(USE_FILM_GRAIN)] USE_FILM_GRAIN ("Film Grain overlay", int) = 0
         _Noise_Grain_Opacity ("Noise Opacity", Range(0, 1)) = 1
         _Noise_Grain_Density ("Noise Grain Density", Range(1, 10000)) = 500
+        _Noise_Grain_Anim ("Noise Anim Speed", Range(0, 10)) = 1
 
         [Toggle(DIFFUSE_AFFECTED_BY_SHADOW)] DIFFUSE_AFFECTED_BY_SHADOW ("Affected By Shadows", int) = 0
 
@@ -363,6 +364,8 @@ Shader "_equanimity/Milky_SSAO"
 #ifdef USE_DIFFUSE_SHADING
             float _Noise_Grain_Opacity;
             float _Noise_Grain_Density;
+            float _Noise_Grain_Anim;
+            
             float4 _Diffuse_Tint_0;
             float  _Diffuse_Band_0;
             float  _Diffuse_Blur_0;
@@ -791,7 +794,7 @@ Shader "_equanimity/Milky_SSAO"
 #ifdef USE_FILM_GRAIN
                     {
                         float2 id = floor(ComputeScreenPos(i.pos)/_ScreenParams.xy * _Noise_Grain_Density);
-                        float4 rgb = random_2_rgb(id);
+                        float4 rgb = random_2_rgb(id + (_Time.x * _Noise_Grain_Anim));
 
                         diffuse_col = lerp(diffuse_col, diffuse_col * rgb, _Noise_Grain_Opacity * diffuse);
                     }

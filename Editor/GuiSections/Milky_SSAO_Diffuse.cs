@@ -56,6 +56,7 @@ namespace Equanimity
                         new PropertyGroup("USE_FILM_GRAIN", new List<PropertyGrouping>(){
                             new Property("_Noise_Grain_Opacity"),
                             new Property("_Noise_Grain_Density"),
+                            new Property("_Noise_Grain_Anim")
                             }),
                         new Property("DIFFUSE_AFFECTED_BY_SHADOW"), 
                     }),
