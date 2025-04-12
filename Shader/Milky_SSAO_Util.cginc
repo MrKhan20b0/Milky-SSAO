@@ -25,6 +25,25 @@ float4 random_2_rgb(float2 id)
     );
 }
 
+// https://stackoverflow.com/questions/596216/formula-to-determine-perceived-brightness-of-rgb-color
+inline float rgb_to_luminance(float3 col)
+{
+    return dot(col, float3(0.299, 0.587, 0.114));
+}
+
+float3 screen(float3 a, float3 b)
+{
+    a = 1 - a;
+    b = 1 - b;
+    return 1 - (a * b);
+}
+
+// overlay b onto a
+float3 overlay(float3 a, float3 b)
+{
+    return rgb_to_luminance(b) > 0.5 ? screen(a, b) : a * b;
+}
+
 float2 rotateUV(float2 uv, float angle) {
     float c = cos(angle);
     float s = sin(angle);
@@ -99,11 +118,7 @@ inline float4 get_SH_col(float3 world_dir)
             );
 }
 
-// https://stackoverflow.com/questions/596216/formula-to-determine-perceived-brightness-of-rgb-color
-inline float rgb_to_luminance(float3 col)
-{
-    return dot(col, float3(0.299, 0.587, 0.114));
-}
+
 
 
 inline float3 luminance_clamp(float3 col, float _min, float _max)

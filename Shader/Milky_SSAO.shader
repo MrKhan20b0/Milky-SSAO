@@ -796,7 +796,7 @@ Shader "_equanimity/Milky_SSAO"
                         float2 id = floor(ComputeScreenPos(i.pos)/_ScreenParams.xy * _Noise_Grain_Density);
                         float4 rgb = random_2_rgb(id + (_Time.x * _Noise_Grain_Anim));
 
-                        diffuse_col = lerp(diffuse_col, diffuse_col * rgb, _Noise_Grain_Opacity * diffuse);
+                        diffuse_col.rgb = lerp(diffuse_col.rgb, (diffuse_col.rgb* rgb.rgb), _Noise_Grain_Opacity * diffuse);
                     }
 #endif
                 }
