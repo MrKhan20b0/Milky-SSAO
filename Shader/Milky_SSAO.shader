@@ -255,8 +255,12 @@ Shader "_equanimity/Milky_SSAO"
 
             #pragma vertex vert
             #pragma fragment frag
+
             #pragma multi_compile_fwdbase
             #pragma multi_compile_fwdbase_fullshadow
+
+            // make fog work
+            #pragma multi_compile_fog
             
             #define KERNEL_SIZE (64)
             #define PI (3.14159265359)
@@ -316,6 +320,9 @@ Shader "_equanimity/Milky_SSAO"
 
                 float2 ScreenPos : TEXCOORD9;
                 LIGHTING_COORDS(9,10)
+
+                UNITY_FOG_COORDS(11)
+
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -514,6 +521,7 @@ Shader "_equanimity/Milky_SSAO"
                
                 TRANSFER_VERTEX_TO_FRAGMENT(o);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o); 
+                UNITY_TRANSFER_FOG(o,o.pos);
 
                 return o;
             }
@@ -953,6 +961,8 @@ Shader "_equanimity/Milky_SSAO"
                 // Weird blending occurs when transparent objects have alpha outside of [0 - 1]
                 // TODO: Let this be configurable
                 out_c.a = saturate(out_c.a);
+
+                UNITY_APPLY_FOG(i.fogCoord, out_c);
                 return out_c;
 
             }
