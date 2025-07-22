@@ -104,7 +104,7 @@ inline float4 get_baked_ambient_lighting()
 */
 inline float4 get_SH_ambient_lighting(float3 worldNormal)
 {
-    return float4(ShadeSH9(half4(worldNormal, 1)), 1);
+    return max(float4(ShadeSH9(half4(worldNormal, 1)), 1), 0);
 }
 
 /*  Gets color encoded in spherical harmonics pointed to by dir
@@ -112,10 +112,10 @@ inline float4 get_SH_ambient_lighting(float3 worldNormal)
 */
 inline float4 get_SH_col(float3 world_dir)
 {
-    return float4(
+    return max(float4(
                 ShadeSH9(half4(world_dir, 1)),
                 1
-            );
+            ), 0);
 }
 
 
