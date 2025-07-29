@@ -353,11 +353,8 @@
                         gLightData.L_unity_att = LIGHT_ATTENUATION(i);
                     }
                     #endif
-                    
-                    
-                }
 
-                
+                }
 
                 float occlusion = 0;
 #if  defined(USE_SSAO) && defined(USE_AO)
@@ -540,7 +537,9 @@
                     specular *= _Specular_Tint * _Specular_Tint.a;
                     albedo.rgb *= kD;
 
-                    
+                    // #if defined(FORWARD_ADD)
+                    //     return specular;
+                    // #endif
                 }
 #endif
 
@@ -549,7 +548,7 @@
                 float diffuse = 0;
 
 
-#if defined(FORWARD_BASE)
+#if defined(FORWARD_BASE) || defined(FORWARD_ADD)
     #ifdef USE_DIFFUSE_SHADING
                     {
                         diffuse_col = _Diffuse_Tint_0;
@@ -580,7 +579,7 @@
                             float4 light_col_att = gLightData.L_col;
                         #endif 
                         diffuse_col = lerp(light_col_att,  light_col_att * diffuse_col, diffuse);
-
+                        
     #ifdef USE_FILM_GRAIN
                         {
                             float2 id = floor(ComputeScreenPos(i.pos)/_ScreenParams.xy * _Noise_Grain_Density);
@@ -597,7 +596,7 @@
                     }
     #endif
 #endif
-
+                
 
                 float4 emmision = 0;
 #if defined(USE_EMISION) && defined(FORWARD_BASE)
@@ -632,14 +631,19 @@
 
                 float4 out_c = albedo;
                        out_c.rgb += specular.rgb;
-                       #ifdef FORWARD_BASE
+                    #ifdef FORWARD_BASE
                        out_c.rgb = out_c.rgb * luminance_clamp(diffuse_col.rgb + gLightData.ambient_col.rgb, _Min_Luminance, _Max_Luminance);
-                       #endif
-                       
+                    #endif
+
+                    #ifdef FORWARD_ADD
+                        out_c.rgb = out_c.rgb * diffuse_col.rgb * gLightData.L_unity_att;
+                    #endif 
                     
-#if defined(USE_AO) && (defined(USE_BAKED_AO) || defined(USE_SSAO))
+                    
+#if defined(USE_AO) && (defined(USE_BAKED_AO) || defined(USE_SSAO)) && (defined(FORWARD_BASE) || defined(FORWARD_ADD))
                        out_c.rgb = lerp(out_c.rgb, out_c.rgb * (occlusion * _AO_Color.rgb), _SSAO_Intensity *_AO_Color.a * occlusion);
 #endif
+
                        out_c.rgb += emmision.rgb;
 
 
