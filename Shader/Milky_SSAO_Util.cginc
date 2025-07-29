@@ -89,7 +89,7 @@ inline float3 get_baked_light_dir()
     const float3 BIAS = float3(0.01, 0.01, 0.01);
 
     
-    return normalize(unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz );
+    return normalize(unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz + BIAS );
 }
 
 /*  Gets ambient lighting of scene only. Just a flat color
