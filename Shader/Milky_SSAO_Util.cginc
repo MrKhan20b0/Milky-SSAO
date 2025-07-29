@@ -83,9 +83,13 @@ inline float rangeFlip01(float a)
 */
 inline float3 get_baked_light_dir()
 {
-    // TODO: Should we scaled rgb factors by their percieved value???
-    //       Grey scale vector that is?
-    return normalize(unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz );
+    // In some worlds, unitySHArgb are all zero, therefore the normalized vector is
+    // also zero. Can't sample from SHAs with a zero vector, hence we add a small bias
+    // to guarantee the vector is non-zero.
+    const float3 BIAS = float3(0.01, 0.01, 0.01);
+
+    
+    return normalize(unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz + BIAS );
 }
 
 /*  Gets ambient lighting of scene only. Just a flat color
