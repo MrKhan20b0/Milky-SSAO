@@ -90,7 +90,7 @@
             //float _TransparencyHarshness;
 
 
-#if defined(USE_AO) && (defined(USE_BAKED_AO) || defined(USE_SSAO)) && defined(FORWARD_BASE)
+#if defined(USE_AO) && (defined(USE_BAKED_AO) || defined(USE_SSAO))
             float4 _AO_Color;
             float _SSAO_Intensity;
 #endif
@@ -100,7 +100,7 @@
             float _Baked_AO_Intensity;
 #endif
 
-#if defined(USE_AO) && defined(USE_SSAO) && defined(FORWARD_BASE)
+#if defined(USE_AO) && defined(USE_SSAO)
             float _KernelRadius;
 
             float _Bias;
@@ -336,11 +336,15 @@
                     gLightData.dotHV = dot(gLightData.H, gLightData.V);
                     gLightData.dotNH = dot(gLightData.N, gLightData.H);
 
+                    #   define POINT_LIGHT_ATTENUATION(destName, worldPos) \
+                            unityShadowCoord3 lightCoord = mul(unity_WorldToLight, unityShadowCoord4(worldPos, 1)).xyz; \
+                            fixed destName = tex2D(_LightTexture0, dot(lightCoord, lightCoord).rr).r;
 
                     #if defined(FORWARD_ADD)
                     {
-                        UNITY_LIGHT_ATTENUATION(att, i, i.worldSpacePos);
+                        POINT_LIGHT_ATTENUATION(att, i.worldSpacePos.xyz);
                         gLightData.L_unity_att = att;
+                        //return gLightData.L_unity_att;
                     }
                     #endif
 
@@ -350,12 +354,13 @@
                     }
                     #endif
                     
+                    
                 }
 
                 
 
                 float occlusion = 0;
-#if defined(FORWARD_BASE) && defined(USE_SSAO) && defined(USE_AO)
+#if  defined(USE_SSAO) && defined(USE_AO)
                 {
                     #include "./kernels/Milky_SSAO_Kernel.cginc"
 
@@ -433,7 +438,7 @@
                 }
 #endif
 
-#if defined(USE_BAKED_AO) && defined(USE_AO) && defined(FORWARD_BASE)
+#if defined(USE_BAKED_AO) && defined(USE_AO)
                 {
                     occlusion = max(occlusion, (1-tex2D(_Baked_AO_Map, i.uv)) * _Baked_AO_Intensity);
                 }
@@ -444,8 +449,8 @@
 #else
                 float4 albedo = get_albedo(i.uv);
 #endif
-                return gLightData.L_col * gLightData.L_unity_att;
-                return albedo;
+                // return gLightData.L_col * gLightData.L_unity_att;
+                // return albedo;
 
 #if defined(FORWARD_BASE) && (defined(USE_MATCAP) || defined(USE_MATCAP_1))
                 {   // Mat cap
@@ -534,6 +539,8 @@
 
                     specular *= _Specular_Tint * _Specular_Tint.a;
                     albedo.rgb *= kD;
+
+                    
                 }
 #endif
 
@@ -591,6 +598,7 @@
     #endif
 #endif
 
+
                 float4 emmision = 0;
 #if defined(USE_EMISION) && defined(FORWARD_BASE)
                 {
@@ -629,7 +637,7 @@
                        #endif
                        
                     
-#if defined(USE_AO) && (defined(USE_BAKED_AO) || defined(USE_SSAO)) && defined(FORWARD_BASE)
+#if defined(USE_AO) && (defined(USE_BAKED_AO) || defined(USE_SSAO))
                        out_c.rgb = lerp(out_c.rgb, out_c.rgb * (occlusion * _AO_Color.rgb), _SSAO_Intensity *_AO_Color.a * occlusion);
 #endif
                        out_c.rgb += emmision.rgb;

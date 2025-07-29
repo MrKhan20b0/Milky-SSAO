@@ -62,7 +62,14 @@ float3 PBR_Specular(float3 albedo,
     // TODO: This is for point lights, for directional, let attenuation be linearly
     //       affected by distance
     //       float attenuation = 1.0 / (distance * distance);
-    float attenuation = 1.0 / (distance);
+
+    #if defined(FORWARD_BASE)
+        float attenuation = 1.0 / (distance);
+    #endif
+
+    #if defined(FORWARD_ADD)
+        float attenuation = gLightData.L_unity_att * (1.0 / (distance));
+    #endif 
     
     //float ambient_color = float4(unity_SHAr.w, unity_SHAg.w, unity_SHAb.w, 1);
 

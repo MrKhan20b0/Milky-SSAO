@@ -242,24 +242,24 @@ Shader "_equanimity/Milky_SSAO"
             ENDCG
         }
 
-        // Pass
-        // {   // Main pass
-        //     Tags {"LightMode"="ForwardBase"}
-        //     Cull [_Cull]
-        //     ZClip [_ZClip]
-        //     ZWrite [_ZWrite]
-        //     ZTest [_ZTest]
-        //     Blend [_SourceBlend][_DestinationBlend]
-        //     BlendOp [_BlendOp]
+        Pass
+        {   // Main pass
+            Tags {"LightMode"="ForwardBase"}
+            Cull [_Cull]
+            ZClip [_ZClip]
+            ZWrite [_ZWrite]
+            ZTest [_ZTest]
+            Blend [_SourceBlend][_DestinationBlend]
+            BlendOp [_BlendOp]
             
-        //     CGPROGRAM
+            CGPROGRAM
 
-        //     #define FORWARD_BASE (1)
+            #define FORWARD_BASE (1)
             
-        //     #include "Milky_SSAO_Main.cginc"
+            #include "Milky_SSAO_Main.cginc"
 
-        //     ENDCG
-        // }
+            ENDCG
+        }
 
         Pass
         {
@@ -269,8 +269,8 @@ Shader "_equanimity/Milky_SSAO"
             //ZWrite Off
             ZTest [_ZTest]
             //Blend [_SourceBlend][_DestinationBlend], Zero One
-            //Blend One One
-            BlendOp [_BlendOp]
+            Blend One One
+            //BlendOp [_BlendOp]
             
             CGPROGRAM
 
