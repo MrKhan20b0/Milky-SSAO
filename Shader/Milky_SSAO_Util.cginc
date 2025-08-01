@@ -1,3 +1,8 @@
+
+#if defined(USE_VRC_LIGHT_VOLUMES)
+    #include "./Include/VRCLightVolumes/LightVolumes.cginc"
+#endif
+
 float rand_1_05(in float2 uv)
 {
     float2 noise = (frac(sin(dot(uv ,float2(12.9898,78.233)*2.0)) * 43758.5453));
@@ -78,6 +83,37 @@ inline float rangeFlip01(float a)
 }
 
 
+
+static SphericalHarmonics harmonics;
+
+inline void init_spherical_harmonics(float3 world_pos)
+{
+    #if defined(VRC_LIGHT_VOLUMES_INCLUDED)
+        if(LightVolumesEnabled())
+        {
+            float3 L0, L1r, L1g, L1b = 0;
+            LightVolumeSH(world_pos, L0, L1r, L1g, L1b);
+            
+            harmonics.SHAr.xyz = L1r;
+            harmonics.SHAr.w   = L0.r;
+
+            harmonics.SHAg.xyz = L1g;
+            harmonics.SHAg.w   = L0.g;
+
+            harmonics.SHAb.xyz = L1b;
+            harmonics.SHAb.w   = L0.b;
+        } else {
+            harmonics.SHAr = unity_SHAr;
+            harmonics.SHAg = unity_SHAg;
+            harmonics.SHAb = unity_SHAb;
+        }
+    #else
+        harmonics.SHAr = unity_SHAr;
+        harmonics.SHAg = unity_SHAg;
+        harmonics.SHAb = unity_SHAb;
+    #endif
+}
+
 /*  Get baked light prominent direction.
 *   This seems to inlcude _WorldSpaceLightPos0 along with what is baked
 */
@@ -87,9 +123,7 @@ inline float3 get_baked_light_dir()
     // also zero. Can't sample from SHAs with a zero vector, hence we add a small bias
     // to guarantee the vector is non-zero.
     const float3 BIAS = float3(0.01, 0.01, 0.01);
-
-    
-    return normalize(unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz + BIAS );
+    return normalize(harmonics.SHAr.xyz + harmonics.SHAg.xyz + harmonics.SHAb.xyz + BIAS );
 }
 
 /*  Gets ambient lighting of scene only. Just a flat color
@@ -97,7 +131,7 @@ inline float3 get_baked_light_dir()
 */
 inline float4 get_baked_ambient_lighting()
 {
-    return float4(unity_SHAr.w, unity_SHAg.w, unity_SHAb.w, 1);
+    return float4(harmonics.SHAr.w, harmonics.SHAg.w, harmonics.SHAb.w, 1);
 }
 
 /*  Gets ambient lighting from spherical harmonics (SH). Includes some lighting
@@ -108,7 +142,19 @@ inline float4 get_baked_ambient_lighting()
 */
 inline float4 get_SH_ambient_lighting(float3 worldNormal)
 {
-    return max(float4(ShadeSH9(half4(worldNormal, 1)), 1), 0);
+    #if defined(VRC_LIGHT_VOLUMES_INCLUDED)
+        if(LightVolumesEnabled()) {
+            return max(float4(LightVolumeEvaluate(worldNormal, 
+                                get_baked_ambient_lighting().xyz, 
+                                harmonics.SHAr.rgb,
+                                harmonics.SHAg.rgb,
+                                harmonics.SHAb.rgb), 1), 0);
+        } else {
+            return max(float4(ShadeSH9(half4(worldNormal, 1)), 1), 0);
+        }
+    #else
+        return max(float4(ShadeSH9(half4(worldNormal, 1)), 1), 0);
+    #endif
 }
 
 /*  Gets color encoded in spherical harmonics pointed to by dir
@@ -116,10 +162,7 @@ inline float4 get_SH_ambient_lighting(float3 worldNormal)
 */
 inline float4 get_SH_col(float3 world_dir)
 {
-    return max(float4(
-                ShadeSH9(half4(world_dir, 1)),
-                1
-            ), 0);
+    return get_SH_ambient_lighting(world_dir);
 }
 
 

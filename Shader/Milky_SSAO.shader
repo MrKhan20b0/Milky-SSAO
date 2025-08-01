@@ -207,6 +207,7 @@ Shader "_equanimity/Milky_SSAO"
         _Min_Luminance   ("Minimum Brightness", Range(0, 10)) = 0
         _Max_Luminance   ("Maximum Brightness", Range(0, 10)) = 1
         _Ambient_Factor  ("Ambeint Lighting Influence", Range(0, 1)) = 0.6666666666666
+        [Toggle(USE_VRC_LIGHT_VOLUMES)] USE_VRC_LIGHT_VOLUMES ("Enable VRC Light Volumes", int) = 1
     }
 
     SubShader
@@ -287,6 +288,7 @@ Shader "_equanimity/Milky_SSAO"
             #pragma shader_feature_local OKLAB_HSV_SHIFT
             #pragma shader_feature_local USE_RIM_LIGHT
             #pragma shader_feature_local USE_FILM_GRAIN
+            #pragma shader_feature_local USE_VRC_LIGHT_VOLUMES
             
             #include "UnityCG.cginc"
             #include "Lighting.cginc"
@@ -548,7 +550,10 @@ Shader "_equanimity/Milky_SSAO"
                     worldNormal = normalize(worldNormal);
 
 
+
                     {
+                        init_spherical_harmonics(i.worldSpacePos);
+
                         float3 baked_light_dir = get_baked_light_dir();
 
                         gLightData.L_col = _LightColor0 + get_SH_col(baked_light_dir);
