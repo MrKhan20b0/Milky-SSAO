@@ -25,6 +25,11 @@ namespace Equanimity
                     new PropertyGroup(new List<PropertyGrouping>(){
                         new Property("_Ambient_Factor"),
                         }
+                    ),
+
+                    new PropertyGroup(new List<PropertyGrouping>(){
+                        new Property("USE_VRC_LIGHT_VOLUMES"),
+                        }
                     )
                 }
             );

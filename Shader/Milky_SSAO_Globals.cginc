@@ -15,6 +15,13 @@ struct LightData {
     float  dotHV;
 };
 
+
+struct SphericalHarmonics {
+    float4 SHAr;
+    float4 SHAg;
+    float4 SHAb;
+};
+
 static LightData gLightData;
 
 #endif
