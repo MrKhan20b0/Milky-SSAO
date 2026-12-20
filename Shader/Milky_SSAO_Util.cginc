@@ -1,64 +1,84 @@
 
+#ifndef _MILKY_SSAO_UTIL_CGINC_
+#define _MILKY_SSAO_UTIL_CGINC_
+
 #if defined(USE_VRC_LIGHT_VOLUMES)
     #include "./Include/VRCLightVolumes/LightVolumes.cginc"
 #endif
 
-float rand_1_05(in float2 uv)
+// Fast sin-free PCG32 integer hash (Jarzynski & Olano, JCGT 2020)
+inline uint pcg_hash(uint v)
 {
-    float2 noise = (frac(sin(dot(uv ,float2(12.9898,78.233)*2.0)) * 43758.5453));
-    return abs(noise.x + noise.y) * 0.5;
+    uint state = v * 747796405u + 2891336453u;
+    uint word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
+    return (word >> 22u) ^ word;
 }
 
-float random_1_01 (float2 uv)
+// Bit-exact 2D->1D hash: band-free white noise on both continuous [0,1] UVs and integer grid IDs
+inline float hash12(float2 p)
 {
-    return frac(sin(dot(uv,float2(12.9898,78.233)))*43758.5453123);
+    // Adding 0.0 normalizes -0.0 to +0.0 so identical coordinates hash identically
+    uint2 u = asuint(p + 0.0);
+    uint h = pcg_hash(u.x ^ pcg_hash(u.y));
+    return (float)(h >> 8u) * (1.0 / 16777216.0);
 }
 
-float random_2_01 (float2 uv)
+// Screen-space Interleaved Gradient Noise (Jorge Jimenez)
+inline float interleaved_gradient_noise(float2 pixelPos)
 {
-    return frac( sin(mul(uv,float2(12.9898,78.233)))*43758.5453123 );
+    float3 magic = float3(0.06711056, 0.00583715, 52.9829189);
+    return frac(magic.z * frac(dot(pixelPos, magic.xy)));
 }
 
-inline
-float4 random_2_rgb(float2 id)
+// Per-fragment temporally animated SSAO noise: hashes each fragment's own screen position
+// independently with time so neighboring pixels never share a coherent rotating/shifting pattern.
+inline float ssao_noise_animated(float2 pixelPos, float timeVal, out float outBiasSeed)
 {
-    return float4(
-        random_1_01(id / 415.),
-        random_1_01(id / 15.),
-        random_1_01(id / 19.),
-        1
-    );
+    uint3 u = uint3((uint)pixelPos.x, (uint)pixelPos.y, asuint(timeVal + 0.0));
+    uint h = pcg_hash(u.x ^ pcg_hash(u.y ^ pcg_hash(u.z)));
+    outBiasSeed = (float)(h & 16383u) * (1.0 / 16384.0);
+    return (float)(h >> 14u) * (1.0 / 262144.0);
+}
+
+inline float rand_1_05(in float2 uv)
+{
+    return hash12(uv);
+}
+
+inline float random_1_01(float2 uv)
+{
+    return hash12(uv);
+}
+
+inline float random_2_01(float2 uv)
+{
+    return hash12(uv);
+}
+
+// Fast sin-free 2D->3D RGB hash (3 independent 10-bit channels from one PCG mix)
+inline half3 random_2_rgb(float2 p)
+{
+    uint2 u = asuint(p + 0.0);
+    uint h = pcg_hash(u.x ^ pcg_hash(u.y));
+    uint3 c = uint3(h, h >> 10u, h >> 20u) & 1023u;
+    return (half3)((float3)c * (1.0 / 1024.0));
 }
 
 // https://stackoverflow.com/questions/596216/formula-to-determine-perceived-brightness-of-rgb-color
-inline float rgb_to_luminance(float3 col)
+inline half rgb_to_luminance(half3 col)
 {
-    return dot(col, float3(0.299, 0.587, 0.114));
+    return dot(col, half3(0.299h, 0.587h, 0.114h));
 }
 
-float3 screen(float3 a, float3 b)
+inline float2 rotateUV(float2 uv, float angle)
 {
-    a = 1 - a;
-    b = 1 - b;
-    return 1 - (a * b);
-}
+    float s, c;
+    sincos(angle, s, c);
 
-// overlay b onto a
-float3 overlay(float3 a, float3 b)
-{
-    return rgb_to_luminance(b) > 0.5 ? screen(a, b) : a * b;
-}
-
-float2 rotateUV(float2 uv, float angle) {
-    float c = cos(angle);
-    float s = sin(angle);
-
-    float2 rotatedUV = float2(
+    return float2(
         uv.x * c - uv.y * s,
         uv.x * s + uv.y * c
     );
-
-    return rotatedUV;
 }
 
 // ref: https://github.com/lukis101/VRCUnityStuffs/blob/master/Shaders/DJL/Overlays/WorldPosOblique.shader
@@ -67,20 +87,21 @@ float2 rotateUV(float2 uv, float angle) {
     #define PM UNITY_MATRIX_P
     inline float4 CalculateFrustumCorrection()
     {
-        float x1 = -PM._31/(PM._11*PM._34);
-        float x2 = -PM._32/(PM._22*PM._34);
-        return float4(x1, x2, 0, PM._33/PM._34 + x1*PM._13 + x2*PM._23);
+        float invP34 = rcp(PM._34);
+        float x1 = -PM._31 * rcp(PM._11) * invP34;
+        float x2 = -PM._32 * rcp(PM._22) * invP34;
+        return float4(x1, x2, 0.0, PM._33 * invP34 + x1 * PM._13 + x2 * PM._23);
+    }
+    inline float4 ProjectToScreenAndFrustum(float4 clipPos, float4 frustumCorr)
+    {
+        float4 sp = ComputeScreenPos(clipPos);
+        return float4(sp.xy, sp.w, dot(clipPos, frustumCorr));
     }
     inline float CorrectedLinearEyeDepth(float z, float B)
     {
-        return 1.0 / (z / PM._34 + B);
+        return rcp(z * rcp(PM._34) + B);
     }
     #undef PM
-
-inline float rangeFlip01(float a)
-{
-    return (1 - a);
-}
 
 
 
@@ -168,54 +189,83 @@ inline float4 get_SH_col(float3 world_dir)
 
 
 
-inline float3 luminance_clamp(float3 col, float _min, float _max)
+inline half3 luminance_clamp(half3 col, half _min, half _max)
 {
-    float lum = rgb_to_luminance(col.xyz);
-    float clamped_lum = clamp(lum, _min, _max);
+    half lum = rgb_to_luminance(col);
+    half clamped_lum = clamp(lum, _min, _max);
 
-    col.rgb *= (clamped_lum / lum);
-
-    return col;
+    return lum > 1e-4h ? col * (clamped_lum / lum) : (half3)clamped_lum;
 }
 
-inline float4 luminance_clamp(float4 col, float _min, float _max)
+inline half4 luminance_clamp(half4 col, half _min, half _max)
 {
-    return float4(luminance_clamp(col.rgb, _min, _max), col.w);
+    return half4(luminance_clamp(col.rgb, _min, _max), col.w);
 }
 
-inline float calc_diffuse_range(in float _band, 
-                                in float _blur, 
-                                in float _diff_amt, 
-                                in float _noise_amt,
-                                in float2 _uv)
+inline half3 get_baked_light_dir_from_sh(half3 shAr, half3 shAg, half3 shAb)
 {
-    // If no directional light is found, just assume the light is directly above us
-    float light_dot = exp(-pow(_band*(1 - gLightData.dotNL), _blur));
-    float diffuse = (_diff_amt * (1 - smoothstep(0, 1, light_dot)));
-    diffuse = saturate(diffuse);
-    float noisy_diffuse = diffuse * (saturate(random_1_01(_uv + _Time.x)));
-    diffuse = lerp(diffuse, noisy_diffuse, _noise_amt);
+    const half3 BIAS = half3(0.01h, 0.01h, 0.01h);
+    return normalize(shAr + shAg + shAb + BIAS);
+}
+
+inline void compute_unity_sh_light(half3 lightColor0, half minLum, half maxLum, out half3 outLightDir, out half3 outLightCol)
+{
+    half3 bakedDir = get_baked_light_dir_from_sh(unity_SHAr.xyz, unity_SHAg.xyz, unity_SHAb.xyz);
+    half3 shCol = max(ShadeSH9(half4(bakedDir, 1.0h)), 0.0h);
+    outLightCol = luminance_clamp(lightColor0 + shCol, minLum, maxLum);
+    outLightDir = normalize(bakedDir + (half3)_WorldSpaceLightPos0.xyz);
+}
+
+inline float4 calc_diffuse_bands(in float4 _bands,
+                                 in float4 _blurs,
+                                 in float4 _diff_amts,
+                                 in float4 _noise_amts,
+                                 in float2 _uv)
+{
+    float oneMinusNL = max(1.0 - (float)gLightData.dotNL, 0.0);
+    float4 x = max(_bands * oneMinusNL, 1e-6);
+    float4 light_dot = exp(-pow(x, _blurs));
+    // light_dot is strictly in (0, 1], so inline smoothstep(0, 1, light_dot)
+    float4 smooth_dot = light_dot * light_dot * (3.0 - 2.0 * light_dot);
+    float4 diffuse = saturate(_diff_amts * (1.0 - smooth_dot));
+
+    UNITY_BRANCH
+    if (any(_noise_amts > 0.0))
+    {
+        float n = hash12(_uv + _Time.x);
+        diffuse *= lerp(1.0, n, _noise_amts);
+    }
     return diffuse;
 }
 
-inline float4 get_albedo(float2 uv)
+inline half4 get_albedo(float2 uv)
 {
-    float4 albedo = tex2D(_MainTex, uv);                
-    albedo.rgb = lerp(albedo.rgb, albedo.rgb * _MainTex_Tint.rgb, _MainTex_Tint.a);
+    half4 albedo = tex2D(_MainTex, uv);
+    albedo.rgb *= lerp(1.0h, (half3)_MainTex_Tint.rgb, (half)_MainTex_Tint.a);
     return albedo;
 }
 
-inline float4 get_albedo_oklab(float2 uv)
+inline half4 get_albedo_oklab(float2 uv)
 {
-    float4 albedo = tex2D(_MainTex, uv);                
-    albedo.rgb = lerp(albedo.rgb, albedo.rgb * _MainTex_Tint.rgb, _MainTex_Tint.a);
+    half4 albedo = get_albedo(uv);
 
     // OKLab Hue, Saturation, Value
-    {
-        float3 oklab_color = linear_srgb_to_oklab(albedo.xyz);
+    #ifndef _MILKY_NO_HSV_MASK
+        half mask = tex2D(_HSV_Mask, uv).r;
+        UNITY_BRANCH
+        if (mask > 0.001h)
+        {
+            float3 oklab_color = linear_srgb_to_oklab((float3)albedo.rgb);
+            oklab_color = oklab_hue_shift(oklab_color, _Hue_Shift, _Value_Shift, _Saturation_Shift);
+            albedo.rgb = lerp(albedo.rgb, (half3)saturate(oklab_to_linear_srgb(oklab_color)), mask);
+        }
+    #else
+        float3 oklab_color = linear_srgb_to_oklab((float3)albedo.rgb);
         oklab_color = oklab_hue_shift(oklab_color, _Hue_Shift, _Value_Shift, _Saturation_Shift);
-        albedo.xyz = lerp(albedo.xyz, saturate(oklab_to_linear_srgb(oklab_color)), tex2D(_HSV_Mask, uv));
-    }
+        albedo.rgb = (half3)saturate(oklab_to_linear_srgb(oklab_color));
+    #endif
 
     return albedo;
 }
+
+#endif

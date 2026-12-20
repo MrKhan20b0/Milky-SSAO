@@ -1,3 +1,6 @@
+#ifndef _MILKY_SSAO_PBR_CGINC_
+#define _MILKY_SSAO_PBR_CGINC_
+
 // Ref: https://learnopengl.com/PBR/Lighting
 //      PBR fucntions converted from glsl to hlsl
 
@@ -36,60 +39,48 @@ float GeometrySmith(float roughness)
 }
 
 
-float3 fresnelSchlick(float cosTheta, float3 F0)
+inline half3 fresnelSchlick(half cosTheta, half3 F0)
 {
-    return F0 + (1.0 - F0) * pow(saturate(1.0 - cosTheta), 5.0);
-}  
-
-
-float3 PBR_Specular(float3 albedo,
-                    float metallic, 
-                    float roughness, 
-                    float _light_distance, 
-                    float _amb_lgt_inf,
-                    out float3 _kD)
-{
-    float3 N = gLightData.N;
-    float3 V = gLightData.V;
-
-    float3 F0 = float3(0.04,0.04,0.04); 
-    F0 = lerp(F0, albedo, metallic);
-
-
-    // calculate per-light radiance
-    float distance    = max(_light_distance, 0.005);
-
-    // TODO: This is for point lights, for directional, let attenuation be linearly
-    //       affected by distance
-    //       float attenuation = 1.0 / (distance * distance);
-    float attenuation = 1.0 / (distance);
-    
-    //float ambient_color = float4(unity_SHAr.w, unity_SHAg.w, unity_SHAb.w, 1);
-
-    float3 light_col =  gLightData.L_col;
-    float3 radiance     = light_col.xyz * attenuation;
-    //radiance = lerp(radiance, radiance * ambient_color, _amb_lgt_inf);
-
-    
-    // cook-torrance brdf
-    float NDF = DistributionGGX(roughness);        
-    float G   = GeometrySmith(roughness);      
-    float3 F    = fresnelSchlick(max(gLightData.dotHV, 0.0), F0);       
-    
-
-    float3 kS = F;
-    float3 kD = float3(1,1,1) - kS * max(gLightData.dotNL, 0.0);
-    kD *= 1.0 - metallic;
-    _kD = kD;
-    
-    float3 numerator    = NDF * G * F;
-    float denominator = 4.0 * max(gLightData.dotNV, 0.0) * max(gLightData.dotNL, 0.0) + 0.0001;
-    float3 specular     = numerator / denominator;  
-
-    float NdotL = max(gLightData.dotNL, 0.0);   
-    return saturate(specular * radiance * NdotL); 
-        
-    // add to outgoing radiance Lo           
-    //return (kD * albedo / PI + specular) * radiance * NdotL; 
-    
+    half x = saturate(1.0h - cosTheta);
+    half x2 = x * x;
+    return F0 + (1.0h - F0) * (x2 * x2 * x);
 }
+
+
+inline half3 PBR_Specular(half3 albedo,
+                          half metallic,
+                          float roughness,
+                          float _light_distance,
+                          out half3 _kD)
+{
+    float NdotV = max((float)gLightData.dotNV, 0.0);
+    float NdotL = max((float)gLightData.dotNL, 0.0);
+    float NdotH = max((float)gLightData.dotNH, 0.0);
+
+    half3 F0 = lerp(half3(0.04h, 0.04h, 0.04h), albedo, metallic);
+    half3 F  = fresnelSchlick(max(gLightData.dotHV, 0.0h), F0);
+
+    half3 kD = 1.0h - F * (half)NdotL;
+    kD *= (1.0h - metallic);
+    _kD = kD;
+
+    // Cook-Torrance BRDF in float (a2 underflows FP16 at low roughness).
+    // NdotV * NdotL in Smith G cancels with 4 * NdotV * NdotL in the Cook-Torrance denominator,
+    // collapsing 5 divisions (NDF, 2x G, attenuation, BRDF) into a single rcp().
+    float a = roughness * roughness;
+    float a2 = a * a;
+    float denomNDF = NdotH * NdotH * (a2 - 1.0) + 1.0;
+
+    float r = roughness + 1.0;
+    float k = (r * r) * 0.125;
+    float denomV = NdotV * (1.0 - k) + k;
+    float denomL = NdotL * (1.0 - k) + k;
+
+    float dist = max(_light_distance, 0.005);
+    float totalDenom = (4.0 * PI) * (denomNDF * denomNDF) * denomV * denomL * dist + 1e-6;
+    float specScalar = (a2 * NdotL * step(1e-5, NdotV)) * rcp(totalDenom);
+
+    return saturate((half3)(specScalar * (float3)gLightData.L_col) * F);
+}
+
+#endif

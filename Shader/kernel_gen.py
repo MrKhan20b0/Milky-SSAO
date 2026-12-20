@@ -5,62 +5,57 @@ The output of this script shall be placed in Milky_SSAO_Kernel.cginc
 '''
 
 
-import numpy as np
-from numpy import random
+import math
 
-# Max rotation in degrees a vector may rotate away from UP.
+# Max rotation in degrees a vector may rotate away from UP (+Z).
 # MAX_THETA = 90 -> A hemisphere kernel
-# MAX_THETA = 180 -> A sphere kernel
-MAX_THETA = 75
+# MAX_THETA = 75 -> Avoids grazing self-occlusion
+MAX_THETA = 75.0
 
-# Number of samples / vecters to make
-N_VECS    = 64
+# Number of samples / vectors to make
+N_VECS = 64
 
-# Tangent space up
-UP_VEC = np.array([0, 0, 1])
+GOLDEN_RATIO_CONJUGATE = 0.6180339887498949
 
-def rotation_matrix_3d_x(theta):
-    c, s = np.cos(theta), np.sin(theta)
-    return np.array([[1, 0, 0], 
-                     [0, c, -s], 
-                     [0, s, c]])
 
-def rotation_matrix_3d_y(theta):
-    c, s = np.cos(theta), np.sin(theta)
-    return np.array([[c, 0, s], 
-                     [0, 1, 0], 
-                     [-s, 0, c]])
+def halton(index, base):
+    f = 1.0
+    r = 0.0
+    i = index
+    while i > 0:
+        f /= base
+        r += f * (i % base)
+        i //= base
+    return r
 
-def rotation_matrix_3d_z(theta):
-    c, s = np.cos(theta), np.sin(theta)
-    return np.array([[c, -s, 0], 
-                     [s, c, 0], 
-                     [0, 0, 1]])
 
-def lerp( a,  b,  ratio):
+def lerp(a, b, ratio):
     return a + ratio * (b - a)
 
 
-
-
 def generate_kernel():
+    """
+    Progressive low-discrepancy hemisphere kernel (Golden-angle azimuth + Halton(2, 3) elevation/radius).
+    Any prefix 0..N-1 (e.g., 8, 16, 32, 64) uniformly covers the full spherical cap and radial range [0.1, 1.0].
+    """
+    cos_min = math.cos(math.radians(MAX_THETA))
 
-    # convert to radians
-    max_rad = MAX_THETA * (3.14 / 180)
-
+    print("// Progressive Golden-Angle / Halton(2, 3) hemisphere kernel, MAX_THETA = 75 deg")
+    print("static const float3 kernel[KERNEL_SIZE] = {")
     for i in range(N_VECS):
-        # remap random.rand() from [0 - 1] -> [-1, 1]
-        theta = ((random.rand() - 0.5) * 2 * max_rad)
-        vec = UP_VEC
-        vec = rotation_matrix_3d_x(theta).dot(vec)
-        theta = ((random.rand() - 0.5) * 2 * max_rad)
-        vec = rotation_matrix_3d_y(theta).dot(vec)
+        phi = 2.0 * math.pi * ((i * GOLDEN_RATIO_CONJUGATE) % 1.0)
+        cos_theta = lerp(cos_min, 1.0, halton(i + 1, 2))
+        sin_theta = math.sqrt(max(0.0, 1.0 - cos_theta * cos_theta))
 
-        scale = i / N_VECS
-        scale = lerp(0.1, 1, scale * scale)
-        vec *= scale
+        u = halton(i + 1, 3)
+        scale = lerp(0.1, 1.0, u * u)
 
-        print("{" + str(vec[0]), vec[1], vec[2], "},", sep=',')
+        x = sin_theta * math.cos(phi) * scale
+        y = sin_theta * math.sin(phi) * scale
+        z = cos_theta * scale
+        print(f"    float3({x:.8f}, {y:.8f}, {z:.8f}),")
+    print("};")
 
 
-generate_kernel()
+if __name__ == "__main__":
+    generate_kernel()

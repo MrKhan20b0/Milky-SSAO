@@ -1,6 +1,9 @@
+#ifndef _MILKY_OKLAB_CGINC_
+#define _MILKY_OKLAB_CGINC_
+
 // Ref: https://bottosson.github.io/posts/oklab/
 
-#define CubeRoot(x) (pow(x, 0.3333333333333333))
+#define CubeRoot(x) (pow(max((x), 1e-12), 0.3333333333333333))
 
 // float CubeRoot(float d) {
 //     if (d < 0.0) {
@@ -18,14 +21,12 @@ float3 linear_srgb_to_oklab(float3 c)
 	float m = 0.2119034982 * c.r + 0.6806995451 * c.g + 0.1073969566 * c.b;
 	float s = 0.0883024619 * c.r + 0.2817188376 * c.g + 0.6299787005 * c.b;
 
-    float l_ = CubeRoot(l);
-    float m_ = CubeRoot(m);
-    float s_ = CubeRoot(s);
+    float3 lms_ = CubeRoot(float3(l, m, s));
 
     return float3(
-        (0.2104542553*l_) + (0.7936177850*m_) - (0.0040720468*s_),
-        (1.9779984951*l_) - (2.4285922050*m_) + (0.4505937099*s_),
-        (0.0259040371*l_) + (0.7827717662*m_) - (0.8086757660*s_)
+        (0.2104542553 * lms_.x) + (0.7936177850 * lms_.y) - (0.0040720468 * lms_.z),
+        (1.9779984951 * lms_.x) - (2.4285922050 * lms_.y) + (0.4505937099 * lms_.z),
+        (0.0259040371 * lms_.x) + (0.7827717662 * lms_.y) - (0.8086757660 * lms_.z)
     );
 }
 
@@ -52,17 +53,13 @@ float3 oklab_to_linear_srgb(float3 c)
 inline
 float3 oklab_hue_shift(float3 c, float hue_shift, float luminance, float saturation)
 {
+    float s, co;
+    sincos(hue_shift, s, co);
 
-    float L = c.x * luminance;
-    float a = c.y;
-    float b = c.z;
+    float a = (c.y * co - c.z * s) * saturation;
+    float b = (c.y * s + c.z * co) * saturation;
 
-    float hue_start = atan2(b, a);
-
-    float C = sqrt(a*a + b*b) * saturation;
-
-    a = C * cos(hue_start + hue_shift);
-    b = C * sin(hue_start + hue_shift);
-
-    return float3(L, a, b);
+    return float3(c.x * luminance, a, b);
 }
+
+#endif

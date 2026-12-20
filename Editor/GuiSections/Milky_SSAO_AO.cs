@@ -35,7 +35,8 @@ namespace Equanimity
                         new Property("_SSAO_Drive"), 
                         new Property("_Glow"), 
                         new Property("_Noise_Bias"), 
-                        new Property("_Noise_Amount")
+                        new Property("_Noise_Amount"),
+                        new Property("SSAO_STATIC_NOISE")
                         },
                         MilkySSAORendering.SSAOTransprencyWarning
                     )

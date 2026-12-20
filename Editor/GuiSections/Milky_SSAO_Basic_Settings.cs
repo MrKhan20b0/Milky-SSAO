@@ -40,7 +40,6 @@ namespace Equanimity
             if (mat.GetFloat("OKLAB_HSV_SHIFT") == 1){
                 if (GUILayout.Button("Bake HSV & Tint into new texture"))
                 {
-                    Debug.LogError("Not implemented!");
                     MilkyUtils.BakeHSVIntoNewTexture(_matEditor as MaterialEditor);
                 }
                 EditorGUILayout.HelpBox(@"Baking HSV & Tint changes into a new texture is recommended!", MessageType.Info);

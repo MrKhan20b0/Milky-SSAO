@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
 using System;
+using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Text;
@@ -22,6 +23,17 @@ namespace Equanimity
         static Regex uniform_regex = new Regex(@"(\S+)\s+(\S+)\s*;");
         static Regex property_regex = new Regex(@"\s*((\[.*\])*)(\s*\S*)\s*\(");
 
+        // Render-state properties are referenced by Pass directives (e.g. Cull [_Cull]) and must never be stripped.
+        static readonly HashSet<string> render_state_props = new HashSet<string> {
+            "_Cull",
+            "_ZClip",
+            "_ZWrite",
+            "_ZTest",
+            "_SourceBlend",
+            "_DestinationBlend",
+            "_BlendOp",
+        };
+
         // TODO: Take a look at IVRCSDKPreprocessAvatarCallback
         static public void BakeUniforms(Material mat, MaterialProperty[] props)
         {
@@ -37,8 +49,9 @@ namespace Equanimity
 
                 ! Similarly do the same for the properties section of the shader file.
             */
-            var props_to_be_baked = GetBakedProps(props);
             string path = AssetDatabase.GetAssetPath(mat.shader);
+            var uniform_names = CollectUniformNames(path);
+            var props_to_be_baked = GetBakedProps(props, uniform_names);
 
             var new_shader = new StringBuilder();
 
@@ -87,10 +100,9 @@ namespace Equanimity
                             string name, type;
                             ReadUniformPropNameAndType(line, out type, out name);
                             
-                            if (props_to_be_baked.ContainsKey(name))
+                            if (props_to_be_baked.TryGetValue(name, out MaterialProperty bakedProp))
                             {
-                                //Debug.Log($"#define {name} ({type}({mat.GetFloat(name)}))");
-                                new_shader.Append($"#define {name} ({type}({mat.GetFloat(name)})){Environment.NewLine}");
+                                new_shader.Append($"{FormatBakedDefine(mat, bakedProp, type, name)}{Environment.NewLine}");
                             }
                             else
                             {
@@ -175,12 +187,87 @@ namespace Equanimity
             return new_shader_path;
         }
 
-        static private Dictionary<string, MaterialProperty> GetBakedProps(MaterialProperty[] props)
+        static private HashSet<string> CollectUniformNames(string shaderPath)
+        {
+            var names = new HashSet<string>();
+            if (string.IsNullOrEmpty(shaderPath) || !File.Exists(shaderPath))
+            {
+                return names;
+            }
+
+            using (StreamReader reader = new StreamReader(shaderPath))
+            {
+                string line;
+                bool inUniforms = false;
+                while ((line = reader.ReadLine()) != null)
+                {
+                    if (!inUniforms)
+                    {
+                        if (line.Contains(UNIFORM_START)) inUniforms = true;
+                        continue;
+                    }
+                    if (line.Contains(UNIFORM_END)) break;
+
+                    string trimmed = line.TrimStart();
+                    if (trimmed.StartsWith("//") || trimmed.StartsWith("#")) continue;
+
+                    string type, name;
+                    ReadUniformPropNameAndType(trimmed, out type, out name);
+                    if (!string.IsNullOrEmpty(name) && type != "sampler2D")
+                    {
+                        names.Add(name);
+                    }
+                }
+            }
+            return names;
+        }
+
+        static private string FormatBakedDefine(Material mat, MaterialProperty prop, string type, string name)
+        {
+            var inv = CultureInfo.InvariantCulture;
+            switch (prop.type)
+            {
+                case MaterialProperty.PropType.Color:
+                {
+                    Color c = mat.GetColor(name);
+                    if (PlayerSettings.colorSpace == ColorSpace.Linear)
+                    {
+                        c = c.linear;
+                    }
+                    return $"#define {name} ({type}({c.r.ToString("R", inv)}, {c.g.ToString("R", inv)}, {c.b.ToString("R", inv)}, {c.a.ToString("R", inv)}))";
+                }
+                case MaterialProperty.PropType.Vector:
+                {
+                    Vector4 v = mat.GetVector(name);
+                    if (type == "float2" || type == "half2")
+                    {
+                        return $"#define {name} ({type}({v.x.ToString("R", inv)}, {v.y.ToString("R", inv)}))";
+                    }
+                    if (type == "float3" || type == "half3")
+                    {
+                        return $"#define {name} ({type}({v.x.ToString("R", inv)}, {v.y.ToString("R", inv)}, {v.z.ToString("R", inv)}))";
+                    }
+                    return $"#define {name} ({type}({v.x.ToString("R", inv)}, {v.y.ToString("R", inv)}, {v.z.ToString("R", inv)}, {v.w.ToString("R", inv)}))";
+                }
+                default:
+                {
+                    if (type == "int")
+                    {
+                        int intVal = Mathf.RoundToInt(mat.GetFloat(name));
+                        return $"#define {name} ({intVal.ToString(inv)})";
+                    }
+                    float floatVal = mat.GetFloat(name);
+                    return $"#define {name} ({type}({floatVal.ToString("R", inv)}))";
+                }
+            }
+        }
+
+        static private Dictionary<string, MaterialProperty> GetBakedProps(MaterialProperty[] props, HashSet<string> uniformNames)
         {
             var dict = new Dictionary<string, MaterialProperty>();
             foreach (var prop in props)
             {
-                if (PropShouldBeBaked(prop))
+                if (PropShouldBeBaked(prop, uniformNames))
                 {
                     dict.Add(prop.name, prop);
                 }
@@ -189,9 +276,18 @@ namespace Equanimity
         }
 
 
-        static private bool PropShouldBeBaked(MaterialProperty prop)
+        static private bool PropShouldBeBaked(MaterialProperty prop, HashSet<string> uniformNames)
         {
-            return prop.type == MaterialProperty.PropType.Range;
+            if (render_state_props.Contains(prop.name) || !uniformNames.Contains(prop.name))
+            {
+                return false;
+            }
+
+            return prop.type == MaterialProperty.PropType.Range
+                || prop.type == MaterialProperty.PropType.Float
+                || prop.type == MaterialProperty.PropType.Int
+                || prop.type == MaterialProperty.PropType.Color
+                || prop.type == MaterialProperty.PropType.Vector;
         }
 
         static private void ReadToDelim(StreamReader reader, string delim, StringBuilder new_shader)
@@ -212,7 +308,7 @@ namespace Equanimity
             Match m = property_regex.Match(line);
             if (m.Success)
             {
-                return m.Groups[3].Value;
+                return m.Groups[3].Value.Trim();
             }
             return string.Empty;
         }

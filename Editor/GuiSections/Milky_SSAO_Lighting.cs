@@ -29,6 +29,9 @@ namespace Equanimity
 
                     new PropertyGroup(new List<PropertyGrouping>(){
                         new Property("USE_VRC_LIGHT_VOLUMES"),
+                        new PropertyGroup("USE_VRC_LIGHT_VOLUMES", new List<PropertyGrouping>(){
+                            new Property("VRC_LIGHT_VOLUMES_VERTEX"),
+                        })
                         }
                     )
                 }

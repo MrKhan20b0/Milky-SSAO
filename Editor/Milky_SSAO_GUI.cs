@@ -107,15 +107,47 @@ public sealed class MilkySSAOGUI : ShaderGUI
         EditorGUI.LabelField(rect, $"Milky SSAO    {GConfig.version}", largeLabelStyle);
     }
 
-    // public override void ValidateMaterial(Material material)
-    // {
-    //     /*
-    //         When any texture import settings are changed, this function is called.
-    //         Force sRGB check for all texture drawers in case a texuture import 
-    //         settings were changed.
-    //     */
-    //     //GConfig.force_texture_sRGB_check = true;
-    // }
+    static readonly (string propName, string noTexKeyword)[] optionalTextureKeywords = new (string, string)[] {
+        ("_BumpMap",       "_MILKY_NO_BUMPMAP"),
+        ("_HSV_Mask",      "_MILKY_NO_HSV_MASK"),
+        ("_MatCapMask",    "_MILKY_NO_MATCAP_MASK"),
+        ("_MatCapMask_1",  "_MILKY_NO_MATCAP_MASK_1"),
+        ("_EmissionMask",  "_MILKY_NO_EMISSION_MASK"),
+        ("_Glitter_Mask",  "_MILKY_NO_GLITTER_MASK"),
+        ("_MetallicMap",   "_MILKY_NO_METALLIC_MAP"),
+        ("_RoughnessMap",  "_MILKY_NO_ROUGHNESS_MAP"),
+    };
+
+    public static void SyncOptionalTextureKeywords(Material mat)
+    {
+        if (mat == null) return;
+
+        foreach (var entry in optionalTextureKeywords)
+        {
+            if (!mat.HasProperty(entry.propName)) continue;
+
+            bool hasTexture = mat.GetTexture(entry.propName) != null;
+            if (hasTexture)
+            {
+                if (mat.IsKeywordEnabled(entry.noTexKeyword))
+                {
+                    mat.DisableKeyword(entry.noTexKeyword);
+                }
+            }
+            else
+            {
+                if (!mat.IsKeywordEnabled(entry.noTexKeyword))
+                {
+                    mat.EnableKeyword(entry.noTexKeyword);
+                }
+            }
+        }
+    }
+
+    public override void ValidateMaterial(Material material)
+    {
+        SyncOptionalTextureKeywords(material);
+    }
 
     public static void BeginWindow()
     {
@@ -171,6 +203,12 @@ public sealed class MilkySSAOGUI : ShaderGUI
         foreach (var section in sections)
         {
             section.DrawSection(this, materialEditor);
+        }
+
+        // Sync opt-out texture keywords so unassigned optional maps skip GPU texture fetches
+        foreach (UnityEngine.Object target in materialEditor.targets)
+        {
+            SyncOptionalTextureKeywords(target as Material);
         }
         
         return;

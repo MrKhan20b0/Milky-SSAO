@@ -1,13 +1,18 @@
-float3 shift_tangent(float3 T, float shift)
+#ifndef _MILKY_KAJIYA_KAY_CGINC_
+#define _MILKY_KAJIYA_KAY_CGINC_
+
+inline half3 shift_tangent(half3 T, half shift)
 {
     return normalize(T + shift * gLightData.N);
 }
 
-float AnisioSpecular (float3 T, float3 exponent)
+inline half AnisioSpecular(half3 T, float exponent)
 {
-	float3 H = gLightData.H;
-	float dotTH = dot(T, H);
-	float sinTH = sqrt(1 - dotTH * dotTH);
-	float dirAtten = smoothstep(-1, 0, dotTH);
-	return dirAtten * pow(sinTH, exponent);
+    // Keep sinTH2^halfExp in float to avoid FP16 banding at high exponents (up to 1024)
+    float dotTH = dot((float3)T, (float3)gLightData.H);
+    float sinTH2 = max(1.0 - dotTH * dotTH, 1e-6);
+    float dirAtten = smoothstep(-1.0, 0.0, dotTH);
+    return (half)(dirAtten * pow(sinTH2, exponent * 0.5));
 }
+
+#endif

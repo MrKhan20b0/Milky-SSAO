@@ -21,8 +21,6 @@ Shader "_equanimity/Milky_SSAO"
         _Saturation_Shift  ("Saturation", Range(0, 2)) = 1
         _Value_Shift  ("Value", Range(0, 2)) = 1
         [DataTex()]_BumpMap("Normal Map", 2D) = "bump" {}
-
-        _SH_Baked_Mix ("Spherical Harmonic to Baked Ambient Mix", Range(0, 1)) = 1
         //_TransparencyHarshness ("Transparency Harshness", Range(0, 100)) = 0
 
 
@@ -70,14 +68,15 @@ Shader "_equanimity/Milky_SSAO"
         
         [Toggle(USE_SSAO)] USE_SSAO ("Enable Screen Space AO", int) = 0
         _SSAO_Intensity ("SSAO Intensity", Range(0.0, 3)) = 1
-        _Kernel_Samples ("SSAO Samples", Range(0.0, 64)) = 32
+        _Kernel_Samples ("SSAO Samples", Range(1, 64)) = 16
         _Normal_Map_Depth_Str ("Normal Map SSAO Strength", Range(0.0, 1)) = 0
         _KernelRadius ("SSAO Radius", Range(0.0, 1)) = 0.0112
         _Bias ("SSAO Threshold", Range(0.0, 0.2)) = 0.0
         _SSAO_Drive ("SSAO Drive / Blur", Range(0.0, 1)) = 0.00
         _Glow ("Depth GLow", Range(0.0, 1)) = 1
-        _Noise_Bias ("Noise Bias", Range(0.0, 1000)) = 58
+        _Noise_Bias ("Noise Bias", Range(0.001, 1000)) = 58
         _Noise_Amount ("Noise Amount", Range(0.0, 1)) = 0.045
+        [Toggle(SSAO_STATIC_NOISE)] SSAO_STATIC_NOISE ("Static SSAO Noise", int) = 0
 
 
         //
@@ -179,7 +178,7 @@ Shader "_equanimity/Milky_SSAO"
         // Rim light
         //
         [Toggle(USE_RIM_LIGHT)] USE_RIM_LIGHT ("Enable Rim Light", int) = 0
-        [KeywordEnum(Multiply, Add, Replace)] _Rim_Light_Mode ("Operation", int) = 1
+        [Enum(Multiply, 0, Add, 1, Replace, 2)] _Rim_Light_Mode ("Operation", int) = 1
         _Rim_Light_Tint   ("In-Light Tint", Color) = (1, 1, 1, 1)
         _Rim_Light_Shadow_Tint   ("In-Shadow Tint", Color) = (1, 1, 1, 1)
         _Rim_Light_Band   ("Band", Range(0, 20)) = 1.39
@@ -190,9 +189,9 @@ Shader "_equanimity/Milky_SSAO"
         //
         // Render Options
         //
-        [KeywordEnum(Off, Front, Back)] _Cull ("Backface Culling", int) = 2
-        [KeywordEnum(Off, On)] _ZClip   ("Depth Cliping", int) = 1
-        [KeywordEnum(Off, On)] _ZWrite  ("Depth Writting", int) = 1
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Backface Culling", int) = 2
+        [Enum(Off, 0, On, 1)] _ZClip   ("Depth Cliping", int) = 1
+        [Enum(Off, 0, On, 1)] _ZWrite  ("Depth Writting", int) = 1
 
         [Enum(UnityEngine.Rendering.CompareFunction)]   _ZTest         ("Depth Testing", int) = 4
         [Enum(UnityEngine.Rendering.BlendMode)]         _SourceBlend      ("Source Blend", Int) = 1
@@ -208,6 +207,7 @@ Shader "_equanimity/Milky_SSAO"
         _Max_Luminance   ("Maximum Brightness", Range(0, 10)) = 1
         _Ambient_Factor  ("Ambeint Lighting Influence", Range(0, 1)) = 0.6666666666666
         [Toggle(USE_VRC_LIGHT_VOLUMES)] USE_VRC_LIGHT_VOLUMES ("Enable VRC Light Volumes", int) = 1
+        [Toggle(VRC_LIGHT_VOLUMES_VERTEX)] VRC_LIGHT_VOLUMES_VERTEX ("Per-Vertex VRC Light Volumes", int) = 0
     }
 
     SubShader
@@ -217,27 +217,33 @@ Shader "_equanimity/Milky_SSAO"
         Pass
         {   // Write our mesh to the depth buffer
             Name "MilkyDepth"
-            Tags {"Queue"="Geometry" "LightMode"="ShadowCaster"}
+            Tags {"LightMode"="ShadowCaster"}
+            Cull [_Cull]
             ZWrite On
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_shadowcaster
+            #pragma multi_compile_instancing
             #include "UnityCG.cginc"
 
             struct v2f {
                 V2F_SHADOW_CASTER;
+                UNITY_VERTEX_OUTPUT_STEREO
             };
 
             v2f vert(appdata_base v)
             {
                 v2f o;
+                UNITY_SETUP_INSTANCE_ID(v);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 TRANSFER_SHADOW_CASTER_NORMALOFFSET(o)
                 return o;
             }
 
-            float4 frag(v2f i) : SV_Target
+            half4 frag(v2f i) : SV_Target
             {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 SHADOW_CASTER_FRAGMENT(i)
             }
             ENDCG
@@ -254,25 +260,27 @@ Shader "_equanimity/Milky_SSAO"
             BlendOp [_BlendOp]
             CGPROGRAM
 
+            #pragma target 3.5
             #pragma vertex vert
             #pragma fragment frag
 
-            #pragma multi_compile_fwdbase
-            #pragma multi_compile_fwdbase_fullshadow
+            #pragma multi_compile_fwdbase nolightmap nodirlightmap nodynlightmap novertexlight noshadowmask
 
             // make fog work
             #pragma multi_compile_fog
+            #pragma multi_compile_instancing
             
             #define KERNEL_SIZE (64)
             #define PI (3.14159265359)
             #define MIN_DIR_LIGHT_AMT (0.05)
             #define MAX_DIR_LIGHT_AMT (1.10)
-            #define WORLD_UP (float3(0,1,0))
+            #define WORLD_UP (half3(0,1,0))
             #define CAM_FORWARD (UNITY_MATRIX_V[2].xyz)
 
 
             #pragma shader_feature_local USE_AO
             #pragma shader_feature_local USE_SSAO 
+            #pragma shader_feature_local SSAO_STATIC_NOISE
             #pragma shader_feature_local USE_BAKED_AO 
             #pragma shader_feature_local USE_DIFFUSE_SHADING
             #pragma shader_feature_local USE_PBR_SPECULAR
@@ -289,6 +297,27 @@ Shader "_equanimity/Milky_SSAO"
             #pragma shader_feature_local USE_RIM_LIGHT
             #pragma shader_feature_local USE_FILM_GRAIN
             #pragma shader_feature_local USE_VRC_LIGHT_VOLUMES
+            #pragma shader_feature_local VRC_LIGHT_VOLUMES_VERTEX
+
+            // Auto-managed opt-out keywords set by MilkySSAOGUI when optional textures are unassigned
+            #pragma shader_feature_local _MILKY_NO_BUMPMAP
+            #pragma shader_feature_local _MILKY_NO_HSV_MASK
+            #pragma shader_feature_local _MILKY_NO_MATCAP_MASK
+            #pragma shader_feature_local _MILKY_NO_MATCAP_MASK_1
+            #pragma shader_feature_local _MILKY_NO_EMISSION_MASK
+            #pragma shader_feature_local _MILKY_NO_GLITTER_MASK
+            #pragma shader_feature_local _MILKY_NO_METALLIC_MAP
+            #pragma shader_feature_local _MILKY_NO_ROUGHNESS_MAP
+
+            #if (defined(USE_DIFFUSE_SHADING) && defined(DIFFUSE_AFFECTED_BY_SHADOW)) || defined(USE_RIM_LIGHT)
+                #define MILKY_NEEDS_SHADOW_ATTEN 1
+            #endif
+            #if defined(USE_AO) && defined(USE_SSAO)
+                #define MILKY_SSAO_ACTIVE 1
+            #endif
+            #ifndef _MILKY_NO_BUMPMAP
+                #define MILKY_HAS_BUMPMAP 1
+            #endif
             
             #include "UnityCG.cginc"
             #include "Lighting.cginc"
@@ -309,21 +338,37 @@ Shader "_equanimity/Milky_SSAO"
                 float2 uv : TEXCOORD0;
                 float4 pos : SV_POSITION;
 
-                float4 viewSpacePos : TEXCOORD1; // position in model-view space
+            #ifdef MILKY_HAS_BUMPMAP
+                // .xyz = TBN matrix rows (tangent, bitangent, normal); .w = worldSpacePos.(x, y, z)
+                float4 tspace0 : TEXCOORD1;
+                float4 tspace1 : TEXCOORD2;
+                float4 tspace2 : TEXCOORD3;
+            #else
+                float3 worldSpacePos : TEXCOORD1;
+                half3  wNormal       : TEXCOORD2;
+                #ifdef USE_ANISO
+                half3  worldSpaceTangent : TEXCOORD3;
+                #endif
+            #endif
 
-                half3 tspace0 : TEXCOORD2; // tangent.x, bitangent.x, normal.x
-                half3 tspace1 : TEXCOORD3; // tangent.y, bitangent.y, normal.y
-                half3 tspace2 : TEXCOORD4; // tangent.z, bitangent.z, normal.z
+            #ifdef MILKY_SSAO_ACTIVE
+                float4 ssaoBase : TEXCOORD4; // (screenX, screenY, clipW = eyeDepth, frustumB_clip)
+            #endif
 
-                half3 wNormal_no_bump : TEXCOORD5;
-                float frustumFactor : TEXCOORD6;
-                float4 worldSpacePos : TEXCOORD7;
-                half3 worldSpaceTangent : TEXCOORD8;
+                half3 vertLightDir : TEXCOORD5;
+                half3 vertLightCol : TEXCOORD6;
 
-                float2 ScreenPos : TEXCOORD9;
-                LIGHTING_COORDS(9,10)
+            #ifdef MILKY_NEEDS_SHADOW_ATTEN
+                LIGHTING_COORDS(7, 8)
+            #endif
 
-                UNITY_FOG_COORDS(11)
+                UNITY_FOG_COORDS(9)
+
+            #if defined(USE_VRC_LIGHT_VOLUMES) && defined(VRC_LIGHT_VOLUMES_VERTEX)
+                half4 lvSHAr : TEXCOORD10;
+                half4 lvSHAg : TEXCOORD11;
+                half4 lvSHAb : TEXCOORD12;
+            #endif
 
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -335,19 +380,20 @@ Shader "_equanimity/Milky_SSAO"
             // <UNIFORMS>
             sampler2D _MainTex;
             float4 _MainTex_Tint;
+#ifdef MILKY_HAS_BUMPMAP
             sampler2D _BumpMap;
+#endif
+#ifndef _MILKY_NO_HSV_MASK
             sampler2D _HSV_Mask;
+#endif
             float _Hue_Shift;
             float _Value_Shift;
             float _Saturation_Shift;
-
-            float _SH_Baked_Mix;
             //float _TransparencyHarshness;
 
 
 #if defined(USE_AO) && (defined(USE_BAKED_AO) || defined(USE_SSAO))
             float4 _AO_Color;
-            float _SSAO_Intensity;
 #endif
 
 #if defined(USE_AO) && defined(USE_BAKED_AO)
@@ -356,6 +402,7 @@ Shader "_equanimity/Milky_SSAO"
 #endif
 
 #if defined(USE_AO) && defined(USE_SSAO)
+            float _SSAO_Intensity;
             float _KernelRadius;
 
             float _Bias;
@@ -400,17 +447,23 @@ Shader "_equanimity/Milky_SSAO"
 
 #ifdef USE_PBR_SPECULAR
             float _Metallic;
+    #ifndef _MILKY_NO_METALLIC_MAP
             sampler2D _MetallicMap;
+    #endif
             float _Roughness;
             float _Specular_Str;
+    #if !defined(USE_GEOMETRIC_ROUGHNESS) && !defined(_MILKY_NO_ROUGHNESS_MAP)
             sampler2D _RoughnessMap;
+    #endif
             float4 _Specular_Tint;
 #endif
 
 
 #ifdef USE_MATCAP
             sampler2D _MatCapMap;
+    #ifndef _MILKY_NO_MATCAP_MASK
             sampler2D _MatCapMask;
+    #endif
             float4    _MatCap_Tint;
             float _MatCap_Add;
             float _MatCap_Replace;
@@ -418,7 +471,9 @@ Shader "_equanimity/Milky_SSAO"
 #endif
 #if defined(USE_MATCAP_1)
             sampler2D _MatCapMap_1;
+    #ifndef _MILKY_NO_MATCAP_MASK_1
             sampler2D _MatCapMask_1;
+    #endif
             float4    _MatCap_Tint_1;
             float _MatCap_Add_1;
             float _MatCap_Replace_1;
@@ -428,7 +483,9 @@ Shader "_equanimity/Milky_SSAO"
 
 #ifdef USE_EMISION
             sampler2D _EmissionMap;
+    #ifndef _MILKY_NO_EMISSION_MASK
             sampler2D _EmissionMask;
+    #endif
             float4    _Emmission_Tint;
 #endif
 
@@ -463,7 +520,9 @@ Shader "_equanimity/Milky_SSAO"
             float _Glitter_Dir_Light_Influence;
             float _Glitter_Specular_Power;
             float _Glitter_Glow_Anim;
+    #ifndef _MILKY_NO_GLITTER_MASK
             sampler2D _Glitter_Mask;
+    #endif
 #endif
 
 #ifdef USE_RIM_LIGHT
@@ -479,100 +538,141 @@ Shader "_equanimity/Milky_SSAO"
             float _Min_Luminance;
             float _Max_Luminance;
             float _Ambient_Factor;
+            // </UNIFORMS>
 
             #include "oklab.cginc"
             #include "Milky_SSAO_Globals.cginc"
             #include "Milky_SSAO_Util.cginc"
             #include "Milky_SSAO_PBR.cginc"
             #include "Kajiya_Kay.cginc"
-            
+#ifdef MILKY_SSAO_ACTIVE
+            #include "./kernels/Milky_SSAO_Kernel.cginc"
+#endif
 
-            // </UNIFORMS>
             v2f vert (appdata v)
             {
                 v2f o;
                 UNITY_INITIALIZE_OUTPUT(v2f, o);
-				UNITY_SETUP_INSTANCE_ID(v);
+                UNITY_SETUP_INSTANCE_ID(v);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
 
-                o.pos = UnityObjectToClipPos(v.vertex);
-                o.ScreenPos = ComputeScreenPos(o.pos);
-                o.worldSpacePos = mul(UNITY_MATRIX_M, v.vertex);
-                o.viewSpacePos = float4(UnityObjectToViewPos(v.vertex), 1);
-                // o.viewSpaceNormal = mul(UNITY_MATRIX_MV, v.normal);
-                o.wNormal_no_bump = mul(UNITY_MATRIX_M, v.normal);
+                float3 worldPos = mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1.0)).xyz;
+                o.pos = UnityWorldToClipPos(worldPos);
                 o.uv = v.uv;
 
-                o.frustumFactor = dot(o.pos, CalculateFrustumCorrection());
-               
-
-
-                // Setup normal map
                 half3 wNormal = UnityObjectToWorldNormal(v.normal);
-                o.wNormal_no_bump = wNormal;
+
+            #ifdef MILKY_HAS_BUMPMAP
                 half3 wTangent = UnityObjectToWorldDir(v.tangent.xyz);
-                o.worldSpaceTangent = wTangent;
-                // compute bitangent from cross product of normal and tangent
                 half tangentSign = v.tangent.w * unity_WorldTransformParams.w;
                 half3 wBitangent = cross(wNormal, wTangent) * tangentSign;
-                // output the tangent space matrix
-                o.tspace0 = half3(wTangent.x, wBitangent.x, wNormal.x);
-                o.tspace1 = half3(wTangent.y, wBitangent.y, wNormal.y);
-                o.tspace2 = half3(wTangent.z, wBitangent.z, wNormal.z);
+                o.tspace0 = float4(wTangent.x, wBitangent.x, wNormal.x, worldPos.x);
+                o.tspace1 = float4(wTangent.y, wBitangent.y, wNormal.y, worldPos.y);
+                o.tspace2 = float4(wTangent.z, wBitangent.z, wNormal.z, worldPos.z);
+            #else
+                o.worldSpacePos = worldPos;
+                o.wNormal = wNormal;
+                #ifdef USE_ANISO
+                o.worldSpaceTangent = UnityObjectToWorldDir(v.tangent.xyz);
+                #endif
+            #endif
 
-                gLightData.L = normalize(unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz + _WorldSpaceLightPos0.xyz); // get baked light direction
-               
+            #ifdef MILKY_SSAO_ACTIVE
+                o.ssaoBase = ProjectToScreenAndFrustum(o.pos, CalculateFrustumCorrection());
+            #endif
+
+            #if defined(USE_VRC_LIGHT_VOLUMES) && defined(VRC_LIGHT_VOLUMES_VERTEX)
+                UNITY_BRANCH
+                if (LightVolumesEnabled())
+                {
+                    float3 L0, L1r, L1g, L1b;
+                    LightVolumeSH(worldPos, L0, L1r, L1g, L1b);
+                    o.lvSHAr = half4(L1r, L0.r);
+                    o.lvSHAg = half4(L1g, L0.g);
+                    o.lvSHAb = half4(L1b, L0.b);
+
+                    half3 bakedDir = get_baked_light_dir_from_sh(o.lvSHAr.xyz, o.lvSHAg.xyz, o.lvSHAb.xyz);
+                    half3 shCol = max((half3)LightVolumeEvaluate((float3)bakedDir, L0, L1r, L1g, L1b), 0.0h);
+                    o.vertLightCol = luminance_clamp((half3)_LightColor0.rgb + shCol, (half)_Min_Luminance, (half)_Max_Luminance);
+                    o.vertLightDir = normalize(bakedDir + (half3)_WorldSpaceLightPos0.xyz);
+                }
+                else
+                {
+                    compute_unity_sh_light((half3)_LightColor0.rgb, (half)_Min_Luminance, (half)_Max_Luminance, o.vertLightDir, o.vertLightCol);
+                }
+            #else
+                compute_unity_sh_light((half3)_LightColor0.rgb, (half)_Min_Luminance, (half)_Max_Luminance, o.vertLightDir, o.vertLightCol);
+            #endif
+
+            #ifdef MILKY_NEEDS_SHADOW_ATTEN
                 TRANSFER_VERTEX_TO_FRAGMENT(o);
-                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o); 
-                UNITY_TRANSFER_FOG(o,o.pos);
+            #endif
+                UNITY_TRANSFER_FOG(o, o.pos);
 
                 return o;
             }
 
 
 
-            fixed4 frag (v2f i) : SV_Target
+            half4 frag (v2f i) : SV_Target
             {
-
-
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
 
-                
-                {   // Collect lighting info to be used globally 
-                    // Many functions will use these values, done here globally to save computation and time copying variables to function calls
+            #ifdef MILKY_HAS_BUMPMAP
+                float3 worldSpacePos = float3(i.tspace0.w, i.tspace1.w, i.tspace2.w);
+                half3 wNormal_no_bump = normalize(half3(i.tspace0.z, i.tspace1.z, i.tspace2.z));
+                half3 tnormal = UnpackNormal(tex2D(_BumpMap, i.uv));
+                half3 worldNormal = normalize(half3(
+                    dot((half3)i.tspace0.xyz, tnormal),
+                    dot((half3)i.tspace1.xyz, tnormal),
+                    dot((half3)i.tspace2.xyz, tnormal)
+                ));
+                #ifdef USE_ANISO
+                half3 worldSpaceTangent = half3(i.tspace0.x, i.tspace1.x, i.tspace2.x);
+                #endif
+            #else
+                float3 worldSpacePos = i.worldSpacePos;
+                half3 wNormal_no_bump = normalize(i.wNormal);
+                half3 worldNormal = wNormal_no_bump;
+                #ifdef USE_ANISO
+                half3 worldSpaceTangent = i.worldSpaceTangent;
+                #endif
+            #endif
 
-                                    // sample the normal map, and decode from the Unity encoding
-                    float3 tnormal = UnpackNormal(tex2D(_BumpMap, i.uv));
-                    // transform normal from tangent to world space
-                    float3 worldNormal;
-                    worldNormal.x = dot(i.tspace0, tnormal);
-                    worldNormal.y = dot(i.tspace1, tnormal);
-                    worldNormal.z = dot(i.tspace2, tnormal);
-                    worldNormal = normalize(worldNormal);
-
-
-
+                {   // Collect lighting info globally
+                #if defined(USE_VRC_LIGHT_VOLUMES)
+                    UNITY_BRANCH
+                    if (LightVolumesEnabled())
                     {
-                        init_spherical_harmonics(i.worldSpacePos);
-
-                        float3 baked_light_dir = get_baked_light_dir();
-
-                        gLightData.L_col = _LightColor0 + get_SH_col(baked_light_dir);
-
-                        // We clamp here since some specular calculations will be brighter without it
-                        gLightData.L_col.rgb = luminance_clamp(gLightData.L_col.rgb, _Min_Luminance, _Max_Luminance);
-                        
-                        // Note that if a directional light is enabled, the baked_light_dir should be _WorldSpaceLightPos0
-                        gLightData.L = normalize(baked_light_dir + _WorldSpaceLightPos0.xyz);
+                    #ifdef VRC_LIGHT_VOLUMES_VERTEX
+                        gLightData.L = normalize(i.vertLightDir);
+                        gLightData.L_col = i.vertLightCol;
+                        half4 n4 = half4(worldNormal, 1.0h);
+                        gLightData.ambient_col = max(half3(dot(i.lvSHAr, n4), dot(i.lvSHAg, n4), dot(i.lvSHAb, n4)), 0.0h) * (half)_Ambient_Factor;
+                    #else
+                        float3 L0, L1r, L1g, L1b;
+                        LightVolumeSH(worldSpacePos, L0, L1r, L1g, L1b);
+                        half3 bakedDir = get_baked_light_dir_from_sh((half3)L1r, (half3)L1g, (half3)L1b);
+                        half3 shCol = max((half3)LightVolumeEvaluate((float3)bakedDir, L0, L1r, L1g, L1b), 0.0h);
+                        gLightData.L_col = luminance_clamp((half3)_LightColor0.rgb + shCol, (half)_Min_Luminance, (half)_Max_Luminance);
+                        gLightData.L = normalize(bakedDir + (half3)_WorldSpaceLightPos0.xyz);
+                        gLightData.ambient_col = max((half3)LightVolumeEvaluate((float3)worldNormal, L0, L1r, L1g, L1b), 0.0h) * (half)_Ambient_Factor;
+                    #endif
                     }
+                    else
+                    {
+                        gLightData.L = i.vertLightDir;
+                        gLightData.L_col = i.vertLightCol;
+                        gLightData.ambient_col = max(ShadeSH9(half4(worldNormal, 1.0h)), 0.0h) * (half)_Ambient_Factor;
+                    }
+                #else
+                    gLightData.L = i.vertLightDir;
+                    gLightData.L_col = i.vertLightCol;
+                    gLightData.ambient_col = max(ShadeSH9(half4(worldNormal, 1.0h)), 0.0h) * (half)_Ambient_Factor;
+                #endif
 
-                    
-                    // Todo: Should we luminance clamp ambient lighting? Sometimes this can be greater than 1 in some worlds
-                    gLightData.ambient_col =  get_SH_ambient_lighting(worldNormal) * _Ambient_Factor;
-
-                    gLightData.V = normalize(_WorldSpaceCameraPos.xyz - i.worldSpacePos.xyz);
-
+                    gLightData.V = (half3)normalize(_WorldSpaceCameraPos.xyz - worldSpacePos);
                     gLightData.H = normalize(gLightData.L + gLightData.V);
-
                     gLightData.N = worldNormal;
 
                     gLightData.dotNV = dot(gLightData.N, gLightData.V);
@@ -580,396 +680,383 @@ Shader "_equanimity/Milky_SSAO"
                     gLightData.dotHV = dot(gLightData.H, gLightData.V);
                     gLightData.dotNH = dot(gLightData.N, gLightData.H);
 
-                    gLightData.L_unity_att = LIGHT_ATTENUATION(i);
-                    
+                #ifdef MILKY_NEEDS_SHADOW_ATTEN
+                    gLightData.L_unity_att = (half)LIGHT_ATTENUATION(i);
+                #else
+                    gLightData.L_unity_att = 1.0h;
+                #endif
                 }
 
-                
-
-                
-
-                float occlusion = 0;
-#if defined(USE_SSAO) && defined(USE_AO)
+                half occlusion = 0.0h;
+                half aoWeight = 0.0h;
+#ifdef MILKY_SSAO_ACTIVE
                 {
-                    #include "./kernels/Milky_SSAO_Kernel.cginc"
+                    int maxSamples = clamp(_Kernel_Samples, 1, KERNEL_SIZE);
 
-                    // Fake AO with normal maps, use map to offset depth
-                    float normalHeightOffset = smoothstep(1, 0, dot(i.wNormal_no_bump, gLightData.N)) * _Normal_Map_Depth_Str / 50;
-               
-                    //Create View Space TBN mat to transform kernel sample vectors to view space tangent space
-                    //float3x3 TBN; 
-                    half3 vtspace0 ;
-                    half3 vtspace1 ;
-                    half3 vtspace2 ;
+                    // Distance / Screen-Radius LOD & Early-Out: skip SSAO when projected radius < 1 pixel
+                    float eyeDepth = max(i.ssaoBase.z, 1e-4);
+                    float screenRadiusPx = _KernelRadius * abs(UNITY_MATRIX_P._11) * (0.5 * _ScreenParams.x) * rcp(eyeDepth);
+
+                    UNITY_BRANCH
+                    if (screenRadiusPx > 1.0)
                     {
-                        // NOTE: We use i.viewSpaceNormal, but this does not use the normal map!
-                        float3 viewSpaceNormal = normalize(mul(UNITY_MATRIX_V, gLightData.N));
+                        float lodFade = saturate((screenRadiusPx - 1.0) * 0.6666667);
+                        int sampleCount = clamp((int)ceil(maxSamples * saturate(screenRadiusPx * 0.125)), 1, maxSamples);
 
-                        // Random bitangent 
-                        float3 randVec = normalize(float3(0.1 * random_1_01(i.uv), 0.1 * random_1_01(i.uv + _Time.x), 0));
-                        //float3 randVec = normalize(float3(1, 1, 0));
+                    #ifdef MILKY_HAS_BUMPMAP
+                        float normalHeightOffset = smoothstep(1.0, 0.0, (float)dot(wNormal_no_bump, gLightData.N)) * (_Normal_Map_Depth_Str * 0.02);
+                    #else
+                        const float normalHeightOffset = 0.0;
+                    #endif
 
-                        //float3 tangent = normalize(randVec - viewSpaceNormal * dot(randVec, viewSpaceNormal));
-                        float3 tangent = mul(UNITY_MATRIX_V, i.worldSpaceTangent);
-                        float3 bitangent = cross(viewSpaceNormal, tangent);
+                        // Branchless orthonormal basis (Duff et al. 2017) in view space + screen-space IGN rotation
+                        float3 viewN = normalize(mul((float3x3)UNITY_MATRIX_V, (float3)gLightData.N));
+                        float signZ = viewN.z >= 0.0 ? 1.0 : -1.0;
+                        float onbA = -rcp(signZ + viewN.z);
+                        float onbB = viewN.x * viewN.y * onbA;
+                        float3 baseT = float3(1.0 + signZ * viewN.x * viewN.x * onbA, signZ * onbB, -signZ * viewN.x);
+                        float3 baseB = float3(onbB, signZ + viewN.y * viewN.y * onbA, -viewN.y);
 
-                        tangent = normalize(tangent + bitangent * random_1_01(i.uv) * _Noise_Amount + viewSpaceNormal * random_1_01(i.uv) * _Noise_Amount);
-                        //TBN = float3x3(tangent, bitangent, viewSpaceNormal.xyz);
+                        float biasNoise;
+                    #ifdef SSAO_STATIC_NOISE
+                        float noiseSeed = interleaved_gradient_noise(i.pos.xy);
+                        biasNoise = noiseSeed;
+                    #else
+                        float noiseSeed = ssao_noise_animated(i.pos.xy, _Time.y, biasNoise);
+                    #endif
+                        float rotAngle = noiseSeed * (2.0 * PI) * saturate(_Noise_Amount * 22.0);
+                        float sRot, cRot;
+                        sincos(rotAngle, sRot, cRot);
 
-                        vtspace0 = half3(tangent.x, bitangent.x, viewSpaceNormal.x);
-                        vtspace1 = half3(tangent.y, bitangent.y, viewSpaceNormal.y);
-                        vtspace2 = half3(tangent.z, bitangent.z, viewSpaceNormal.z);
-                    }
+                        float3 viewT = (baseT * cRot + baseB * sRot) * _KernelRadius;
+                        float3 viewB = (-baseT * sRot + baseB * cRot) * _KernelRadius;
+                        float3 viewNR = viewN * _KernelRadius;
 
-                    for (int j = 0; j <  _Kernel_Samples; j++)
-                    {
-                        float3 ks = (kernel[j] * _KernelRadius);
-                        ks.x = dot(vtspace0, ks);
-                        ks.y = dot(vtspace1, ks);
-                        ks.z = dot(vtspace2, ks);
+                        // Pre-project linear screen/frustum step vectors ONCE outside the sample loop
+                        float4 frustumCorr = CalculateFrustumCorrection();
+                        float invP34 = rcp(UNITY_MATRIX_P._34);
+                        float4 stepT = ProjectToScreenAndFrustum(mul(UNITY_MATRIX_P, float4(viewT, 0.0)), frustumCorr);
+                        float4 stepB = ProjectToScreenAndFrustum(mul(UNITY_MATRIX_P, float4(viewB, 0.0)), frustumCorr);
+                        float4 stepN = ProjectToScreenAndFrustum(mul(UNITY_MATRIX_P, float4(viewNR, 0.0)), frustumCorr);
 
-                        // NOTE: We get a painterly effect if we don't transform kernel vectors to TBN space
-                        //float4 sample_vs_pos = i.viewSpacePos + float4(kernel[j] * _KernelRadius, 0);  
-                        //float4 sample_vs_pos = i.viewSpacePos + float4(mul(TBN,(kernel[j] * _KernelRadius)), 0); 
-                        float4 sample_vs_pos = i.viewSpacePos + float4(ks, 0); 
+                        float noiseBiasScale = _Noise_Amount * rcp(max(_Noise_Bias, 1e-4));
+                        bool useRangeCheck = (_Glow < 0.999);
 
-
-                        float4 proj_sample = mul(UNITY_MATRIX_P, sample_vs_pos);
-                        float4 sample_screen_pos = ComputeScreenPos(proj_sample);
-                        float2 proj_screenUV = sample_screen_pos.xy / sample_screen_pos.w;
-
-                        float frustumFactor = i.frustumFactor;
-                        frustumFactor = frustumFactor / sample_screen_pos.w;
-
-                        float sampled_depth = CorrectedLinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture , proj_screenUV), frustumFactor);
-                        float actual_depth =  -sample_vs_pos.z  + normalHeightOffset;
-
-                        
-
-                        // For VRC: mirrors work for local user, but for remote users the depth texture is not populated for some reason.
-                        //          If that is the case entire model will look like it is occluded.
-                        if (sampled_depth > 0.0)
+                        float occAccum = 0.0;
+                        [loop]
+                        for (int j = 0; j < sampleCount; j++)
                         {
-                            float rangeCheck = smoothstep(0.0, 1.0, (_KernelRadius / abs(actual_depth - sampled_depth)));
-                            rangeCheck = saturate(rangeCheck + _Glow);
-                            float bias = _Bias + (_Noise_Amount * (rand_1_05(proj_screenUV + (_Time.x / 1000)) / _Noise_Bias));
-                            occlusion += (actual_depth > sampled_depth + bias  ? 1.0 : 0.0) * rangeCheck;
-                
+                            float3 k = kernel[j];
+                            float4 s = i.ssaoBase + stepT * k.x + stepB * k.y + stepN * k.z;
+                            float invW = rcp(max(s.z, 1e-4));
+                            float2 proj_screenUV = s.xy * invW;
+
+                            float rawDepth = SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture, float4(proj_screenUV, 0.0, 0.0));
+                            float sampled_depth = rcp(rawDepth * invP34 + s.w * invW);
+                            float actual_depth = s.z + normalHeightOffset;
+
+                            biasNoise = frac(biasNoise + 0.61803398875);
+                            float bias = _Bias + noiseBiasScale * biasNoise;
+
+                            float diff = actual_depth - sampled_depth;
+                            // For VRC: mirrors work for local user, but remote users may have unpopulated depth (sampled_depth <= 0).
+                            if (sampled_depth > 0.0 && diff > bias)
+                            {
+                                float rangeCheck = 1.0;
+                                UNITY_BRANCH
+                                if (useRangeCheck)
+                                {
+                                    float rc = saturate(_KernelRadius * rcp(max(diff, 1e-5)));
+                                    rangeCheck = saturate(rc * rc * (3.0 - 2.0 * rc) + _Glow);
+                                }
+                                occAccum += rangeCheck;
+                            }
                         }
-                        
+
+                        float occ = occAccum * rcp((float)sampleCount) * lodFade;
+                        occ = occ * occ * (3.0 - 2.0 * occ);
+                        UNITY_BRANCH
+                        if (_SSAO_Drive > 0.0)
+                        {
+                            float d = occ - 0.5;
+                            occ = lerp(occ, (d * rcp(1.0 + abs(d) * 10.0)) * 6.0 + 0.5, _SSAO_Drive);
+                        }
+                        occlusion = (half)occ;
+                        aoWeight = saturate(occlusion * (half)_SSAO_Intensity);
                     }
-
-                    occlusion = (occlusion / (_Kernel_Samples));
-                    occlusion = smoothstep(0, 1, occlusion);
-                    occlusion = lerp(occlusion, ((occlusion-0.5) / (1+abs(occlusion-0.5)*10)) * 6 + 0.5, _SSAO_Drive);
-
-                    
                 }
 #endif
 
 #if defined(USE_BAKED_AO) && defined(USE_AO)
                 {
-                    occlusion = max(occlusion, (1-tex2D(_Baked_AO_Map, i.uv)) * _Baked_AO_Intensity);
+                    half bakedOcc = (1.0h - (half)tex2D(_Baked_AO_Map, i.uv).r) * (half)_Baked_AO_Intensity;
+                    occlusion = max(occlusion, bakedOcc);
+                    aoWeight = max(aoWeight, bakedOcc);
                 }
 #endif
                 
 #ifdef OKLAB_HSV_SHIFT
-                float4 albedo = get_albedo_oklab(i.uv);
+                half4 albedo = get_albedo_oklab(i.uv);
 #else
-                float4 albedo = get_albedo(i.uv);
+                half4 albedo = get_albedo(i.uv);
 #endif
 
 
 #if defined(USE_MATCAP) || defined(USE_MATCAP_1)
                 {   // Mat cap
+                    // Create projected basis vectors orthogonal to V; guard vertical pole (abs(V.y) == 1) against NaN
+                    half3 upVec = half3(-gLightData.V.x * gLightData.V.y, 1.0h - gLightData.V.y * gLightData.V.y, -gLightData.V.z * gLightData.V.y);
+                    half upLenSq = dot(upVec, upVec);
+                    half3 viewProjUp = upLenSq > 1e-5h ? upVec * rsqrt(upLenSq) : half3(0.0h, 0.0h, 1.0h);
+                    // V and viewProjUp are orthogonal unit vectors, so cross(V, viewProjUp) is already unit length
+                    half3 viewProjRight = cross(gLightData.V, viewProjUp);
 
-                    // create prjected basis vectors given the view direction s.t. viewProjUp is orthogonal to viewDir.
-                    // Want basis vectors to represent the camera as if it was looking directly at the fragment.
-                    float3 viewProjUp    = normalize(WORLD_UP - gLightData.V * dot(gLightData.V, WORLD_UP));
-                    float3 viewProjRight = normalize(cross(gLightData.V, viewProjUp));
-
-                    // Map normal relations to projected view to uv range. [-1,1] -> [0, 1]
-                    float2 capUV = float2(dot(gLightData.N, viewProjRight), dot(gLightData.N, viewProjUp)) * 0.5 + float2(0.5, 0.5);
+                    float2 capUV = float2(dot(gLightData.N, viewProjRight), dot(gLightData.N, viewProjUp)) * 0.5 + 0.5;
 
                     #ifdef USE_MATCAP
                     {   // Matcap 0
-                        float4 mat_col = tex2D(_MatCapMap, capUV);
-                        mat_col = lerp(mat_col, mat_col * _MatCap_Tint, _MatCap_Tint.a);
+                        half3 mat_col = tex2D(_MatCapMap, capUV).rgb;
+                        mat_col *= lerp(1.0h, (half3)_MatCap_Tint.rgb, (half)_MatCap_Tint.a);
 
-                        float mask = tex2D(_MatCapMask, i.uv);
-                        // Replace
-                        albedo.rgb = lerp(albedo.rgb, mat_col.rgb, _MatCap_Replace * mask);
+                        #ifndef _MILKY_NO_MATCAP_MASK
+                            half mask = tex2D(_MatCapMask, i.uv).r;
+                        #else
+                            const half mask = 1.0h;
+                        #endif
 
-                        // multiply
-                        albedo.rgb = lerp(albedo.rgb, albedo.rgb*mat_col.rgb, _MatCap_Multiply * mask);
-
-                        // Add
-                        albedo.rgb += mask * mat_col.rgb * _MatCap_Add;
+                        albedo.rgb = lerp(albedo.rgb, mat_col, (half)_MatCap_Replace * mask);
+                        albedo.rgb *= lerp(1.0h, mat_col, (half)_MatCap_Multiply * mask);
+                        albedo.rgb += (mask * (half)_MatCap_Add) * mat_col;
                     }
                     #endif
 
                     #ifdef USE_MATCAP_1
                     {   // Matcap 1
-                        float4 mat_col = tex2D(_MatCapMap_1, capUV);
-                        mat_col = lerp(mat_col, mat_col * _MatCap_Tint_1, _MatCap_Tint_1.a);
+                        half3 mat_col = tex2D(_MatCapMap_1, capUV).rgb;
+                        mat_col *= lerp(1.0h, (half3)_MatCap_Tint_1.rgb, (half)_MatCap_Tint_1.a);
 
-                        float mask = tex2D(_MatCapMask_1, i.uv);
-                        // Replace
-                        albedo.rgb = lerp(albedo.rgb, mat_col.rgb, _MatCap_Replace_1 * mask);
+                        #ifndef _MILKY_NO_MATCAP_MASK_1
+                            half mask = tex2D(_MatCapMask_1, i.uv).r;
+                        #else
+                            const half mask = 1.0h;
+                        #endif
 
-                        // multiply
-                        albedo.rgb = lerp(albedo.rgb, albedo.rgb*mat_col.rgb, _MatCap_Multiply_1 * mask);
-
-                        // Add
-                        albedo.rgb += mask * mat_col.rgb * _MatCap_Add_1;
+                        albedo.rgb = lerp(albedo.rgb, mat_col, (half)_MatCap_Replace_1 * mask);
+                        albedo.rgb *= lerp(1.0h, mat_col, (half)_MatCap_Multiply_1 * mask);
+                        albedo.rgb += (mask * (half)_MatCap_Add_1) * mat_col;
                     }
                     #endif
                 }
 #endif
 
                 
-                float4 specular = 0;
+                half3 specular = 0.0h;
 #ifdef USE_PBR_SPECULAR
                 {
-
-                    float sampled_roughness = 0;
+                    float sampled_roughness = 1.0;
 
                     #ifdef USE_GEOMETRIC_ROUGHNESS
                     {   // GEOM roughness
-                    
-                        float3 nddx = ddx( gLightData.N );
-                        float3 nddy = ddy( gLightData.N );
-                        sampled_roughness = saturate(1 - pow( saturate( max( dot( nddx, nddx ), dot( nddy,nddy ) ) ), 0.333 ));
-
+                        float3 nddx = ddx((float3)gLightData.N);
+                        float3 nddy = ddy((float3)gLightData.N);
+                        float maxDeriv = max(dot(nddx, nddx), dot(nddy, nddy));
+                        sampled_roughness = saturate(1.0 - pow(max(maxDeriv, 1e-6), 0.3333333));
                     }
-                    #else
+                    #elif !defined(_MILKY_NO_ROUGHNESS_MAP)
                     {
-                        sampled_roughness = tex2D(_RoughnessMap, i.uv);
+                        sampled_roughness = tex2D(_RoughnessMap, i.uv).r;
                     }
                     #endif
-                    
-                    
+
                     #ifdef INVERT_ROUGHNESS
-                    float roughness = _Roughness * sampled_roughness;
+                        float roughness = _Roughness * sampled_roughness;
                     #else
-                    float roughness = _Roughness * (1 - sampled_roughness);
+                        float roughness = _Roughness * (1.0 - sampled_roughness);
                     #endif
 
-                    float3 kD = 0; // kD is modified by PBR_Specular
-                    specular = float4(PBR_Specular(
-                                                    albedo, 
-                                                    _Metallic * tex2D(_MetallicMap, i.uv), 
-                                                    roughness * 2, 
-                                                    (1 - _Specular_Str),
-                                                    1,
-                                                    kD),
-                                        1);
+                    #ifndef _MILKY_NO_METALLIC_MAP
+                        half metallic = (half)_Metallic * (half)tex2D(_MetallicMap, i.uv).r;
+                    #else
+                        half metallic = (half)_Metallic;
+                    #endif
 
-                    specular *= _Specular_Tint * _Specular_Tint.a;
+                    half3 kD = 0.0h;
+                    specular = PBR_Specular(
+                        albedo.rgb,
+                        metallic,
+                        roughness * 2.0,
+                        1.0 - _Specular_Str,
+                        kD
+                    );
+
+                    specular *= (half3)_Specular_Tint.rgb * (half)_Specular_Tint.a;
                     albedo.rgb *= kD;
                 }
 #endif
 
                 // Multi-layer math shading
-                float4 diffuse_col = 0;
-                float diffuse = 0;
+                half3 diffuse_col = 0.0h;
+                half diffuse = 0.0h;
 #ifdef USE_DIFFUSE_SHADING
                 {
-                    diffuse_col = _Diffuse_Tint_0;
-                    // Secondary diffuse bands are ratios of the primary band
+                    diffuse_col = (half3)_Diffuse_Tint_0.rgb;
                     float dif_band_1 = _Diffuse_Band_1 * _Diffuse_Band_0;
                     float dif_band_2 = _Diffuse_Band_2 * _Diffuse_Band_0;
-                    
-                    diffuse =              calc_diffuse_range(_Diffuse_Band_0, _Diffuse_Blur_0,  _Diffuse_Tint_0.a, _Diffuse_Noise_Amt_0,  i.uv);
-                    float diffuse_1 =      calc_diffuse_range(dif_band_1, _Diffuse_Blur_1,  _Diffuse_Tint_1.a, _Diffuse_Noise_Amt_1, i.uv);
-                    float diffuse_2 =      calc_diffuse_range(dif_band_2, _Diffuse_Blur_2,  _Diffuse_Tint_2.a, _Diffuse_Noise_Amt_2, i.uv);
-                    float diffuse_border = calc_diffuse_range(_Diffuse_Band_0 - (_Diffuse_Band_0 *_Diffuse_Border), _Diffuse_Border_Blur, _Diffuse_Tint_0.a, _Diffuse_Noise_Amt_0, i.uv);
 
+                    float4 bands = float4(_Diffuse_Band_0, dif_band_1, dif_band_2, _Diffuse_Band_0 * (1.0 - _Diffuse_Border));
+                    float4 blurs = float4(_Diffuse_Blur_0, _Diffuse_Blur_1, _Diffuse_Blur_2, _Diffuse_Border_Blur);
+                    float4 amts  = float4(_Diffuse_Tint_0.a, _Diffuse_Tint_1.a, _Diffuse_Tint_2.a, _Diffuse_Tint_0.a);
+                    float4 noise = float4(_Diffuse_Noise_Amt_0, _Diffuse_Noise_Amt_1, _Diffuse_Noise_Amt_2, _Diffuse_Noise_Amt_0);
 
-                    // Determine color of diffuse portion based on secondary band alphas.
-                    // Secondary colors should replace layers before/ontop of it.
-                    _Diffuse_Tint_1 = lerp(diffuse_col, _Diffuse_Tint_1, _Diffuse_Tint_1.a);
-                    diffuse_col = lerp(_Diffuse_Tint_1, diffuse_col, diffuse - diffuse_1);
+                    half4 d = (half4)calc_diffuse_bands(bands, blurs, amts, noise, i.uv);
+                    diffuse = d.x;
+                    half diffuse_1 = d.y;
+                    half diffuse_2 = d.z;
+                    half diffuse_border = d.w;
 
-                    _Diffuse_Tint_2 = lerp(diffuse_col, _Diffuse_Tint_2, _Diffuse_Tint_2.a);
-                    diffuse_col = lerp(_Diffuse_Tint_2, diffuse_col,  max(diffuse, diffuse_1) - diffuse_2);
-
-                    _Diffuse_Boarder_Tint = lerp(diffuse_col, _Diffuse_Boarder_Tint, _Diffuse_Boarder_Tint.a);
-                    diffuse_col = lerp(diffuse_col, _Diffuse_Boarder_Tint, diffuse - diffuse_border);
+                    // Algebraically reduced from 6 float4 lerps without mutating uniforms
+                    diffuse_col = lerp(diffuse_col, (half3)_Diffuse_Tint_1.rgb, (half)_Diffuse_Tint_1.a * (1.0h - (diffuse - diffuse_1)));
+                    diffuse_col = lerp(diffuse_col, (half3)_Diffuse_Tint_2.rgb, (half)_Diffuse_Tint_2.a * (1.0h - (max(diffuse, diffuse_1) - diffuse_2)));
+                    diffuse_col = lerp(diffuse_col, (half3)_Diffuse_Boarder_Tint.rgb, (half)_Diffuse_Boarder_Tint.a * (diffuse - diffuse_border));
 
                     #ifdef DIFFUSE_AFFECTED_BY_SHADOW
-                        float4 light_col_att = gLightData.L_col * gLightData.L_unity_att;
+                        half3 light_col_att = gLightData.L_col * gLightData.L_unity_att;
                     #else
-                        float4 light_col_att = gLightData.L_col;
-                    #endif 
-                    diffuse_col = lerp(light_col_att,  light_col_att * diffuse_col, diffuse);
+                        half3 light_col_att = gLightData.L_col;
+                    #endif
+                    diffuse_col = light_col_att * lerp(1.0h, diffuse_col, diffuse);
 
 #ifdef USE_FILM_GRAIN
                     {
-                        float2 id = floor(ComputeScreenPos(i.pos)/_ScreenParams.xy * _Noise_Grain_Density);
-                        float4 rgb = random_2_rgb(id + (_Time.x * _Noise_Grain_Anim));
+                        float2 id = floor(i.pos.xy * (_ScreenParams.zw - 1.0) * _Noise_Grain_Density);
+                        half3 rgb = random_2_rgb(id + (_Time.x * _Noise_Grain_Anim));
 
-                        diffuse_col.rgb = lerp(diffuse_col.rgb, (diffuse_col.rgb* rgb.rgb), _Noise_Grain_Opacity * diffuse);
+                        diffuse_col *= lerp(1.0h, rgb, (half)_Noise_Grain_Opacity * diffuse);
                     }
 #endif
                 }
 #else           
                 {   // diffuse shading is disabled, just assume entire mesh is lit
-                    
-                    diffuse_col.xyz = gLightData.L_col.xyz * _Flat_Diffuse_Tint.xyz * _Flat_Diffuse_Tint.w;
+                    diffuse_col = gLightData.L_col * ((half3)_Flat_Diffuse_Tint.rgb * (half)_Flat_Diffuse_Tint.a);
                 }
 #endif
 
-                float4 emmision = 0;
+                half3 emmision = 0.0h;
 #ifdef USE_EMISION
                 {
-                    emmision = tex2D(_EmissionMap, i.uv) *  _Emmission_Tint * tex2D(_EmissionMask, i.uv) * _Emmission_Tint.a;
+                    emmision = tex2D(_EmissionMap, i.uv).rgb * ((half3)_Emmission_Tint.rgb * (half)_Emmission_Tint.a);
+                    #ifndef _MILKY_NO_EMISSION_MASK
+                        emmision *= (half)tex2D(_EmissionMask, i.uv).r;
+                    #endif
                 }
 #endif
 
 
 #ifdef USE_ANISO
-                {   // Annisio Tropic
-                    const float ANSIO_BAND_EXP = 1024;
-                    float3 wT = lerp(i.worldSpaceTangent, cross(i.worldSpaceTangent, gLightData.N), _Anisio_Rotation_0);
-                    float3 t1 = shift_tangent(wT, _Anisio_Band_0);
-                    float3 t2 = shift_tangent(wT,  _Anisio_Band_1);
+                {   // Anisotropic specular
+                    const float ANSIO_BAND_EXP = 1024.0;
+                    half3 wT = lerp(worldSpaceTangent, cross(worldSpaceTangent, gLightData.N), (half)_Anisio_Rotation_0);
+                    half3 t1 = shift_tangent(wT, (half)_Anisio_Band_0);
+                    half3 t2 = shift_tangent(wT, (half)_Anisio_Band_1);
 
-                    float3 spec = AnisioSpecular(t1, ANSIO_BAND_EXP * _Anisio_Range_0) * _Anisio_Tint_0 * _Anisio_Tint_0.a * gLightData.L_col;
-                    float3 spec1 = AnisioSpecular(t2, ANSIO_BAND_EXP * _Anisio_Range_1) * _Anisio_Tint_1 * _Anisio_Tint_1.a * gLightData.L_col;
+                    half3 spec  = AnisioSpecular(t1, ANSIO_BAND_EXP * _Anisio_Range_0) * ((half3)_Anisio_Tint_0.rgb * (half)_Anisio_Tint_0.a);
+                    half3 spec1 = AnisioSpecular(t2, ANSIO_BAND_EXP * _Anisio_Range_1) * ((half3)_Anisio_Tint_1.rgb * (half)_Anisio_Tint_1.a);
 
-                    specular += float4(spec + spec1, 0) * _Anisio_Amt; 
-                    
+                    specular += (spec + spec1) * (gLightData.L_col * (half)_Anisio_Amt);
                 }
 #endif
 
-                // {   // OLD Style. Creates a marble like effect.
-                //     fixed4 base_color = lerp(_MainTex_Tint, _AO_Color, occlusion + diffuse);
-                //     return (base_color);
+                half4 out_c = albedo;
+                out_c.rgb += specular;
+                out_c.rgb *= luminance_clamp(diffuse_col + gLightData.ambient_col, (half)_Min_Luminance, (half)_Max_Luminance);
 
-                // }
-
-                
-
-                float4 out_c = albedo;
-                       out_c.rgb += specular.rgb;
-                       out_c.rgb = out_c.rgb * luminance_clamp(diffuse_col.rgb + gLightData.ambient_col.rgb, _Min_Luminance, _Max_Luminance);
-                       
-                    
 #if defined(USE_AO) && (defined(USE_BAKED_AO) || defined(USE_SSAO))
-                       out_c.rgb = lerp(out_c.rgb, out_c.rgb * (occlusion * _AO_Color.rgb), _SSAO_Intensity *_AO_Color.a * occlusion);
+                out_c.rgb *= lerp(1.0h, occlusion * (half3)_AO_Color.rgb, saturate(aoWeight * (half)_AO_Color.a));
 #endif
-                       out_c.rgb += emmision.rgb;
+                out_c.rgb += emmision;
 
 
 #ifdef USE_GLITTER
                 {   // fabric glitter
-
-
-                    // Grid UV
-                    const float2 g_uv = (i.uv) * _Glitter_Density;
-                    
-                    // Id number for each UV grid made
-                    const float2 id = floor(g_uv);
-
-                    // Generate a random number from id. 
-                    const float random_id = random_2_01(id);
-
-                    const float2 offset = _Glitter_Offset * (random_id - 0.5);
-
-                    const float mask = tex2D(_Glitter_Mask, i.uv );
-                   
-                    
-                    // {   // with respect to the UV Square this fragment is in, calculate its xy coord with respect to the center of the grid.
-                    //     float2 grid = frac(g_uv) - 0.5;
-                    //     out_c.r += grid.x > 0.48 || grid.y > 0.48 ? 1 : 0; 
-                    // }
-
-                    // with respect to the UV Square this fragment is in, calculate its xy coord with respect to the center of the grid.
-                    // Think of it as center based UV.
-                    // Account for user specified offset
-                    float2 c_uv = frac(g_uv) - 0.5 + offset;
-
-                    // Rotate center uv coords randomly to break up patterns
-                    c_uv = rotateUV(c_uv, _Glitter_Rotation + ((random_id - 0.5) * _Glitter_Rotation_Jitter));
-
-                    // Animated sparkle, make each glitter have an animated glitter. Important to use sin(), when _gitter_anim_speed is 0, we want brightness to be 1.
-                    float brightness = sin(sin(sin(dot(_Time.xy * _Glitter_Anim_Speed * (random_id + 0.1), random_id)) + 2));
-
-                    // Calculate the fragments length from the center of the grid.
-                    #ifdef _GLITTER_SHAPE_CIRCLE
-                        float frag_len_center = length(c_uv * _Glitter_Aspect) + _Glitter_Size_Jitter * ( 20 * random_id);
+                    #ifndef _MILKY_NO_GLITTER_MASK
+                        half mask = tex2D(_Glitter_Mask, i.uv).r;
+                        UNITY_BRANCH
+                        if (mask > 0.001h)
+                    #else
+                        const half mask = 1.0h;
                     #endif
-                    #ifdef _GLITTER_SHAPE_SQUARE
-                    float frag_len_center = (max(abs(c_uv.x), abs(c_uv.y)) * _Glitter_Aspect) + _Glitter_Size_Jitter * ( 20 * random_id);
-                    #endif
-                    
-                    // Create glitter "particle" within grid. 
-                    float glitter = smoothstep(0.3, 0.20, frag_len_center);
+                    {
+                        const float2 g_uv = i.uv * _Glitter_Density;
+                        const float2 id = floor(g_uv);
+                        const float random_id = hash12(id);
+                        const float2 offset = _Glitter_Offset * (random_id - 0.5);
 
-                    // Create the glowing portion of the particle
-                    float glitter_glow =  _Glitter_Glow_Amt * smoothstep(0.3, 0.0, frag_len_center  * (_Glitter_Glow_Size / max(1-_Glitter_Glow_Anim, brightness))) - glitter;
+                        float2 c_uv = frac(g_uv) - 0.5 + offset;
+                        c_uv = rotateUV(c_uv, _Glitter_Rotation + ((random_id - 0.5) * _Glitter_Rotation_Jitter));
 
-                    float3 glitter_col = (glitter * _Glitter_Tint.rbg * _Glitter_Tint.a) + (glitter_glow * _Glitter_Glow_Tint.rbg * _Glitter_Glow_Tint.a);
+                        // Single sparkle wave matching original [0.14, 0.84] range and static 0.789 value when speed == 0
+                        float phase = (_Time.x + _Time.y) * _Glitter_Anim_Speed * (random_id + 0.1) * random_id;
+                        float brightness = 0.49 + 0.35 * sin(phase + 1.02);
 
-                    // Calculate simple specular light. Can be made to ignore/use directional light, or view direction.
-                    float specBase = brightness;
-                    specBase = lerp(specBase, specBase * saturate(dot(reflect(-gLightData.V, gLightData.N), gLightData.L)), _Glitter_Dir_Light_Influence);
-                    specBase = lerp(specBase, specBase * dot(CAM_FORWARD, gLightData.V), _Glitter_view_angle_influence) ;
-                    out_c.rgb += mask * saturate(gLightData.L_col * _Glitter_Brightness * glitter_col * pow(specBase, _Glitter_Specular_Power + 0.001));                    
+                        #ifdef _GLITTER_SHAPE_SQUARE
+                            float2 scaledUV = abs(c_uv * _Glitter_Aspect);
+                            float frag_len_center = max(scaledUV.x, scaledUV.y) + _Glitter_Size_Jitter * (20.0 * random_id);
+                        #else
+                            float frag_len_center = length(c_uv * _Glitter_Aspect) + _Glitter_Size_Jitter * (20.0 * random_id);
+                        #endif
+
+                        float glitter = smoothstep(0.3, 0.20, frag_len_center);
+                        float glowDenom = max(max(1.0 - _Glitter_Glow_Anim, brightness), 1e-4);
+                        float glitter_glow = max(_Glitter_Glow_Amt * smoothstep(0.3, 0.0, frag_len_center * (_Glitter_Glow_Size * rcp(glowDenom))) - glitter, 0.0);
+
+                        half3 glitter_col = ((half)glitter * (half3)_Glitter_Tint.rgb * (half)_Glitter_Tint.a)
+                                          + ((half)glitter_glow * (half3)_Glitter_Glow_Tint.rgb * (half)_Glitter_Glow_Tint.a);
+
+                        half specBase = (half)brightness;
+                        half reflDot = saturate(dot(reflect(-gLightData.V, gLightData.N), gLightData.L));
+                        specBase *= lerp(1.0h, reflDot, (half)_Glitter_Dir_Light_Influence);
+                        half viewDot = saturate(dot((half3)CAM_FORWARD, gLightData.V));
+                        specBase *= lerp(1.0h, viewDot, (half)_Glitter_view_angle_influence);
+
+                        half specPow = (half)pow(max((float)specBase, 1e-6), _Glitter_Specular_Power + 0.001);
+                        out_c.rgb += mask * saturate(gLightData.L_col * (half)_Glitter_Brightness * glitter_col * specPow);
+                    }
                 }
 #endif
 
 #ifdef USE_RIM_LIGHT
                 {   // Rim lighting
+                    half3 rim_color = lerp((half3)_Rim_Light_Shadow_Tint.rgb * (half)_Rim_Light_Shadow_Tint.a,
+                                           (half3)_Rim_Light_Tint.rgb * (half)_Rim_Light_Tint.a,
+                                           smoothstep((half)_Rim_Light_Shadow_Blur, 1.0h, gLightData.L_unity_att));
+                    rim_color *= (half)_Rim_Light_Intensity;
 
-                    float3 rim_color = lerp(_Rim_Light_Shadow_Tint *  _Rim_Light_Shadow_Tint.a,  _Rim_Light_Tint * _Rim_Light_Tint.a, smoothstep(_Rim_Light_Shadow_Blur, 1, gLightData.L_unity_att));
-                           //rim_color = saturate(rim_color);
-                    float  rim_amt   = exp(-pow(_Rim_Light_Band*saturate(gLightData.dotNV), _Rim_Light_Blur));
-                    
+                    float rimBase = max(_Rim_Light_Band * saturate((float)gLightData.dotNV), 1e-6);
+                    half rim_amt = (half)exp(-pow(rimBase, _Rim_Light_Blur));
 
-                    // We want these branches to actually be dynamic. the cost of the lerp and the multiplications should be avoided.
-                    // We wont diverge in a wavefront since _Rim_Light_Mode is same for every instance.
-                    // Dynamic branches with D3D11+ have neglibale performance hits if the branch is take by all instances.
-                    // 
-                    // Using a trenary operation would evaluate both conditional values, then use a conditional move which is what I
-                    // want to avoid.
+                    // Wavefront-coherent dynamic branch on uniform _Rim_Light_Mode
+                    UNITY_BRANCH
+                    if (_Rim_Light_Mode == 0)
                     {
                         // Multiply
-                        UNITY_BRANCH // Don't let compiler flatten this
-                        if (_Rim_Light_Mode == 0) {
-                            out_c.xyz = lerp(out_c.xyz, out_c.xyz * rim_color * _Rim_Light_Intensity, rim_amt);
-                        }
-                        // Add
-                        UNITY_BRANCH
-                        if (_Rim_Light_Mode == 1) {
-                            out_c.xyz += (rim_color * rim_amt * _Rim_Light_Intensity);
-                        }
-
-                        // Replace
-                        UNITY_BRANCH
-                        if (_Rim_Light_Mode == 2) {
-                            out_c.xyz = lerp(out_c.xyz, rim_color * _Rim_Light_Intensity, rim_amt);
-                        }
+                        out_c.rgb *= lerp(1.0h, rim_color, rim_amt);
                     }
-
-                    
-                    // {
-                    //     out_c.xyz = _Rim_Light_Mode == 0 ? 
-                    //                 lerp(out_c.xyz, out_c.xyz * rim_color * _Rim_Light_Intensity, rim_amt) : // Multiply
-                    //                 out_c.xyz + (rim_color * rim_amt * _Rim_Light_Intensity);                // Add
-                    // }
+                    else if (_Rim_Light_Mode == 1)
+                    {
+                        // Add
+                        out_c.rgb += rim_color * rim_amt;
+                    }
+                    else
+                    {
+                        // Replace
+                        out_c.rgb = lerp(out_c.rgb, rim_color, rim_amt);
+                    }
                 }
 #endif
-                //out_c.a -= _TransparencyHarshness * (1 - out_c.a);
-
-                // Weird blending occurs when transparent objects have alpha outside of [0 - 1]
-                // TODO: Let this be configurable
                 out_c.a = saturate(out_c.a);
 
                 UNITY_APPLY_FOG(i.fogCoord, out_c);
                 return out_c;
-
             }
             ENDCG
         }
